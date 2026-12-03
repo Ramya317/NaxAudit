@@ -6,6 +6,7 @@
     xmlns:viz="sap.viz.ui5.controls"
     xmlns:viz.data="sap.viz.ui5.data"
     xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:layout="sap.ui.layout"
     xmlns="sap.m">
 
     <Page id="mainPage" title="Assurance Command Center">
@@ -100,74 +101,135 @@
                         </fb:filterGroupItems>
                     </fb:FilterBar>
 
-                    <!-- KPI TILES -->
-                    <FlexBox id="kpiTiles" width="100%" direction="Row" wrap="Wrap"
-                             justifyContent="Start" alignItems="Stretch" class="kpiTiles">
+                    <!-- CONTROL MONITORING KPI TILES -->
+                    <FlexBox
+                        id="monitoringKpiTiles"
+                        width="100%"
+                        direction="Row"
+                        wrap="Wrap"
+                        justifyContent="Start"
+                        alignItems="Start"
+                        class="auditBoldTiles">
 
-                        <GenericTile id="tileApplicable" header="Applicable Controls" class="kpiTile">
-                            <TileContent id="_IDGenTileContent">
-                                <NumericContent id="_IDGenNumericContent" value="316"
-                                    icon="sap-icon://layer" valueColor="Neutral" withMargin="false"/>
+                        <!-- 1. Applicable Controls -->
+                        <GenericTile id="monitorTileApplicable" header="Applicable Controls"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcApplicable">
+                                <HBox id="monitorBoxApplicable" alignItems="Center">
+                                    <ObjectStatus id="monitorIconApplicable" icon="sap-icon://activity-items"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcApplicable" value="316"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tilePassed" header="Passed Controls" class="kpiTile">
-                            <TileContent id="_IDGenTileContent1">
-                                <NumericContent id="_IDGenNumericContent1" value="259"
-                                    icon="sap-icon://accept" valueColor="Good" withMargin="false"/>
+                        <!-- 2. Passed Controls -->
+                        <GenericTile id="monitorTilePassed" header="Passed Controls"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcPassed">
+                                <HBox id="monitorBoxPassed" alignItems="Center">
+                                    <ObjectStatus id="monitorIconPassed" icon="sap-icon://accept"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcPassed" value="259"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tileFailed" header="Failed Controls" class="kpiTile">
-                            <TileContent id="_IDGenTileContent2">
-                                <NumericContent id="_IDGenNumericContent2" value="30"
-                                    icon="sap-icon://error" valueColor="Error" withMargin="false"/>
+                        <!-- 3. Failed Controls -->
+                        <GenericTile id="monitorTileFailed" header="Failed Controls"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcFailed">
+                                <HBox id="monitorBoxFailed" alignItems="Center">
+                                    <ObjectStatus id="monitorIconFailed" icon="sap-icon://error"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcFailed" value="30"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tileNotTested" header="Not Tested" class="kpiTile">
-                            <TileContent id="_IDGenTileContent3">
-                                <NumericContent id="_IDGenNumericContent3" value="18"
-                                    icon="sap-icon://history" valueColor="Critical" withMargin="false"/>
+                        <!-- 4. Not Tested -->
+                        <GenericTile id="monitorTileNotTested" header="Not Tested"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcNotTested">
+                                <HBox id="monitorBoxNotTested" alignItems="Center">
+                                    <ObjectStatus id="monitorIconNotTested" icon="sap-icon://history"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcNotTested" value="18"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tileUnavailable" header="Unavailable" class="kpiTile">
-                            <TileContent id="_IDGenTileContent4">
-                                <NumericContent id="_IDGenNumericContent4" value="9"
-                                    icon="sap-icon://status-inactive" valueColor="Neutral" withMargin="false"/>
+                        <!-- 5. Unavailable -->
+                        <GenericTile id="monitorTileUnavailable" header="Unavailable"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcUnavailable">
+                                <HBox id="monitorBoxUnavailable" alignItems="Center">
+                                    <ObjectStatus id="monitorIconUnavailable" icon="sap-icon://border"
+                                                  state="None" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcUnavailable" value="9"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tileEffectiveness" header="Control Effectiveness" class="kpiTile">
-                            <TileContent id="_IDGenTileContent5">
-                                <NumericContent id="_IDGenNumericContent5" value="78" scale="%"
-                                    icon="sap-icon://settings" valueColor="Critical" withMargin="false"/>
+                        <!-- 6. Control Effectiveness -->
+                        <GenericTile id="monitorTileEffectiveness" header="Control Effectiveness"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcEffectiveness">
+                                <HBox id="monitorBoxEffectiveness" alignItems="Center">
+                                    <ObjectStatus id="monitorIconEffectiveness" icon="sap-icon://settings"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcEffectiveness" value="78" scale="%"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tileOverdue" header="Overdue Tests" class="kpiTile">
-                            <TileContent id="_IDGenTileContent6">
-                                <NumericContent id="_IDGenNumericContent6" value="12"
-                                    icon="sap-icon://calendar" valueColor="Error" withMargin="false"/>
+                        <!-- 7. Overdue Tests -->
+                        <GenericTile id="monitorTileOverdue" header="Overdue Tests"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcOverdue">
+                                <HBox id="monitorBoxOverdue" alignItems="Center">
+                                    <ObjectStatus id="monitorIconOverdue" icon="sap-icon://calendar"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcOverdue" value="12"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tileEvidence" header="Evidence Coverage" class="kpiTile">
-                            <TileContent id="_IDGenTileContent7">
-                                <NumericContent id="_IDGenNumericContent7" value="89" scale="%"
-                                    icon="sap-icon://document-text" valueColor="Good" withMargin="false"/>
+                        <!-- 8. Evidence Coverage -->
+                        <GenericTile id="monitorTileEvidence" header="Evidence Coverage"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcEvidence">
+                                <HBox id="monitorBoxEvidence" alignItems="Center">
+                                    <ObjectStatus id="monitorIconEvidence" icon="sap-icon://document-text"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcEvidence" value="89" scale="%"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="tileConfidence" header="Assurance Confidence" class="kpiTile">
-                            <TileContent id="_IDGenTileContent8">
-                                <NumericContent id="_IDGenNumericContent8" value="82" scale="%"
-                                    icon="sap-icon://shield" valueColor="Good" withMargin="false"/>
+                        <!-- 9. Assurance Confidence -->
+                        <GenericTile id="monitorTileConfidence" header="Assurance Confidence"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="monitorTcConfidence">
+                                <HBox id="monitorBoxConfidence" alignItems="Center">
+                                    <ObjectStatus id="monitorIconConfidence" icon="sap-icon://shield"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="monitorNcConfidence" value="82" scale="%"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
                     </FlexBox>
+                    <!-- END CONTROL MONITORING KPI TILES -->
 
                     <!-- ROW 1 : SCORECARD | MODULE COMPLIANCE + MONITORING & DATA HEALTH -->
                     <FlexBox id="scorecardModuleRow" renderType="Bare" class="cmRow">
@@ -513,59 +575,108 @@
                     </fb:FilterBar>
 
                     <!-- RISK KPI TILES -->
-                    <FlexBox id="riskKpiTiles" width="100%" direction="Row" wrap="Wrap"
-                             justifyContent="Start" alignItems="Stretch" class="kpiTiles">
+                    <FlexBox
+                        id="riskKpiTiles"
+                        width="100%"
+                        direction="Row"
+                        wrap="Wrap"
+                        justifyContent="Start"
+                        alignItems="Start"
+                        class="auditBoldTiles">
 
-                        <GenericTile id="riskTileTotal" header="Total Open Risks" class="kpiTile">
+                        <!-- 1. Total Open Risks -->
+                        <GenericTile id="riskTileTotal" header="Total Open Risks"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="riskTcTotal">
-                                <NumericContent id="riskNcTotal" value="54"
-                                    icon="sap-icon://layer" valueColor="Neutral" withMargin="false"/>
+                                <HBox id="riskBoxTotal" alignItems="Center">
+                                    <ObjectStatus id="riskIconTotal" icon="sap-icon://layer"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcTotal" value="54"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="riskTileCritical" header="Critical Risks" class="kpiTile">
+                        <!-- 2. Critical Risks -->
+                        <GenericTile id="riskTileCritical" header="Critical Risks"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="riskTcCritical">
-                                <NumericContent id="riskNcCritical" value="6"
-                                    icon="sap-icon://alert" valueColor="Error" withMargin="false"/>
+                                <HBox id="riskBoxCritical" alignItems="Center">
+                                    <ObjectStatus id="riskIconCritical" icon="sap-icon://alert"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcCritical" value="6"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="riskTileHigh" header="High Risks" class="kpiTile">
+                        <!-- 3. High Risks -->
+                        <GenericTile id="riskTileHigh" header="High Risks"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="riskTcHigh">
-                                <NumericContent id="riskNcHigh" value="14"
-                                    icon="sap-icon://alert" valueColor="Critical" withMargin="false"/>
+                                <HBox id="riskBoxHigh" alignItems="Center">
+                                    <ObjectStatus id="riskIconHigh" icon="sap-icon://alert"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcHigh" value="14"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="riskTileMedium" header="Medium Risks" class="kpiTile">
+                        <!-- 4. Medium Risks -->
+                        <GenericTile id="riskTileMedium" header="Medium Risks"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="riskTcMedium">
-                                <NumericContent id="riskNcMedium" value="21"
-                                    icon="sap-icon://alert" valueColor="Critical" withMargin="false"/>
+                                <HBox id="riskBoxMedium" alignItems="Center">
+                                    <ObjectStatus id="riskIconMedium" icon="sap-icon://alert"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcMedium" value="21"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="riskTileLow" header="Low Risks" class="kpiTile">
+                        <!-- 5. Low Risks -->
+                        <GenericTile id="riskTileLow" header="Low Risks"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="riskTcLow">
-                                <NumericContent id="riskNcLow" value="13"
-                                    icon="sap-icon://alert" valueColor="Good" withMargin="false"/>
+                                <HBox id="riskBoxLow" alignItems="Center">
+                                    <ObjectStatus id="riskIconLow" icon="sap-icon://alert"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcLow" value="13"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="riskTileAcceptDue" header="Risk Acceptances Due" class="kpiTile">
+                        <!-- 6. Risk Acceptances Due -->
+                        <GenericTile id="riskTileAcceptDue" header="Risk Acceptances Due"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="riskTcAcceptDue">
-                                <NumericContent id="riskNcAcceptDue" value="3"
-                                    icon="sap-icon://calendar" valueColor="Critical" withMargin="false"/>
+                                <HBox id="riskBoxAcceptDue" alignItems="Center">
+                                    <ObjectStatus id="riskIconAcceptDue" icon="sap-icon://calendar"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcAcceptDue" value="3"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="riskTileOverdue" header="Overdue Treatments" class="kpiTile">
+                        <!-- 7. Overdue Treatments -->
+                        <GenericTile id="riskTileOverdue" header="Overdue Treatments"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="riskTcOverdue">
-                                <NumericContent id="riskNcOverdue" value="8"
-                                    icon="sap-icon://fob-watch" valueColor="Error" withMargin="false"/>
+                                <HBox id="riskBoxOverdue" alignItems="Center">
+                                    <ObjectStatus id="riskIconOverdue" icon="sap-icon://fob-watch"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcOverdue" value="8"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
                     </FlexBox>
+                    <!-- END RISK KPI TILES -->
 
                     <!-- RISK ROW 2 -->
                     <FlexBox id="riskChartsRow" renderType="Bare" class="cmRow cmRowCharts">
@@ -1017,77 +1128,124 @@
                     </fb:FilterBar>
 
                     <!-- SOD KPI TILES -->
-                    <FlexBox id="sodKpiTiles" width="100%" direction="Row" wrap="Wrap"
-                             justifyContent="Start" alignItems="Stretch" class="kpiTiles sodKpiRow">
+                    <FlexBox
+                        id="sodKpiTiles"
+                        width="100%"
+                        direction="Row"
+                        wrap="Wrap"
+                        justifyContent="Start"
+                        alignItems="Start"
+                        class="auditBoldTiles">
 
-                        <GenericTile id="sodTileTotal" header="Total Users" class="kpiTile">
+                        <!-- 1. Total Users -->
+                        <GenericTile id="sodTileTotal" header="Total Users"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcTotal">
-                                <NumericContent id="sodNcTotal" class="sodBlueIcon"
-                                    value="{sodTilesModel>/totalUsers}"
-                                    icon="sap-icon://group" valueColor="Neutral" withMargin="false"/>
+                                <HBox id="sodBoxTotal" alignItems="Center">
+                                    <ObjectStatus id="sodIconTotal" icon="sap-icon://group"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcTotal" value="{sodTilesModel>/totalUsers}"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="sodTileActive" header="Active Users" class="kpiTile">
+                        <!-- 2. Active Users -->
+                        <GenericTile id="sodTileActive" header="Active Users"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcActive">
-                                <NumericContent id="sodNcActive"
-                                    value="{sodTilesModel>/activeUsers}"
-                                    scale="{sodTilesModel>/activePct}"
-                                    icon="sap-icon://employee-approvals" valueColor="Good" withMargin="false"/>
+                                <HBox id="sodBoxActive" alignItems="Center">
+                                    <ObjectStatus id="sodIconActive" icon="sap-icon://employee-approvals"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcActive" value="{sodTilesModel>/activeUsers}"
+                                                    scale="{sodTilesModel>/activePct}"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="sodTileDormant" header="Dormant Users" class="kpiTile">
+                        <!-- 3. Dormant Users -->
+                        <GenericTile id="sodTileDormant" header="Dormant Users"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcDormant">
-                                <NumericContent id="sodNcDormant"
-                                    value="{sodTilesModel>/dormantUsers}"
-                                    scale="{sodTilesModel>/dormantPct}"
-                                    icon="sap-icon://employee" valueColor="Neutral" withMargin="false"/>
+                                <HBox id="sodBoxDormant" alignItems="Center">
+                                    <ObjectStatus id="sodIconDormant" icon="sap-icon://employee"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcDormant" value="{sodTilesModel>/dormantUsers}"
+                                                    scale="{sodTilesModel>/dormantPct}"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="sodTileTerminated" header="Terminated (Not Disabled)" class="kpiTile">
+                        <!-- 4. Terminated Users -->
+                        <GenericTile id="sodTileTerminated" header="Terminated (Not Disabled)"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcTerminated">
-                                <NumericContent id="sodNcTerminated"
-                                    value="{sodTilesModel>/terminatedUsers}"
-                                    scale="{sodTilesModel>/terminatedPct}"
-                                    icon="sap-icon://employee-rejections" valueColor="Error" withMargin="false"/>
+                                <HBox id="sodBoxTerminated" alignItems="Center">
+                                    <ObjectStatus id="sodIconTerminated" icon="sap-icon://employee-rejections"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcTerminated" value="{sodTilesModel>/terminatedUsers}"
+                                                    scale="{sodTilesModel>/terminatedPct}"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="sodTileRoles" header="Roles" class="kpiTile">
+                        <!-- 5. Roles -->
+                        <GenericTile id="sodTileRoles" header="Roles"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcRoles">
-                                <NumericContent id="sodNcRoles"
-                                    value="{sodTilesModel>/roles}"
-                                    icon="sap-icon://layer" valueColor="Neutral" withMargin="false"/>
+                                <HBox id="sodBoxRoles" alignItems="Center">
+                                    <ObjectStatus id="sodIconRoles" icon="sap-icon://layer"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcRoles" value="{sodTilesModel>/roles}"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="sodTileConflicts" header="SoD Conflicts" class="kpiTile">
+                        <!-- 6. SoD Conflicts -->
+                        <GenericTile id="sodTileConflicts" header="SoD Conflicts"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcConflicts">
-                                <NumericContent id="sodNcConflicts"
-                                    value="{sodTilesModel>/sodConflicts}"
-                                    icon="sap-icon://shield" valueColor="Error" withMargin="false"/>
+                                <HBox id="sodBoxConflicts" alignItems="Center">
+                                    <ObjectStatus id="sodIconConflicts" icon="sap-icon://shield"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcConflicts" value="{sodTilesModel>/sodConflicts}"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="sodTileHighRisk" header="High Risk Access" class="kpiTile">
+                        <!-- 7. High Risk Access -->
+                        <GenericTile id="sodTileHighRisk" header="High Risk Access"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcHighRisk">
-                                <NumericContent id="sodNcHighRisk"
-                                    value="{sodTilesModel>/highRiskAccess}"
-                                    icon="sap-icon://alert" valueColor="Critical" withMargin="false"/>
+                                <HBox id="sodBoxHighRisk" alignItems="Center">
+                                    <ObjectStatus id="sodIconHighRisk" icon="sap-icon://alert"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcHighRisk" value="{sodTilesModel>/highRiskAccess}"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <GenericTile id="sodTileReviews" header="Access Reviews Due" class="kpiTile">
+                        <!-- 8. Access Reviews Due -->
+                        <GenericTile id="sodTileReviews" header="Access Reviews Due"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcReviews">
-                                <NumericContent id="sodNcReviews"
-                                    value="{sodTilesModel>/accessReviewsDue}"
-                                    icon="sap-icon://accept" valueColor="Neutral" withMargin="false"/>
+                                <HBox id="sodBoxReviews" alignItems="Center">
+                                    <ObjectStatus id="sodIconReviews" icon="sap-icon://accept"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="sodNcReviews" value="{sodTilesModel>/accessReviewsDue}"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
                             </TileContent>
                         </GenericTile>
 
                     </FlexBox>
+                    <!-- END SOD KPI TILES -->
 
                     <!-- SOD ROW 2 : HIGH-RISK USER ACCESS | USER PROVISIONING -->
                     <FlexBox id="sodRow2" alignItems="Start" class="sapUiSmallMarginTop">
@@ -1143,7 +1301,8 @@
 
                             <List id="sodProvList" showSeparators="Inner">
 
-                                <CustomListItem id="sodProvItemNew">
+                                <!-- CLICKABLE: navigates to New Users details -->
+                                <CustomListItem id="sodProvItemNew" type="Active" press="onNewUsersPress">
                                     <HBox id="sodProvBoxNew" justifyContent="SpaceBetween" alignItems="Center"
                                           class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
                                         <HBox id="sodProvLeftNew" alignItems="Center">
@@ -1230,7 +1389,6 @@
                                     <ColumnListItem id="exItem">
                                         <cells>
                                             <Text id="exCNo" text="{sodExcModel>no}"/>
-                                            <!-- FIX: was {sodExcModel>ExecutionId} - that property does not exist in the JSON model; the row field is "id" -->
                                             <Text id="exCId" text="{sodExcModel>id}"/>
                                             <Text id="exCType" text="{sodExcModel>type}"/>
                                             <Text id="exCDesc" text="{sodExcModel>description}"/>
@@ -1254,6 +1412,61 @@
                         </Panel>
                     </FlexBox>
 
+                </VBox>
+
+                <!-- SOD : NEW USERS DETAILS (navigated view) -->
+                <VBox id="sodNewUsersContent" visible="false" width="auto"
+                      class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                    <FlexBox id="nuHeader" alignItems="Center" class="sapUiSmallMarginBottom">
+                        <Button id="nuBackBtn" icon="sap-icon://nav-back" type="Transparent"
+                                tooltip="Back" press="onNewUsersBack"/>
+                        <VBox id="nuHeadingBox" class="sapUiSmallMarginBegin">
+                            <Title id="nuTitle" level="H3" class="customHeading"
+                                   text="{= 'New Users (' + ${newUsersModel>/count} + ')' }"/>
+                            <Text id="nuSubtitle" text="{newUsersModel>/rangeText}"/>
+                        </VBox>
+                    </FlexBox>
+
+                    <Panel id="nuPanel" width="100%">
+                        <Table id="nuTable" width="100%"
+                               items="{newUsersModel>/items}"
+                               growing="true" growingThreshold="50"
+                               class="sapUiSizeCompact"
+                               noDataText="No users found for the selected filters">
+                            <columns>
+                                <Column id="nuColNo" width="4%"><Text id="nuHNo" text="#"/></Column>
+                                <Column id="nuColId" width="10%"><Text id="nuHId" text="User ID"/></Column>
+                                <Column id="nuColName" width="14%"><Text id="nuHName" text="User Name"/></Column>
+                                <Column id="nuColMail" width="19%"><Text id="nuHMail" text="Email"/></Column>
+                                <Column id="nuColStatus" width="8%"><Text id="nuHStatus" text="Status"/></Column>
+                                <Column id="nuColType" width="8%"><Text id="nuHType" text="User Type"/></Column>
+                                <Column id="nuColDept" width="8%"><Text id="nuHDept" text="Department"/></Column>
+                                <Column id="nuColCreated" width="9%"><Text id="nuHCreated" text="Created On"/></Column>
+                                <Column id="nuColFrom" width="9%"><Text id="nuHFrom" text="Valid From"/></Column>
+                                <Column id="nuColTo" width="9%"><Text id="nuHTo" text="Valid To"/></Column>
+                                <Column id="nuColSys" width="6%"><Text id="nuHSys" text="System"/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem id="nuItem">
+                                    <cells>
+                                        <Text id="nuCNo" text="{newUsersModel>no}"/>
+                                        <Text id="nuCId" text="{newUsersModel>userId}"/>
+                                        <Text id="nuCName" text="{newUsersModel>name}"/>
+                                        <Text id="nuCMail" text="{newUsersModel>email}"/>
+                                        <ObjectStatus id="nuCStatus" text="{newUsersModel>status}"
+                                                      state="{newUsersModel>state}"/>
+                                        <Text id="nuCType" text="{newUsersModel>userType}"/>
+                                        <Text id="nuCDept" text="{newUsersModel>department}"/>
+                                        <Text id="nuCCreated" text="{newUsersModel>createdOn}"/>
+                                        <Text id="nuCFrom" text="{newUsersModel>validFrom}"/>
+                                        <Text id="nuCTo" text="{newUsersModel>validTo}"/>
+                                        <Text id="nuCSys" text="{newUsersModel>system}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </Panel>
                 </VBox>
 
                 <!-- AUDIT MANAGEMENT -->
@@ -1341,6 +1554,412 @@
 
                         </fb:filterGroupItems>
                     </fb:FilterBar>
+
+                    <!-- AUDIT MANAGEMENT KPI TILES -->
+                    <FlexBox
+                        id="auditKpiTiles"
+                        width="100%"
+                        direction="Row"
+                        wrap="Wrap"
+                        justifyContent="Start"
+                        alignItems="Start"
+                        class="auditBoldTiles">
+
+                        <GenericTile id="auditTileTotal" header="Total Audits"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcTotal">
+                                <HBox id="auditBoxTotal" alignItems="Center">
+                                    <ObjectStatus id="auditIconTotal" icon="sap-icon://activity-items"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcTotal" value="12"
+                                                    valueColor="Neutral" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTileITGC" header="ITGC Audits"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcITGC">
+                                <HBox id="auditBoxITGC" alignItems="Center">
+                                    <ObjectStatus id="auditIconITGC" icon="sap-icon://circle-task-2"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcITGC" value="8"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTileProgress" header="In Progress"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcProgress">
+                                <HBox id="auditBoxProgress" alignItems="Center">
+                                    <ObjectStatus id="auditIconProgress" icon="sap-icon://media-play"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcProgress" value="4"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTileCompleted" header="Completed"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcCompleted">
+                                <HBox id="auditBoxCompleted" alignItems="Center">
+                                    <ObjectStatus id="auditIconCompleted" icon="sap-icon://accept"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcCompleted" value="5"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTilePlanned" header="Planned"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcPlanned">
+                                <HBox id="auditBoxPlanned" alignItems="Center">
+                                    <ObjectStatus id="auditIconPlanned" icon="sap-icon://calendar"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcPlanned" value="3"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTileFindings" header="Open Findings"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcFindings">
+                                <HBox id="auditBoxFindings" alignItems="Center">
+                                    <ObjectStatus id="auditIconFindings" icon="sap-icon://error"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcFindings" value="24"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTileCritical" header="High / Critical"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcCritical">
+                                <HBox id="auditBoxCritical" alignItems="Center">
+                                    <ObjectStatus id="auditIconCritical" icon="sap-icon://alert"
+                                                  state="Warning" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcCritical" value="8"
+                                                    valueColor="Critical" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTileOverdue" header="Overdue Actions"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcOverdue">
+                                <HBox id="auditBoxOverdue" alignItems="Center">
+                                    <ObjectStatus id="auditIconOverdue" icon="sap-icon://synchronize"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcOverdue" value="7"
+                                                    valueColor="Error" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile id="auditTileClosure" header="Closure Rate"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="auditTcClosure">
+                                <HBox id="auditBoxClosure" alignItems="Center">
+                                    <ObjectStatus id="auditIconClosure" icon="sap-icon://target-group"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="auditNcClosure" value="79" scale="%"
+                                                    valueColor="Good" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                    </FlexBox>
+                    <!-- END AUDIT MANAGEMENT KPI TILES -->
+
+                    <!-- AUDIT CHARTS ROW -->
+                    <FlexBox id="auditChartsRow" renderType="Bare" class="auditChartRow">
+
+                        <VBox id="auditStatusContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditStatusTitle" text="Audit Status Overview"
+                                   level="H4" class="auditChartTitle"/>
+                            <viz:VizFrame id="auditStatusChart" vizType="donut"
+                                          width="100%" height="220px"
+                                          uiConfig="{applicationSet:'fiori'}">
+                                <viz:dataset>
+                                    <viz.data:FlattenedDataset id="auditStatusDataset"
+                                        data="{auditStatusModel>/items}">
+                                        <viz.data:dimensions>
+                                            <viz.data:DimensionDefinition id="auditStatusDim"
+                                                name="Status" value="{auditStatusModel>status}"/>
+                                        </viz.data:dimensions>
+                                        <viz.data:measures>
+                                            <viz.data:MeasureDefinition id="auditStatusMeas"
+                                                name="Audits" value="{auditStatusModel>count}"/>
+                                        </viz.data:measures>
+                                    </viz.data:FlattenedDataset>
+                                </viz:dataset>
+                                <viz:feeds>
+                                    <viz.feeds:FeedItem id="auditStatusFeedSize" uid="size"
+                                        type="Measure" values="Audits"/>
+                                    <viz.feeds:FeedItem id="auditStatusFeedColor" uid="color"
+                                        type="Dimension" values="Status"/>
+                                </viz:feeds>
+                            </viz:VizFrame>
+                        </VBox>
+
+                        <VBox id="auditSeverityContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditSeverityTitle" text="Findings by Severity"
+                                   level="H4" class="auditChartTitle"/>
+                            <viz:VizFrame id="auditSeverityChart" vizType="column"
+                                          width="100%" height="220px"
+                                          uiConfig="{applicationSet:'fiori'}">
+                                <viz:dataset>
+                                    <viz.data:FlattenedDataset id="auditSeverityDataset"
+                                        data="{auditSeverityModel>/items}">
+                                        <viz.data:dimensions>
+                                            <viz.data:DimensionDefinition id="auditSeverityDim"
+                                                name="Severity" value="{auditSeverityModel>severity}"/>
+                                        </viz.data:dimensions>
+                                        <viz.data:measures>
+                                            <viz.data:MeasureDefinition id="auditSeverityMeas"
+                                                name="Findings" value="{auditSeverityModel>count}"/>
+                                        </viz.data:measures>
+                                    </viz.data:FlattenedDataset>
+                                </viz:dataset>
+                                <viz:feeds>
+                                    <viz.feeds:FeedItem id="auditSeverityFeedValue" uid="valueAxis"
+                                        type="Measure" values="Findings"/>
+                                    <viz.feeds:FeedItem id="auditSeverityFeedCat" uid="categoryAxis"
+                                        type="Dimension" values="Severity"/>
+                                </viz:feeds>
+                            </viz:VizFrame>
+                        </VBox>
+
+                        <VBox id="auditDomainContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditDomainTitle" text="Findings by ITGC Domain"
+                                   level="H4" class="auditChartTitle"/>
+                            <viz:VizFrame id="auditDomainChart" vizType="bar"
+                                          width="100%" height="220px"
+                                          uiConfig="{applicationSet:'fiori'}">
+                                <viz:dataset>
+                                    <viz.data:FlattenedDataset id="auditDomainDataset"
+                                        data="{auditDomainModel>/items}">
+                                        <viz.data:dimensions>
+                                            <viz.data:DimensionDefinition id="auditDomainDim"
+                                                name="Domain" value="{auditDomainModel>domain}"/>
+                                        </viz.data:dimensions>
+                                        <viz.data:measures>
+                                            <viz.data:MeasureDefinition id="auditDomainMeas"
+                                                name="Findings" value="{auditDomainModel>count}"/>
+                                        </viz.data:measures>
+                                    </viz.data:FlattenedDataset>
+                                </viz:dataset>
+                                <viz:feeds>
+                                    <viz.feeds:FeedItem id="auditDomainFeedValue" uid="valueAxis"
+                                        type="Measure" values="Findings"/>
+                                    <viz.feeds:FeedItem id="auditDomainFeedCat" uid="categoryAxis"
+                                        type="Dimension" values="Domain"/>
+                                </viz:feeds>
+                            </viz:VizFrame>
+                        </VBox>
+
+                    </FlexBox>
+
+                    <!-- NEW ROW : AUDIT SCHEDULE | AUDIT LIFECYCLE -->
+                    <FlexBox id="auditScheduleLifecycleRow" renderType="Bare" class="auditChartRow">
+
+                        <!-- AUDIT SCHEDULE (NEXT 30 DAYS) -->
+                        <VBox id="auditScheduleContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditScheduleTitle" text="Audit Schedule (Next 30 Days)"
+                                   level="H4" class="auditChartTitle"/>
+                            <Table id="auditScheduleTable" width="100%"
+                                   items="{auditScheduleModel>/items}"
+                                   class="sapUiSizeCompact">
+                                <columns>
+                                    <Column id="asColId" width="22%"><Text id="asHId" text="Audit"/></Column>
+                                    <Column id="asColTitle" width="38%"><Text id="asHTitle" text="Audit Title"/></Column>
+                                    <Column id="asColStart" width="22%"><Text id="asHStart" text="Start Date"/></Column>
+                                    <Column id="asColStatus" width="18%"><Text id="asHStatus" text="Status"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem id="asItem">
+                                        <cells>
+                                            <Text id="asCId" text="{auditScheduleModel>id}"/>
+                                            <Text id="asCTitle" text="{auditScheduleModel>title}"/>
+                                            <Text id="asCStart" text="{auditScheduleModel>start}"/>
+                                            <ObjectStatus id="asCStatus" text="{auditScheduleModel>status}"
+                                                          state="{auditScheduleModel>state}" inverted="true"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </VBox>
+
+                        <!-- AUDIT LIFECYCLE -->
+                        <VBox id="auditLifecycleContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditLifecycleTitle" text="Audit Lifecycle"
+                                   level="H4" class="auditChartTitle"/>
+
+                            <HBox id="auditLifecycleSteps" justifyContent="SpaceAround"
+                                  alignItems="Center" wrap="Wrap"
+                                  class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+
+                                <VBox id="alStepPlan" alignItems="Center">
+                                    <core:Icon id="alIconPlan" src="sap-icon://calendar" size="1.5rem"/>
+                                    <Text id="alTextPlan" text="Plan" class="sapUiTinyMarginTop"/>
+                                </VBox>
+                                <core:Icon id="alArrow1" src="sap-icon://navigation-right-arrow"
+                                           size="1rem" color="NonInteractive"/>
+
+                                <VBox id="alStepExecute" alignItems="Center">
+                                    <core:Icon id="alIconExecute" src="sap-icon://action-settings" size="1.5rem"/>
+                                    <Text id="alTextExecute" text="Execute" class="sapUiTinyMarginTop"/>
+                                </VBox>
+                                <core:Icon id="alArrow2" src="sap-icon://navigation-right-arrow"
+                                           size="1rem" color="NonInteractive"/>
+
+                                <VBox id="alStepFindings" alignItems="Center">
+                                    <core:Icon id="alIconFindings" src="sap-icon://search" size="1.5rem"/>
+                                    <Text id="alTextFindings" text="Findings" class="sapUiTinyMarginTop"/>
+                                </VBox>
+                                <core:Icon id="alArrow3" src="sap-icon://navigation-right-arrow"
+                                           size="1rem" color="NonInteractive"/>
+
+                                <VBox id="alStepRemediate" alignItems="Center">
+                                    <core:Icon id="alIconRemediate" src="sap-icon://wrench" size="1.5rem"/>
+                                    <Text id="alTextRemediate" text="Remediate" class="sapUiTinyMarginTop"/>
+                                </VBox>
+                                <core:Icon id="alArrow4" src="sap-icon://navigation-right-arrow"
+                                           size="1rem" color="NonInteractive"/>
+
+                                <VBox id="alStepRetest" alignItems="Center">
+                                    <core:Icon id="alIconRetest" src="sap-icon://synchronize" size="1.5rem"/>
+                                    <Text id="alTextRetest" text="Retest" class="sapUiTinyMarginTop"/>
+                                </VBox>
+                                <core:Icon id="alArrow5" src="sap-icon://navigation-right-arrow"
+                                           size="1rem" color="NonInteractive"/>
+
+                                <VBox id="alStepClose" alignItems="Center">
+                                    <core:Icon id="alIconClose" src="sap-icon://flag" size="1.5rem"/>
+                                    <Text id="alTextClose" text="Close" class="sapUiTinyMarginTop"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+
+                    </FlexBox>
+
+                    <!-- NEW ROW : REMEDIATION STATUS | EVIDENCE COVERAGE | AUDIT READINESS -->
+                    <FlexBox id="auditRemEvReadyRow" renderType="Bare" class="auditChartRow">
+
+                        <!-- REMEDIATION STATUS -->
+                        <VBox id="auditRemContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditRemTitle" text="Remediation Status"
+                                   level="H4" class="auditChartTitle"/>
+                            <viz:VizFrame id="auditRemChart" vizType="donut"
+                                          width="100%" height="220px"
+                                          uiConfig="{applicationSet:'fiori'}">
+                                <viz:dataset>
+                                    <viz.data:FlattenedDataset id="auditRemDataset"
+                                        data="{auditRemModel>/items}">
+                                        <viz.data:dimensions>
+                                            <viz.data:DimensionDefinition id="auditRemDim"
+                                                name="Status" value="{auditRemModel>status}"/>
+                                        </viz.data:dimensions>
+                                        <viz.data:measures>
+                                            <viz.data:MeasureDefinition id="auditRemMeas"
+                                                name="Findings" value="{auditRemModel>count}"/>
+                                        </viz.data:measures>
+                                    </viz.data:FlattenedDataset>
+                                </viz:dataset>
+                                <viz:feeds>
+                                    <viz.feeds:FeedItem id="auditRemFeedSize" uid="size"
+                                        type="Measure" values="Findings"/>
+                                    <viz.feeds:FeedItem id="auditRemFeedColor" uid="color"
+                                        type="Dimension" values="Status"/>
+                                </viz:feeds>
+                            </viz:VizFrame>
+                        </VBox>
+
+                        <!-- EVIDENCE COVERAGE -->
+                        <VBox id="auditEvidenceContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditEvidenceTitle" text="Evidence Coverage"
+                                   level="H4" class="auditChartTitle"/>
+                            <viz:VizFrame id="auditEvidenceChart" vizType="donut"
+                                          width="100%" height="220px"
+                                          uiConfig="{applicationSet:'fiori'}">
+                                <viz:dataset>
+                                    <viz.data:FlattenedDataset id="auditEvidenceDataset"
+                                        data="{auditEvidenceModel>/items}">
+                                        <viz.data:dimensions>
+                                            <viz.data:DimensionDefinition id="auditEvidenceDim"
+                                                name="Status" value="{auditEvidenceModel>status}"/>
+                                        </viz.data:dimensions>
+                                        <viz.data:measures>
+                                            <viz.data:MeasureDefinition id="auditEvidenceMeas"
+                                                name="Controls" value="{auditEvidenceModel>count}"/>
+                                        </viz.data:measures>
+                                    </viz.data:FlattenedDataset>
+                                </viz:dataset>
+                                <viz:feeds>
+                                    <viz.feeds:FeedItem id="auditEvidenceFeedSize" uid="size"
+                                        type="Measure" values="Controls"/>
+                                    <viz.feeds:FeedItem id="auditEvidenceFeedColor" uid="color"
+                                        type="Dimension" values="Status"/>
+                                </viz:feeds>
+                            </viz:VizFrame>
+                        </VBox>
+
+                        <!-- AUDIT READINESS -->
+                        <VBox id="auditReadyContainer" renderType="Bare" class="auditChartCard">
+                            <HBox id="auditReadyTitleBox" alignItems="Center" class="auditChartTitle">
+                                <core:Icon id="auditReadyTitleIcon" src="sap-icon://shield"
+                                           size="1.25rem" class="sapUiTinyMarginEnd"/>
+                                <Title id="auditReadyTitle" text="Audit Readiness" level="H4"/>
+                            </HBox>
+
+                            <HBox id="auditReadyScoreRow" justifyContent="SpaceBetween"
+                                  alignItems="Center" class="sapUiSmallMarginTop">
+                                <ObjectNumber id="auditReadyScore" number="76%" unit="– Not Ready"
+                                              state="Error" emphasized="true"/>
+                                <ObjectStatus id="auditReadyDelta" text="-14 pp"
+                                              icon="sap-icon://trend-down" state="Error"/>
+                            </HBox>
+
+                            <Text id="auditReadyGates" text="19 of 25 audit gates met"
+                                  class="sapUiTinyMarginTop sapUiSmallMarginBottom"/>
+
+                            <Title id="auditReadyGapsTitle" text="Key Gaps" level="H5"
+                                   class="sapUiTinyMarginBottom"/>
+
+                            <VBox id="auditReadyGaps">
+                                <HBox id="auditGapRow1" alignItems="Center" class="sapUiTinyMarginBottom">
+                                    <core:Icon id="auditGapIcon1" src="sap-icon://circle-task-2"
+                                               size="0.5rem" color="Neutral"/>
+                                    <Text id="auditGapText1" text="8 open high/critical findings"
+                                          class="sapUiTinyMarginBegin"/>
+                                </HBox>
+                                <HBox id="auditGapRow2" alignItems="Center" class="sapUiTinyMarginBottom">
+                                    <core:Icon id="auditGapIcon2" src="sap-icon://circle-task-2"
+                                               size="0.5rem" color="Neutral"/>
+                                    <Text id="auditGapText2" text="7 overdue remediation actions"
+                                          class="sapUiTinyMarginBegin"/>
+                                </HBox>
+                                <HBox id="auditGapRow3" alignItems="Center" class="sapUiTinyMarginBottom">
+                                    <core:Icon id="auditGapIcon3" src="sap-icon://circle-task-2"
+                                               size="0.5rem" color="Neutral"/>
+                                    <Text id="auditGapText3" text="Evidence coverage below target (95%)"
+                                          class="sapUiTinyMarginBegin"/>
+                                </HBox>
+                                <HBox id="auditGapRow4" alignItems="Center">
+                                    <core:Icon id="auditGapIcon4" src="sap-icon://circle-task-2"
+                                               size="0.5rem" color="Neutral"/>
+                                    <Text id="auditGapText4" text="Change approval exceptions still open"
+                                          class="sapUiTinyMarginBegin"/>
+                                </HBox>
+                            </VBox>
+                        </VBox>
+
+                    </FlexBox>
 
                 </VBox>
 

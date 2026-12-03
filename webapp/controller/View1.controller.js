@@ -106,10 +106,8 @@ sap.ui.define([
     // Exceptions use the same sodModel service.
     var EXC_TOP = 5;
 
-    // FIX: field names now match the real backend entity
-    // (ZAPI_NAX_AUDIT_SRV / ExeceptionidsSet):
-    // System, ExecutionId, ExecutionType, Description, RuleId,
-    // OwnerTeam, DueDate, ClosedOn, Status ("O"), StatusText ("Open"), OwnerText
+    // Field names match the real backend entity
+    // (ZAPI_NAX_AUDIT_SRV / ExeceptionidsSet)
     var EXC_FIELDS = {
         id: ["ExecutionId", "ExceptionId", "ExeceptionId", "ExceptionID", "ExeceptionID", "Exceptionid", "Execeptionid", "Id"],
         type: ["ExecutionType", "ExceptionType", "Type", "ExecType", "Category"],
@@ -143,7 +141,7 @@ sap.ui.define([
         };
     }
 
-    // FIX: skips empty strings too, so an empty "System" field
+    // Skips empty strings too, so an empty field
     // no longer hides a later field that has a value.
     function pick(o, aNames) {
         for (var i = 0; i < aNames.length; i++) {
@@ -274,6 +272,7 @@ sap.ui.define([
             this.byId("monitoringContent").setVisible(false);
             this.byId("riskAssessmentContent").setVisible(false);
             this.byId("sodContent").setVisible(false);
+            this.byId("sodNewUsersContent").setVisible(false);
             this.byId("auditContent").setVisible(false);
 
             // Audit Management date range (01.10.2026 - 31.12.2026)
@@ -399,9 +398,18 @@ sap.ui.define([
                 total: 0
             }), "sodExcModel");
 
+            // NEW USERS DETAILS MODEL
+            this.getView().setModel(new JSONModel({
+                items: [],
+                count: 0,
+                rangeText: ""
+            }), "newUsersModel");
+
             this._setupCharts();
             this._setupRiskModels();
             this._setupRiskCharts();
+            this._setupAuditModels();
+            this._setupAuditCharts();
 
             // TAB SETTINGS
             this._sSelected = "overview";
@@ -504,7 +512,7 @@ sap.ui.define([
                 oBox.setBusy(true);
             }
 
-            this._readSod(oModel, oBox, aDateFilters);
+            this._readSod(oModel, oBox);
             this._readRoles(oModel, oBox, aDateFilters);
             this._readHighRisk(oModel, oBox);
             this._readHighRiskUsers(oModel, oBox);
@@ -524,14 +532,14 @@ sap.ui.define([
         },
 
         // TOTAL / ACTIVE / DORMANT / TERMINATED USERS
-        _readSod: function (oModel, oBox, aDateFilters) {
+        _readSod: function (oModel, oBox) {
             var aFilters = SOD_FILTERS.map(function (f) {
                 return new Filter(
                     f.path,
                     FilterOperator.EQ,
                     this._sodVal(f.id)
                 );
-            }.bind(this)).concat(aDateFilters);
+            }.bind(this));
 
             oModel.read("/UserDataSet", {
                 filters: aFilters,
@@ -790,12 +798,14 @@ sap.ui.define([
             });
         },
 
-        // NEW USERS
+        // NEW USERS (COUNT)
         _readNewUsers: function (oModel, oBox, aOptDate) {
-
-            // UserStatus is fixed as Active
             var aFilters = [
-                new Filter("UserStatus", FilterOperator.EQ, "Active"),
+                new Filter(
+    "UserStatus",
+    FilterOperator.EQ,
+    this._sodVal("sodSelUserStatus")
+),
                 new Filter(
                     "Usertype",
                     FilterOperator.EQ,
@@ -948,6 +958,98 @@ sap.ui.define([
             });
         },
 
+        // ------------------------------------------------------------
+        // NEW USERS DETAILS (navigate from "New User Requests" row)
+        // ------------------------------------------------------------
+        onNewUsersPress: function () {
+            var oModel = this.getOwnerComponent().getModel("sodModel") ||
+                this.getView().getModel("sodModel");
+
+            if (!oModel) {
+                MessageToast.show("sodModel not found in manifest.json");
+                return;
+            }
+
+            // Date range: user selected range, else default range
+            var aDateFilters = this._getSodDateFilters();
+
+            var aFilters = [
+                new Filter("System", FilterOperator.EQ, this._sodVal("sodSelSystem")),
+                new Filter("CompanyCode", FilterOperator.EQ, this._sodVal("sodSelCompany")),
+                new Filter("Usertype", FilterOperator.EQ, this._sodVal("sodSelUserType")),
+                new Filter("Userstatus", FilterOperator.EQ, this._sodVal("sodSelUserStatus"))
+            ].concat(aDateFilters);
+
+            var oRange = this.byId("sodDateRange");
+            var oFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy" });
+
+            var oNuModel = this.getView().getModel("newUsersModel");
+            oNuModel.setData({
+                items: [],
+                count: 0,
+                rangeText: "Date Range: " +
+                    oFmt.format(oRange.getDateValue()) + " – " +
+                    oFmt.format(oRange.getSecondDateValue())
+            });
+
+            // navigate: hide SoD main, show New Users details
+            this.byId("sodContent").setVisible(false);
+            var oDetail = this.byId("sodNewUsersContent");
+            oDetail.setVisible(true);
+            oDetail.setBusy(true);
+
+            oModel.read("/NewUsersDetailsSet", {
+                filters: aFilters,
+
+                success: function (oData) {
+                    oDetail.setBusy(false);
+
+                    var aRes = (oData && oData.results) || [];
+                    console.log("NewUsersDetails response:", aRes);
+
+                    var aRows = aRes.map(function (o, i) {
+                        var sName = ((o.Firstname || "") + " " + (o.Lastname || "")).trim();
+                        var sStatus = o.Userstatus || "";
+
+                        return {
+                            no: String(i + 1),
+                            userId: o.Userid || "",
+                            name: sName,
+                            email: o.Emailaddress || "",
+                            status: sStatus,
+                            state: sStatus === "Active" ? "Success" :
+                                (sStatus === "Deleted" ? "Error" : "None"),
+                            userType: o.Usertype || "",
+                            department: o.Department || "",
+                            createdOn: o.Createdon || "",
+                            validFrom: o.Validfrom || "",
+                            validTo: o.Validto || "",
+                            system: o.System || ""
+                        };
+                    });
+
+                    oNuModel.setProperty("/items", aRows);
+                    oNuModel.setProperty("/count", aRows.length);
+                },
+
+                error: function (oErr) {
+                    oDetail.setBusy(false);
+
+                    console.error("NewUsersDetails read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load New Users (HTTP " +
+                        ((oErr && oErr.statusCode) || "?") + ")"
+                    );
+                }
+            });
+        },
+
+        onNewUsersBack: function () {
+            this.byId("sodNewUsersContent").setVisible(false);
+            this.byId("sodContent").setVisible(true);
+        },
+
         // ============================================================
         // RISK ASSESSMENT
         // ============================================================
@@ -1067,6 +1169,135 @@ sap.ui.define([
         },
 
         // ============================================================
+        // AUDIT MANAGEMENT
+        // ============================================================
+
+        _setupAuditModels: function () {
+
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { status: "Completed", count: 5 },
+                    { status: "In Progress", count: 4 },
+                    { status: "Planned", count: 3 }
+                ]
+            }), "auditStatusModel");
+
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { severity: "Critical", count: 2 },
+                    { severity: "High", count: 6 },
+                    { severity: "Medium", count: 9 },
+                    { severity: "Low", count: 7 }
+                ]
+            }), "auditSeverityModel");
+
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { domain: "Access Management", count: 8 },
+                    { domain: "Privileged Access", count: 5 },
+                    { domain: "Change Management", count: 4 },
+                    { domain: "IT Operations", count: 3 },
+                    { domain: "Interface Controls", count: 2 },
+                    { domain: "Backup & Recovery", count: 2 }
+                ]
+            }), "auditDomainModel");
+
+            // AUDIT SCHEDULE (NEXT 30 DAYS)
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { id: "AUD-013", title: "User Access Review", start: "20 Nov 2026", status: "Planned", state: "Information" },
+                    { id: "AUD-014", title: "ITGC Change Management", start: "24 Nov 2026", status: "Planned", state: "Information" },
+                    { id: "AUD-015", title: "Privileged Access Audit", start: "28 Nov 2026", status: "Planned", state: "Information" }
+                ]
+            }), "auditScheduleModel");
+
+            // REMEDIATION STATUS
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { status: "Closed", count: 10 },
+                    { status: "In Progress", count: 7 },
+                    { status: "In Review", count: 4 },
+                    { status: "Overdue", count: 3 }
+                ]
+            }), "auditRemModel");
+
+            // EVIDENCE COVERAGE
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { status: "Validated", count: 259 },
+                    { status: "Pending Review", count: 18 },
+                    { status: "Stale (Overdue)", count: 12 },
+                    { status: "Unavailable", count: 9 },
+                    { status: "Not Applicable", count: 18 }
+                ]
+            }), "auditEvidenceModel");
+        },
+
+        _setupAuditCharts: function () {
+
+            this.byId("auditStatusChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "right" } },
+                plotArea: {
+                    colorPalette: ["#2e7d32", "#0a6ed1", "#f9a825"],
+                    dataLabel: { visible: true, type: "value", showTotal: true }
+                }
+            });
+
+            this.byId("auditSeverityChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: {
+                    dataLabel: { visible: true },
+                    window: { start: "firstDataPoint", end: "lastDataPoint" },
+                    dataPointStyle: {
+                        rules: [
+                            { dataContext: { Severity: "Critical" }, properties: { color: "#d32030" }, displayName: "Critical" },
+                            { dataContext: { Severity: "High" }, properties: { color: "#e9730c" }, displayName: "High" },
+                            { dataContext: { Severity: "Medium" }, properties: { color: "#6dce5a" }, displayName: "Medium" },
+                            { dataContext: { Severity: "Low" }, properties: { color: "#0a6ed1" }, displayName: "Low" }
+                        ]
+                    }
+                },
+                valueAxis: { title: { visible: false } },
+                categoryAxis: { title: { visible: false } }
+            });
+
+            this.byId("auditDomainChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: {
+                    colorPalette: ["#1e88e5"],
+                    dataLabel: { visible: true },
+                    window: { start: "firstDataPoint", end: "lastDataPoint" }
+                },
+                valueAxis: { title: { visible: false } },
+                categoryAxis: { title: { visible: false } }
+            });
+
+            this.byId("auditRemChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "right" } },
+                plotArea: {
+                    colorPalette: ["#2e7d32", "#0a6ed1", "#f9a825", "#d32030"],
+                    dataLabel: { visible: true, type: "value", showTotal: true }
+                }
+            });
+
+            this.byId("auditEvidenceChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "right" } },
+                plotArea: {
+                    colorPalette: ["#2e7d32", "#f9a825", "#ef6c00", "#8e24aa", "#9aa5b1"],
+                    dataLabel: { visible: true, type: "value", showTotal: true }
+                }
+            });
+        },
+
+        // ============================================================
         // CONTROL MONITORING CHARTS
         // ============================================================
 
@@ -1092,7 +1323,7 @@ sap.ui.define([
                 legend: { visible: true },
                 legendGroup: { layout: { position: "right" } },
                 plotArea: {
-                    colorPalette: ["#2e7d32", "#ef6c00", "#f9a825", "#8e24aa", "#9aa5b1"],
+                    colorPalette: ["#2e7d32", "#ef6c00", "#f9a825", "#298840", "#9aa5b1"],
                     dataLabel: { visible: true, type: "value" }
                 }
             });
@@ -1261,6 +1492,10 @@ sap.ui.define([
 
             this.byId("sodContent")
                 .setVisible(sKey === "security");
+
+            // New Users details view always closes when tab changes
+            this.byId("sodNewUsersContent")
+                .setVisible(false);
 
             this.byId("auditContent")
                 .setVisible(sKey === "audit");
