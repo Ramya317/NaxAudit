@@ -1963,6 +1963,589 @@
 
                 </VBox>
 
+
+                <!-- ============================================================ -->
+                <!-- SAP LICENSES  (bound only to the "licModel" JSON model)       -->
+                <!-- Only standard UI5 controls and standard sap-icon:// icons.   -->
+                <!-- ============================================================ -->
+                <VBox id="licensesContent" visible="false" width="auto"
+                      class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                    <!-- LICENSES HEADING -->
+                    <FlexBox id="licHeader" justifyContent="SpaceBetween"
+                             alignItems="Center" width="100%" wrap="Wrap"
+                             class="sapUiSmallMarginBottom">
+
+                        <VBox id="licHeadingBox">
+                            <Title id="licTitle" text="SAP Licenses" level="H3"
+                                   class="customHeading"/>
+                            <Text id="licSubtitle"
+                                  text="License Entitlement, FUE Consumption, User Classification and Optimization"/>
+                        </VBox>
+
+                        <HBox id="licHeaderRight" alignItems="Center" wrap="Wrap">
+                            <ObjectStatus id="licDemoStatus" text="ILLUSTRATIVE DEMO DATA"
+                                          state="Information" class="sapUiTinyMarginEnd"/>
+                            <ObjectStatus id="licLastRefresh"
+                                          text="{= 'Last Refresh: ' + (${licModel>/lastRefresh} || '-') }"
+                                          state="Success"/>
+                        </HBox>
+                    </FlexBox>
+
+                    <!-- LICENSES FILTER ROW (one line; only Company Code is sent to the service for now) -->
+                    <HBox id="licFilterRow" width="100%" alignItems="End" class="cmCard licFilterRow">
+                        <VBox id="licFiSystem" class="sapUiTinyMarginEnd">
+                            <layoutData>
+                                <FlexItemData id="licFdSystem" growFactor="1" baseSize="0" minWidth="6.5rem"/>
+                            </layoutData>
+                            <Label id="licLbSystem" text="System" labelFor="licSelSystem"/>
+                            <Select id="licSelSystem" width="100%" selectedKey="prd">
+                                <core:Item id="licSystemItem" key="prd" text="S/4HANA PRD"/>
+                            </Select>
+                        </VBox>
+                        <VBox id="licFiCompany" class="sapUiTinyMarginEnd">
+                            <layoutData>
+                                <FlexItemData id="licFdCompany" growFactor="1" baseSize="0" minWidth="6.5rem"/>
+                            </layoutData>
+                            <Label id="licLbCompany" text="Company Code" labelFor="licSelCompany"/>
+                            <Select id="licSelCompany" width="100%" selectedKey="*">
+                                <core:Item id="licCompanyAll" key="*" text="All"/>
+                            </Select>
+                        </VBox>
+                        <VBox id="licFiLicType" class="sapUiTinyMarginEnd">
+                            <layoutData>
+                                <FlexItemData id="licFdLicType" growFactor="1" baseSize="0" minWidth="6.5rem"/>
+                            </layoutData>
+                            <Label id="licLbLicType" text="License Type" labelFor="licSelLicType"/>
+                            <Select id="licSelLicType" width="100%" selectedKey="*">
+                                <core:Item id="licLicTypeAll" key="*" text="All"/>
+                            </Select>
+                        </VBox>
+                        <VBox id="licFiUserType" class="sapUiTinyMarginEnd">
+                            <layoutData>
+                                <FlexItemData id="licFdUserType" growFactor="1" baseSize="0" minWidth="6.5rem"/>
+                            </layoutData>
+                            <Label id="licLbUserType" text="User Type" labelFor="licSelUserType"/>
+                            <Select id="licSelUserType" width="100%" selectedKey="*">
+                                <core:Item id="licUserTypeAll" key="*" text="All"/>
+                            </Select>
+                        </VBox>
+                        <VBox id="licFiBasis" class="sapUiTinyMarginEnd">
+                            <layoutData>
+                                <FlexItemData id="licFdBasis" growFactor="1" baseSize="0" minWidth="6.5rem"/>
+                            </layoutData>
+                            <Label id="licLbBasis" text="FUE Basis" labelFor="licSelBasis"/>
+                            <Select id="licSelBasis" width="100%" selectedKey="std">
+                                <core:Item id="licBasisStd" key="std" text="SAP Standard"/>
+                            </Select>
+                        </VBox>
+                        <VBox id="licFiStatus" class="sapUiTinyMarginEnd">
+                            <layoutData>
+                                <FlexItemData id="licFdStatus" growFactor="1" baseSize="0" minWidth="6.5rem"/>
+                            </layoutData>
+                            <Label id="licLbStatus" text="License Status" labelFor="licSelStatus"/>
+                            <Select id="licSelStatus" width="100%" selectedKey="*">
+                                <core:Item id="licStatusAll" key="*" text="All"/>
+                            </Select>
+                        </VBox>
+                        <VBox id="licFiDate" class="sapUiTinyMarginEnd">
+                            <layoutData>
+                                <FlexItemData id="licFdDate" growFactor="2" baseSize="0" minWidth="11rem"/>
+                            </layoutData>
+                            <Label id="licLbDate" text="Date Range" labelFor="licDateRange"/>
+                            <DateRangeSelection id="licDateRange" width="100%"
+                                                displayFormat="dd.MM.yyyy" delimiter=" – "/>
+                        </VBox>
+                        <Button id="licGoBtn" text="Go" type="Emphasized" press="onLicSearch"/>
+                    </HBox>
+
+
+                    <!-- LICENSES KPI TILES
+                         Each tile = standard core:Icon + standard NumericContent (no NumericContent icon,
+                         so the icon is never hidden for long / decimal values). -->
+                    <FlexBox id="licKpiTiles" width="100%" direction="Row" wrap="Wrap"
+                             justifyContent="Start" alignItems="Stretch" class="licKpiRow">
+
+                        <!-- SERVICE: "Total Users" -->
+                        <GenericTile id="licTileTotal" header="Total Users" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcTotal">
+                                <HBox id="licKpiBoxTotal" alignItems="Center">
+                                    <core:Icon id="licKpiIcTotal" src="sap-icon://group"
+                                               size="1.75rem" color="Default" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcTotal"
+                                        value="{licModel>/kpi/totalUsers}" truncateValueTo="8"
+                                        valueColor="Neutral" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- SERVICE: "Active Users" (value + percentage) -->
+                        <GenericTile id="licTileActive" header="Active Users" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcActive">
+                                <HBox id="licKpiBoxActive" alignItems="Center">
+                                    <core:Icon id="licKpiIcActive" src="sap-icon://employee-approvals"
+                                               size="1.75rem" color="Positive" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcActive"
+                                        value="{licModel>/kpi/activeUsers}" scale="{licModel>/kpi/activePct}"
+                                        truncateValueTo="8"
+                                        valueColor="Good" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- SERVICE: "Total FUE Count" -->
+                        <GenericTile id="licTileFue" header="Total FUE Count" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcFue">
+                                <HBox id="licKpiBoxFue" alignItems="Center">
+                                    <core:Icon id="licKpiIcFue" src="sap-icon://layer"
+                                               size="1.75rem" color="Default" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcFue"
+                                        value="{licModel>/kpi/totalFue}" truncateValueTo="8"
+                                        valueColor="Neutral" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- SERVICE: "Licensed FUE ( Entitled )" -->
+                        <GenericTile id="licTileLicensed" header="Licensed FUE (Entitled)" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcLicensed">
+                                <HBox id="licKpiBoxLicensed" alignItems="Center">
+                                    <core:Icon id="licKpiIcLicensed" src="sap-icon://document-text"
+                                               size="1.75rem" color="Default" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcLicensed"
+                                        value="{licModel>/kpi/licensedFue}" truncateValueTo="8"
+                                        valueColor="Neutral" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- SERVICE: "FUE Utilization" (Percentage) -->
+                        <GenericTile id="licTileUtil" header="FUE Utilization" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcUtil">
+                                <HBox id="licKpiBoxUtil" alignItems="Center">
+                                    <core:Icon id="licKpiIcUtil" src="sap-icon://performance"
+                                               size="1.75rem" color="{licModel>/kpi/utilIcon}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcUtil"
+                                        value="{licModel>/kpi/utilization}" scale="%"
+                                        valueColor="{licModel>/kpi/utilColor}" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- SERVICE: "FUE Overuse" -->
+                        <GenericTile id="licTileOveruse" header="FUE Overuse" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcOveruse">
+                                <HBox id="licKpiBoxOveruse" alignItems="Center">
+                                    <core:Icon id="licKpiIcOveruse" src="sap-icon://alert"
+                                               size="1.75rem" color="{licModel>/kpi/overuseIcon}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcOveruse"
+                                        value="{licModel>/kpi/overuse}" truncateValueTo="8"
+                                        valueColor="{licModel>/kpi/overuseColor}" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- HARDCODED: calculated from the hardcoded compliance split + live Total Users.
+                             See LIC_HARDCODED / licBuildData() in View1.controller.js -->
+                        <GenericTile id="licTileCompliance" header="Compliance" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcCompliance">
+                                <HBox id="licKpiBoxCompliance" alignItems="Center">
+                                    <core:Icon id="licKpiIcCompliance" src="sap-icon://accept"
+                                               size="1.75rem" color="Positive" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcCompliance"
+                                        value="{licModel>/kpi/compliance}" scale="%"
+                                        valueColor="Good" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- HARDCODED: calculated from the hardcoded FUE reduction list.
+                             See LIC_HARDCODED / licBuildData() in View1.controller.js -->
+                        <GenericTile id="licTileOptimization" header="Optimization Potential" frameType="OneByHalf" class="licKpiTile">
+                            <TileContent id="licTcOptimization">
+                                <HBox id="licKpiBoxOptimization" alignItems="Center">
+                                    <core:Icon id="licKpiIcOptimization" src="sap-icon://target-group"
+                                               size="1.75rem" color="Negative" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="licNcOptimization"
+                                        value="{licModel>/kpi/optimization}" scale="{licModel>/kpi/optimizationPct}"
+                                        truncateValueTo="8"
+                                        valueColor="Error" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                    </FlexBox>
+
+                    <!-- LIC ROW 1 : FUE BY USER TYPE (donut + legend + total) | 4 USER-TYPE CARDS -->
+                    <!-- SERVICE: Advance Use / Core Use / Self-Service / Unclassified Users -->
+                    <FlexBox id="licTypeRow" renderType="Bare" class="cmRow">
+
+                        <VBox id="licTypeDonutContainer" renderType="Bare" class="cmCard licDonutCard">
+                            <HBox id="licTypeHeading" alignItems="Center" class="cmCardTitle">
+                                <Title id="licTypeDonutTitle" level="H4" text="FUE by User Type"/>
+                                <core:Icon id="licTypeInfoIcon" src="sap-icon://message-information"
+                                           size="0.75rem" class="sapUiTinyMarginBegin"/>
+                            </HBox>
+
+                            <HBox id="licTypeBody" alignItems="Center" class="licDonutBody">
+
+                                <!-- standard donut (same type / settings as "Risk Treatment Status");
+                                     total FUE is centred on it by the controller -->
+                                <VBox id="licTypeDonutBox" renderType="Bare" class="licDonutWrap">
+                                    <viz:VizFrame id="licTypeChart" vizType="donut"
+                                                  width="100%" height="190px"
+                                                  uiConfig="{applicationSet:'fiori'}"
+                                                  renderComplete="onLicTypeRendered">
+                                        <viz:dataset>
+                                            <viz.data:FlattenedDataset id="licTypeDataset" data="{licModel>/types}">
+                                                <viz.data:dimensions>
+                                                    <viz.data:DimensionDefinition id="licTypeDim"
+                                                        name="User Type" value="{licModel>short}"/>
+                                                </viz.data:dimensions>
+                                                <viz.data:measures>
+                                                    <viz.data:MeasureDefinition id="licTypeMeas"
+                                                        name="FUE" value="{licModel>fue}"/>
+                                                </viz.data:measures>
+                                            </viz.data:FlattenedDataset>
+                                        </viz:dataset>
+                                        <viz:feeds>
+                                            <viz.feeds:FeedItem id="licTypeFeedSize" uid="size"
+                                                type="Measure" values="FUE"/>
+                                            <viz.feeds:FeedItem id="licTypeFeedColor" uid="color"
+                                                type="Dimension" values="User Type"/>
+                                        </viz:feeds>
+                                    </viz:VizFrame>
+                                    <VBox id="licTypeCenter" renderType="Bare" alignItems="Center"
+                                          class="licDonutCenter">
+                                        <Text id="licTypeCenterNum" text="{licModel>/totalFueText}"
+                                              class="licDonutNum"/>
+                                        <Text id="licTypeCenterLbl" text="FUE"/>
+                                    </VBox>
+                                </VBox>
+
+                                <!-- legend beside the donut: name + FUE (%) , then Total FUE -->
+                                <VBox id="licTypeLegend" renderType="Bare" class="licLegend">
+                                    <FlexBox id="licTypeLegendRows" renderType="Bare" direction="Column"
+                                             items="{licModel>/types}">
+                                        <HBox id="licTypeLegendRow" justifyContent="SpaceBetween"
+                                              alignItems="Center" class="licLegendRow">
+                                            <HBox id="licTypeLegendLeft" alignItems="Center">
+                                                <core:Icon id="licTypeLegendDot" src="sap-icon://circle-task-2"
+                                                           color="{licModel>color}" size="0.75rem"
+                                                           class="sapUiTinyMarginEnd"/>
+                                                <Text id="licTypeLegendName" text="{licModel>title}"/>
+                                            </HBox>
+                                            <Text id="licTypeLegendVal" text="{licModel>legendText}"
+                                                  class="licLegendVal"/>
+                                        </HBox>
+                                    </FlexBox>
+                                    <HBox id="licTypeLegendTotal" justifyContent="SpaceBetween"
+                                          alignItems="Center" class="licLegendRow licLegendTotal">
+                                        <Text id="licTypeLegendTotalLbl" text="Total FUE" class="licBigNumSmall"/>
+                                        <Text id="licTypeLegendTotalVal" text="{licModel>/totalFueText}"
+                                              class="licBigNumSmall"/>
+                                    </HBox>
+                                </VBox>
+
+                            </HBox>
+                        </VBox>
+
+                        <FlexBox id="licTypeCards" renderType="Bare" class="licTypeCards"
+                                 items="{licModel>/types}">
+                            <VBox id="licTypeCard" renderType="Bare" class="cmCard licTypeCard">
+                                <HBox id="licTypeCardHead" alignItems="Center" justifyContent="Center"
+                                      class="sapUiTinyMarginBottom">
+                                    <Avatar id="licTypeCardAvatar" src="{licModel>icon}"
+                                            displaySize="S" displayShape="Circle"
+                                            class="sapUiTinyMarginEnd"/>
+                                    <Title id="licTypeCardTitle" text="{licModel>title}" level="H5" wrapping="true"/>
+                                </HBox>
+                                <Text id="licTypeCardFue" text="{= ${licModel>fueText} + ' FUE' }" class="licBigNum"/>
+                                <Text id="licTypeCardUsers" text="{licModel>usersText}" class="sapUiTinyMarginTopBottom"/>
+                                <ObjectStatus id="licTypeCardRule" text="{licModel>rule}" state="Information" inverted="true"/>
+                            </VBox>
+                        </FlexBox>
+
+                    </FlexBox>
+
+                    <!-- LIC ROW 2 : FUE TREND | FUE BY MODULE | COMPLIANCE, then REDUCTION below -->
+                    <FlexBox id="licChartsRow" renderType="Bare" class="licChartRow">
+
+                        <!-- ODATA-PENDING: trend (last point + licensed line are live from service) -->
+                        <VBox id="licTrendContainer" renderType="Bare" class="cmCard licChartCard">
+                            <Title id="licTrendTitle" text="FUE Trend (Last 6 Months)"
+                                   level="H4" class="cmCardTitle"/>
+                            <VBox id="licTrendChartBox" renderType="Bare" class="cmChartBox">
+                                <viz:VizFrame id="licTrendChart" vizType="line"
+                                              width="100%" height="230px"
+                                              uiConfig="{applicationSet:'fiori'}">
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset id="licTrendDataset" data="{licModel>/trend}">
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition id="licTrendDim"
+                                                    name="Month" value="{licModel>month}"/>
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition id="licTrendMeasFue"
+                                                    name="FUE Count" value="{licModel>fue}"/>
+                                                <viz.data:MeasureDefinition id="licTrendMeasLic"
+                                                    name="Licensed FUE" value="{licModel>licensed}"/>
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem id="licTrendFeedValue" uid="valueAxis"
+                                            type="Measure" values="FUE Count,Licensed FUE"/>
+                                        <viz.feeds:FeedItem id="licTrendFeedCat" uid="categoryAxis"
+                                            type="Dimension" values="Month"/>
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                            </VBox>
+                        </VBox>
+
+                        <!-- ODATA-PENDING: FUE by module - standard horizontal bar chart, blue bars,
+                             value + % of total shown at the end of each bar. -->
+                        <VBox id="licModuleContainer" renderType="Bare" class="cmCard licChartCard">
+                            <Title id="licModuleTitle" text="FUE by Module / Application (Top 5)"
+                                   level="H4" class="cmCardTitle"/>
+                            <VBox id="licModuleChartBox" renderType="Bare" class="cmChartBox">
+                                <viz:VizFrame id="licModuleChart" vizType="bar"
+                                              width="100%" height="230px"
+                                              uiConfig="{applicationSet:'fiori'}">
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset id="licModuleDataset" data="{licModel>/module}">
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition id="licModuleDim"
+                                                    name="Module" value="{licModel>module}"/>
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition id="licModuleMeas"
+                                                    name="FUE" value="{licModel>fue}"/>
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem id="licModuleFeedValue" uid="valueAxis"
+                                            type="Measure" values="FUE"/>
+                                        <viz.feeds:FeedItem id="licModuleFeedCat" uid="categoryAxis"
+                                            type="Dimension" values="Module"/>
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                            </VBox>
+                        </VBox>
+
+
+                        <!-- ODATA-PENDING: compliance split (Compliant is derived from live Total Users).
+                             Standard donut (same as "Risk Treatment Status") + legend beside it: name + users (%). -->
+                        <VBox id="licCompContainer" renderType="Bare" class="cmCard licChartCard">
+                            <Title id="licCompTitle" text="License Compliance Status"
+                                   level="H4" class="cmCardTitle"/>
+
+                            <HBox id="licCompBody" alignItems="Center" class="licDonutBody">
+
+                                <VBox id="licCompChartBox" renderType="Bare" class="licDonutWrap">
+                                    <viz:VizFrame id="licCompChart" vizType="donut"
+                                                  width="100%" height="190px"
+                                                  uiConfig="{applicationSet:'fiori'}"
+                                                  renderComplete="onLicCompRendered">
+                                        <viz:dataset>
+                                            <viz.data:FlattenedDataset id="licCompDataset" data="{licModel>/compliance}">
+                                                <viz.data:dimensions>
+                                                    <viz.data:DimensionDefinition id="licCompDim"
+                                                        name="Status" value="{licModel>status}"/>
+                                                </viz.data:dimensions>
+                                                <viz.data:measures>
+                                                    <viz.data:MeasureDefinition id="licCompMeas"
+                                                        name="Users" value="{licModel>users}"/>
+                                                </viz.data:measures>
+                                            </viz.data:FlattenedDataset>
+                                        </viz:dataset>
+                                        <viz:feeds>
+                                            <viz.feeds:FeedItem id="licCompFeedSize" uid="size"
+                                                type="Measure" values="Users"/>
+                                            <viz.feeds:FeedItem id="licCompFeedColor" uid="color"
+                                                type="Dimension" values="Status"/>
+                                        </viz:feeds>
+                                    </viz:VizFrame>
+                                    <VBox id="licCompCenter" renderType="Bare" alignItems="Center"
+                                          class="licDonutCenter">
+                                        <Text id="licCompCenterNum" text="{licModel>/totalUsersText}"
+                                              class="licDonutNum"/>
+                                        <Text id="licCompCenterLbl" text="Users"/>
+                                    </VBox>
+                                </VBox>
+
+                                <VBox id="licCompLegend" renderType="Bare" class="licLegend">
+                                    <FlexBox id="licCompLegendRows" renderType="Bare" direction="Column"
+                                             items="{licModel>/compliance}">
+                                        <HBox id="licCompLegendRow" justifyContent="SpaceBetween"
+                                              alignItems="Center" class="licLegendRow">
+                                            <HBox id="licCompLegendLeft" alignItems="Center">
+                                                <core:Icon id="licCompLegendDot" src="sap-icon://circle-task-2"
+                                                           color="{licModel>color}" size="0.75rem"
+                                                           class="sapUiTinyMarginEnd"/>
+                                                <Text id="licCompLegendName" text="{licModel>status}"/>
+                                            </HBox>
+                                            <Text id="licCompLegendVal" text="{licModel>valueText}"
+                                                  class="licLegendVal"/>
+                                        </HBox>
+                                    </FlexBox>
+                                </VBox>
+
+                            </HBox>
+                        </VBox>
+
+                        <!-- ODATA-PENDING: FUE reduction opportunity (UNCHANGED - stays below the 3 cards above) -->
+                        <VBox id="licReduceContainer" renderType="Bare" class="cmCard licChartCard">
+                            <Title id="licReduceTitle" text="FUE Reduction Opportunity"
+                                   level="H4" class="cmCardTitle"/>
+
+                            <VBox id="licReduceChartBox" renderType="Bare" class="cmChartBox">
+                                <viz:VizFrame id="licReduceChart" vizType="bar"
+                                              width="100%" height="230px"
+                                              uiConfig="{applicationSet:'fiori'}">
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset id="licReduceDataset" data="{licModel>/reduction}">
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition id="licReduceDim"
+                                                    name="Opportunity" value="{licModel>text}"/>
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition id="licReduceMeas"
+                                                    name="FUE" value="{licModel>fue}"/>
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem id="licReduceFeedValue" uid="valueAxis"
+                                            type="Measure" values="FUE"/>
+                                        <viz.feeds:FeedItem id="licReduceFeedCat" uid="categoryAxis"
+                                            type="Dimension" values="Opportunity"/>
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                            </VBox>
+
+                            <HBox id="licReduceFooter" justifyContent="SpaceBetween" alignItems="Center"
+                                  class="licReduceTotalRow">
+                                <HBox id="licReduceFooterLeft" alignItems="Center">
+                                    <core:Icon id="licReduceFooterIcon" src="sap-icon://goal"
+                                               color="Critical" size="1.25rem" class="sapUiTinyMarginEnd"/>
+                                    <Text id="licReduceFooterLbl" text="Total FUE Reduction Potential"
+                                          class="licBigNumSmall"/>
+                                </HBox>
+                                <ObjectStatus id="licReduceTotal" text="{licModel>/reductionTotal}"
+                                              state="Success" class="licReduceTotalVal"/>
+                            </HBox>
+                        </VBox>
+                    </FlexBox>
+
+                    <!-- LIC ROW 4 : OPTIMIZATION CANDIDATES | HOW TO REDUCE FUE -->
+                    <FlexBox id="licRow4" renderType="Bare" class="cmRow cmRowLast">
+
+                        <!-- ODATA-PENDING: optimization candidates -->
+                        <VBox id="licCandContainer" renderType="Bare" class="cmCard licCol2">
+                            <Title id="licCandTitle" text="User Classification &amp; Optimization Candidates (Sample)"
+                                   level="H4" class="cmCardTitle"/>
+
+                            <Table id="licCandTable" width="100%"
+                                   items="{licModel>/candidates}"
+                                   class="sapUiSizeCompact">
+                                <columns>
+                                    <Column id="lcColNo" width="4%"><Text id="lcHNo" text="#"/></Column>
+                                    <Column id="lcColUser" width="9%"><Text id="lcHUser" text="User ID"/></Column>
+                                    <Column id="lcColName" width="12%"><Text id="lcHName" text="User Name"/></Column>
+                                    <Column id="lcColCur" width="10%"><Text id="lcHCur" text="Current Type"/></Column>
+                                    <Column id="lcColNew" width="11%"><Text id="lcHNew" text="Proposed Type"/></Column>
+                                    <Column id="lcColCurFue" width="8%" hAlign="End"><Text id="lcHCurFue" text="Current FUE"/></Column>
+                                    <Column id="lcColNewFue" width="9%" hAlign="End"><Text id="lcHNewFue" text="Proposed FUE"/></Column>
+                                    <Column id="lcColSave" width="8%" hAlign="End"><Text id="lcHSave" text="FUE Saving"/></Column>
+                                    <Column id="lcColReason" width="19%"><Text id="lcHReason" text="Reason"/></Column>
+                                    <Column id="lcColStatus" width="10%" hAlign="Center"><Text id="lcHStatus" text="Status"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem id="lcItem">
+                                        <cells>
+                                            <Text id="lcCNo" text="{licModel>no}"/>
+                                            <Text id="lcCUser" text="{licModel>userId}"/>
+                                            <Text id="lcCName" text="{licModel>name}"/>
+                                            <Text id="lcCCur" text="{licModel>curType}"/>
+                                            <Text id="lcCNew" text="{licModel>newType}"/>
+                                            <Text id="lcCCurFue" text="{licModel>curFue}"/>
+                                            <Text id="lcCNewFue" text="{licModel>newFue}"/>
+                                            <Text id="lcCSave" text="{licModel>saving}"/>
+                                            <Text id="lcCReason" text="{licModel>reason}"/>
+                                            <ObjectStatus id="lcCStatus" text="{licModel>status}"
+                                                          state="{licModel>state}" inverted="true"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                            <HBox id="licCandFooter" justifyContent="Center" class="cmCardFooter">
+                                <Link id="licCandViewAll"
+                                      text="{= 'View All Candidates (' + ${licModel>/candidatesTotal} + ') →' }"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- STATIC GUIDANCE TEXT (not backend data) -->
+                        <VBox id="licHowToContainer" renderType="Bare" class="cmCard licCol1">
+                            <HBox id="licHowToTitleBox" alignItems="Center" class="cmCardTitle">
+                                <core:Icon id="licHowToIcon" src="sap-icon://lightbulb"
+                                           color="Critical" size="1.25rem" class="sapUiTinyMarginEnd"/>
+                                <Title id="licHowToTitle" text="How to Reduce FUE Count" level="H4"/>
+                            </HBox>
+
+                            <List id="licHowToList" showSeparators="None" class="sapUiSizeCompact">
+                                <CustomListItem id="licHowTo1">
+                                    <HBox id="licHowToBox1" alignItems="Center"
+                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
+                                        <core:Icon id="licHowToIc1" src="sap-icon://accept" size="0.875rem" color="Positive"/>
+                                        <Text id="licHowToTx1" wrapping="true" class="sapUiTinyMarginBegin"
+                                              text="Reclassify users based on actual role and transaction usage (Advanced → Core / Self-Service)."/>
+                                    </HBox>
+                                </CustomListItem>
+                                <CustomListItem id="licHowTo2">
+                                    <HBox id="licHowToBox2" alignItems="Center"
+                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
+                                        <core:Icon id="licHowToIc2" src="sap-icon://accept" size="0.875rem" color="Positive"/>
+                                        <Text id="licHowToTx2" wrapping="true" class="sapUiTinyMarginBegin"
+                                              text="Remove inactive users (e.g., no logon for ≥ 90 days)."/>
+                                    </HBox>
+                                </CustomListItem>
+                                <CustomListItem id="licHowTo3">
+                                    <HBox id="licHowToBox3" alignItems="Center"
+                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
+                                        <core:Icon id="licHowToIc3" src="sap-icon://accept" size="0.875rem" color="Positive"/>
+                                        <Text id="licHowToTx3" wrapping="true" class="sapUiTinyMarginBegin"
+                                              text="Eliminate duplicate, test and temporary accounts."/>
+                                    </HBox>
+                                </CustomListItem>
+                                <CustomListItem id="licHowTo4">
+                                    <HBox id="licHowToBox4" alignItems="Center"
+                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
+                                        <core:Icon id="licHowToIc4" src="sap-icon://accept" size="0.875rem" color="Positive"/>
+                                        <Text id="licHowToTx4" wrapping="true" class="sapUiTinyMarginBegin"
+                                              text="Clean up leaver accounts and ensure timely deprovisioning."/>
+                                    </HBox>
+                                </CustomListItem>
+                                <CustomListItem id="licHowTo5">
+                                    <HBox id="licHowToBox5" alignItems="Center"
+                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
+                                        <core:Icon id="licHowToIc5" src="sap-icon://accept" size="0.875rem" color="Positive"/>
+                                        <Text id="licHowToTx5" wrapping="true" class="sapUiTinyMarginBegin"
+                                              text="Run periodic FUE review and approval with business owners."/>
+                                    </HBox>
+                                </CustomListItem>
+                            </List>
+                        </VBox>
+                    </FlexBox>
+
+                    <!-- NAX AI BUTTON : click highlights the "How to Reduce FUE Count" card -->
+                    <Button id="licNaxAiBtn" text="Nax AI" icon="sap-icon://lightbulb"
+                            type="Emphasized" press="onLicNaxAi" class="licNaxAiBtn"/>
+
+                </VBox>
+
             </VBox>
 
         </content>
