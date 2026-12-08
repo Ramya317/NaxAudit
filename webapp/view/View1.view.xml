@@ -1967,6 +1967,8 @@
                 <!-- ============================================================ -->
                 <!-- SAP LICENSES  (bound only to the "licModel" JSON model)       -->
                 <!-- Only standard UI5 controls and standard sap-icon:// icons.   -->
+                <!-- Donuts use the STANDARD viz legend + centre total (same as    -->
+                <!-- the Audit Management donuts).                                 -->
                 <!-- ============================================================ -->
                 <VBox id="licensesContent" visible="false" width="auto"
                       class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
@@ -2132,14 +2134,15 @@
                             </TileContent>
                         </GenericTile>
 
-                        <!-- SERVICE: "FUE Overuse" -->
+                        <!-- SERVICE: "FUE Overuse" (value + percentage) -->
                         <GenericTile id="licTileOveruse" header="FUE Overuse" frameType="OneByHalf" class="licKpiTile">
                             <TileContent id="licTcOveruse">
                                 <HBox id="licKpiBoxOveruse" alignItems="Center">
                                     <core:Icon id="licKpiIcOveruse" src="sap-icon://alert"
                                                size="1.75rem" color="{licModel>/kpi/overuseIcon}" class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcOveruse"
-                                        value="{licModel>/kpi/overuse}" truncateValueTo="8"
+                                        value="{licModel>/kpi/overuse}" scale="{licModel>/kpi/overusePct}"
+                                        truncateValueTo="8"
                                         valueColor="{licModel>/kpi/overuseColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
@@ -2176,10 +2179,12 @@
 
                     </FlexBox>
 
-                    <!-- LIC ROW 1 : FUE BY USER TYPE (donut + legend + total) | 4 USER-TYPE CARDS -->
+                    <!-- LIC ROW 1 : FUE BY USER TYPE (standard donut) | 4 USER-TYPE CARDS -->
                     <!-- SERVICE: Advance Use / Core Use / Self-Service / Unclassified Users -->
                     <FlexBox id="licTypeRow" renderType="Bare" class="cmRow">
 
+                        <!-- STANDARD donut: built-in legend (right) + total in the centre,
+                             same chart settings as the Audit Management donuts -->
                         <VBox id="licTypeDonutContainer" renderType="Bare" class="cmCard licDonutCard">
                             <HBox id="licTypeHeading" alignItems="Center" class="cmCardTitle">
                                 <Title id="licTypeDonutTitle" level="H4" text="FUE by User Type"/>
@@ -2187,67 +2192,30 @@
                                            size="0.75rem" class="sapUiTinyMarginBegin"/>
                             </HBox>
 
-                            <HBox id="licTypeBody" alignItems="Center" class="licDonutBody">
-
-                                <!-- standard donut (same type / settings as "Risk Treatment Status");
-                                     total FUE is centred on it by the controller -->
-                                <VBox id="licTypeDonutBox" renderType="Bare" class="licDonutWrap">
-                                    <viz:VizFrame id="licTypeChart" vizType="donut"
-                                                  width="100%" height="190px"
-                                                  uiConfig="{applicationSet:'fiori'}"
-                                                  renderComplete="onLicTypeRendered">
-                                        <viz:dataset>
-                                            <viz.data:FlattenedDataset id="licTypeDataset" data="{licModel>/types}">
-                                                <viz.data:dimensions>
-                                                    <viz.data:DimensionDefinition id="licTypeDim"
-                                                        name="User Type" value="{licModel>short}"/>
-                                                </viz.data:dimensions>
-                                                <viz.data:measures>
-                                                    <viz.data:MeasureDefinition id="licTypeMeas"
-                                                        name="FUE" value="{licModel>fue}"/>
-                                                </viz.data:measures>
-                                            </viz.data:FlattenedDataset>
-                                        </viz:dataset>
-                                        <viz:feeds>
-                                            <viz.feeds:FeedItem id="licTypeFeedSize" uid="size"
-                                                type="Measure" values="FUE"/>
-                                            <viz.feeds:FeedItem id="licTypeFeedColor" uid="color"
-                                                type="Dimension" values="User Type"/>
-                                        </viz:feeds>
-                                    </viz:VizFrame>
-                                    <VBox id="licTypeCenter" renderType="Bare" alignItems="Center"
-                                          class="licDonutCenter">
-                                        <Text id="licTypeCenterNum" text="{licModel>/totalFueText}"
-                                              class="licDonutNum"/>
-                                        <Text id="licTypeCenterLbl" text="FUE"/>
-                                    </VBox>
-                                </VBox>
-
-                                <!-- legend beside the donut: name + FUE (%) , then Total FUE -->
-                                <VBox id="licTypeLegend" renderType="Bare" class="licLegend">
-                                    <FlexBox id="licTypeLegendRows" renderType="Bare" direction="Column"
-                                             items="{licModel>/types}">
-                                        <HBox id="licTypeLegendRow" justifyContent="SpaceBetween"
-                                              alignItems="Center" class="licLegendRow">
-                                            <HBox id="licTypeLegendLeft" alignItems="Center">
-                                                <core:Icon id="licTypeLegendDot" src="sap-icon://circle-task-2"
-                                                           color="{licModel>color}" size="0.75rem"
-                                                           class="sapUiTinyMarginEnd"/>
-                                                <Text id="licTypeLegendName" text="{licModel>title}"/>
-                                            </HBox>
-                                            <Text id="licTypeLegendVal" text="{licModel>legendText}"
-                                                  class="licLegendVal"/>
-                                        </HBox>
-                                    </FlexBox>
-                                    <HBox id="licTypeLegendTotal" justifyContent="SpaceBetween"
-                                          alignItems="Center" class="licLegendRow licLegendTotal">
-                                        <Text id="licTypeLegendTotalLbl" text="Total FUE" class="licBigNumSmall"/>
-                                        <Text id="licTypeLegendTotalVal" text="{licModel>/totalFueText}"
-                                              class="licBigNumSmall"/>
-                                    </HBox>
-                                </VBox>
-
-                            </HBox>
+                            <VBox id="licTypeDonutBox" renderType="Bare" class="cmChartBox">
+                                <viz:VizFrame id="licTypeChart" vizType="donut"
+                                              width="100%" height="220px"
+                                              uiConfig="{applicationSet:'fiori'}">
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset id="licTypeDataset" data="{licModel>/types}">
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition id="licTypeDim"
+                                                    name="User Type" value="{licModel>short}"/>
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition id="licTypeMeas"
+                                                    name="FUE" value="{licModel>fue}"/>
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem id="licTypeFeedSize" uid="size"
+                                            type="Measure" values="FUE"/>
+                                        <viz.feeds:FeedItem id="licTypeFeedColor" uid="color"
+                                            type="Dimension" values="User Type"/>
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                            </VBox>
                         </VBox>
 
                         <FlexBox id="licTypeCards" renderType="Bare" class="licTypeCards"
@@ -2268,7 +2236,7 @@
 
                     </FlexBox>
 
-                    <!-- LIC ROW 2 : FUE TREND | FUE BY MODULE | COMPLIANCE, then REDUCTION below -->
+                    <!-- LIC ROW 2 : FUE TREND | FUE BY MODULE | COMPLIANCE -->
                     <FlexBox id="licChartsRow" renderType="Bare" class="licChartRow">
 
                         <!-- ODATA-PENDING: trend (last point + licensed line are live from service) -->
@@ -2334,68 +2302,44 @@
                             </VBox>
                         </VBox>
 
-
                         <!-- ODATA-PENDING: compliance split (Compliant is derived from live Total Users).
-                             Standard donut (same as "Risk Treatment Status") + legend beside it: name + users (%). -->
+                             STANDARD donut: built-in legend (right) + total in the centre. -->
                         <VBox id="licCompContainer" renderType="Bare" class="cmCard licChartCard">
                             <Title id="licCompTitle" text="License Compliance Status"
                                    level="H4" class="cmCardTitle"/>
 
-                            <HBox id="licCompBody" alignItems="Center" class="licDonutBody">
-
-                                <VBox id="licCompChartBox" renderType="Bare" class="licDonutWrap">
-                                    <viz:VizFrame id="licCompChart" vizType="donut"
-                                                  width="100%" height="190px"
-                                                  uiConfig="{applicationSet:'fiori'}"
-                                                  renderComplete="onLicCompRendered">
-                                        <viz:dataset>
-                                            <viz.data:FlattenedDataset id="licCompDataset" data="{licModel>/compliance}">
-                                                <viz.data:dimensions>
-                                                    <viz.data:DimensionDefinition id="licCompDim"
-                                                        name="Status" value="{licModel>status}"/>
-                                                </viz.data:dimensions>
-                                                <viz.data:measures>
-                                                    <viz.data:MeasureDefinition id="licCompMeas"
-                                                        name="Users" value="{licModel>users}"/>
-                                                </viz.data:measures>
-                                            </viz.data:FlattenedDataset>
-                                        </viz:dataset>
-                                        <viz:feeds>
-                                            <viz.feeds:FeedItem id="licCompFeedSize" uid="size"
-                                                type="Measure" values="Users"/>
-                                            <viz.feeds:FeedItem id="licCompFeedColor" uid="color"
-                                                type="Dimension" values="Status"/>
-                                        </viz:feeds>
-                                    </viz:VizFrame>
-                                    <VBox id="licCompCenter" renderType="Bare" alignItems="Center"
-                                          class="licDonutCenter">
-                                        <Text id="licCompCenterNum" text="{licModel>/totalUsersText}"
-                                              class="licDonutNum"/>
-                                        <Text id="licCompCenterLbl" text="Users"/>
-                                    </VBox>
-                                </VBox>
-
-                                <VBox id="licCompLegend" renderType="Bare" class="licLegend">
-                                    <FlexBox id="licCompLegendRows" renderType="Bare" direction="Column"
-                                             items="{licModel>/compliance}">
-                                        <HBox id="licCompLegendRow" justifyContent="SpaceBetween"
-                                              alignItems="Center" class="licLegendRow">
-                                            <HBox id="licCompLegendLeft" alignItems="Center">
-                                                <core:Icon id="licCompLegendDot" src="sap-icon://circle-task-2"
-                                                           color="{licModel>color}" size="0.75rem"
-                                                           class="sapUiTinyMarginEnd"/>
-                                                <Text id="licCompLegendName" text="{licModel>status}"/>
-                                            </HBox>
-                                            <Text id="licCompLegendVal" text="{licModel>valueText}"
-                                                  class="licLegendVal"/>
-                                        </HBox>
-                                    </FlexBox>
-                                </VBox>
-
-                            </HBox>
+                            <VBox id="licCompChartBox" renderType="Bare" class="cmChartBox">
+                                <viz:VizFrame id="licCompChart" vizType="donut"
+                                              width="100%" height="230px"
+                                              uiConfig="{applicationSet:'fiori'}">
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset id="licCompDataset" data="{licModel>/compliance}">
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition id="licCompDim"
+                                                    name="Status" value="{licModel>status}"/>
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition id="licCompMeas"
+                                                    name="Users" value="{licModel>users}"/>
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem id="licCompFeedSize" uid="size"
+                                            type="Measure" values="Users"/>
+                                        <viz.feeds:FeedItem id="licCompFeedColor" uid="color"
+                                            type="Dimension" values="Status"/>
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                            </VBox>
                         </VBox>
 
-                        <!-- ODATA-PENDING: FUE reduction opportunity (UNCHANGED - stays below the 3 cards above) -->
+                    </FlexBox>
+
+                    <!-- LIC ROW 3 : FUE REDUCTION OPPORTUNITY (own row, below the 3 cards above) -->
+                    <FlexBox id="licReduceRow" renderType="Bare" class="licChartRow">
+
+                        <!-- ODATA-PENDING: FUE reduction opportunity -->
                         <VBox id="licReduceContainer" renderType="Bare" class="cmCard licChartCard">
                             <Title id="licReduceTitle" text="FUE Reduction Opportunity"
                                    level="H4" class="cmCardTitle"/>
@@ -2541,8 +2485,12 @@
                     </FlexBox>
 
                     <!-- NAX AI BUTTON : click highlights the "How to Reduce FUE Count" card -->
-                    <Button id="licNaxAiBtn" text="Nax AI" icon="sap-icon://lightbulb"
-                            type="Emphasized" press="onLicNaxAi" class="licNaxAiBtn"/>
+                     <FlexBox
+                        width="100%"
+                        justifyContent="End"
+                        alignItems="End">
+                    
+                    </FlexBox>
 
                 </VBox>
 

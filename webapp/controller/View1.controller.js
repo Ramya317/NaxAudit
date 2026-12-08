@@ -1,3 +1,37 @@
+// Returns the first non-empty value of o for the given field names
+function pick(o, aNames) {
+    for (const sName of aNames) {
+        var v = o[sName];
+        if (v !== undefined && v !== null && v !== "") {
+            return v;
+        }
+    }
+    return "";
+}
+
+// New-user status -> ObjectStatus state
+function newUserState(sStatus) {
+    if (sStatus === "Active") {
+        return "Success";
+    }
+    return sStatus === "Deleted" ? "Error" : "None";
+}
+
+// "1,210" / "1210" / 1210 -> 1210
+function licToNum(v) {
+    var n = Number.parseFloat(
+        String(v === undefined || v === null ? "" : v).replaceAll(",", "")
+    );
+    return Number.isNaN(n) ? 0 : n;
+}
+
+// Highest "fue" value of a chart row list
+function licMaxFue(aRows) {
+    return (aRows || []).reduce(function (a, r) {
+        return Math.max(a, r.fue);
+    }, 0);
+}
+
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/m/SegmentedButtonItem",
@@ -110,14 +144,7 @@ sap.ui.define([
     // Exceptions use the same sodModel service.
     var EXC_TOP = 5;
 
-    // Field names match the real backend entity
-<<<<<<< HEAD
-    // (ZAPI_NAX_AUDIT_SRV / ExeceptionidsSet)
-=======
-    // (ZAPI_NAX_AUDIT_SRV / ExeceptionidsSet):
-    // System, ExecutionId, ExecutionType, Description, RuleId,
-    // OwnerTeam, DueDate, ClosedOn, Status ("O"), StatusText ("Open"), OwnerText
->>>>>>> d6e7df7 (Added dashboard functionality)
+    // Field names match the real backend entity (ZAPI_NAX_AUDIT_SRV / ExeceptionidsSet)
     var EXC_FIELDS = {
         id: ["ExecutionId", "ExceptionId", "ExeceptionId", "ExceptionID", "ExeceptionID", "Exceptionid", "Execeptionid", "Id"],
         type: ["ExecutionType", "ExceptionType", "Type", "ExecType", "Category"],
@@ -136,128 +163,22 @@ sap.ui.define([
         "X": "Closed"
     };
 
-    // Control Domain Scorecard: [no, domain, applicable, passed, failed, not tested, unavailable, compliance, target, status]
+    // CONTROL DOMAIN SCORECARD data (11 domains)
+    // [no, domain, applicable, passed, failed, notTested, unavailable, compliance %, target %, status]
+    // Totals: 316 applicable, 259 passed, 30 failed, 18 not tested, 9 unavailable
     var SCORECARD_ROWS = [
-        ["1", "SAP Security & Access", 48, 40, 8, 0, 0, "83%", "≥ 95%", "Below Target"],
-        ["2", "Change Management", 36, 30, 6, 0, 0, "83%", "≥ 90%", "Below Target"],
-        ["3", "IT General Controls (ITGC)", 40, 34, 6, 0, 0, "85%", "≥ 90%", "Below Target"],
-        ["4", "Application Controls", 52, 46, 6, 0, 0, "88%", "≥ 90%", "Below Target"],
-        ["5", "Data & Interface Controls", 28, 26, 2, 0, 0, "93%", "≥ 90%", "On Track"],
-        ["6", "Access Certification", 24, 20, 1, 2, 1, "83%", "≥ 90%", "Below Target"],
-        ["7", "Operations & Monitoring", 20, 17, 1, 1, 1, "85%", "≥ 90%", "Below Target"],
-        ["8", "Configuration & Master Data", 18, 15, 0, 2, 1, "83%", "≥ 90%", "Below Target"],
-        ["9", "Financial Process Controls", 22, 18, 0, 3, 1, "82%", "≥ 90%", "Below Target"],
-        ["10", "Procurement & Vendor Controls", 16, 12, 0, 5, 1, "75%", "≥ 90%", "Below Target"],
-        ["11", "Compliance & Regulatory", 12, 11, 0, 1, 0, "92%", "≥ 90%", "On Track"],
-        ["", "Total", 316, 259, 30, 18, 9, "82%", "≥ 90%", ""]
+        [1, "SAP Security & Access", 45, 34, 8, 2, 1, 76, 90, "Below Target"],
+        [2, "Change Management", 35, 27, 6, 1, 1, 77, 90, "Below Target"],
+        [3, "IT General Controls", 40, 32, 6, 1, 1, 80, 90, "Below Target"],
+        [4, "Segregation of Duties", 30, 26, 3, 1, 0, 87, 90, "Below Target"],
+        [5, "Financial Controls (FI/CO)", 40, 36, 2, 1, 1, 90, 90, "On Track"],
+        [6, "Procurement (MM)", 25, 22, 1, 1, 1, 88, 90, "Below Target"],
+        [7, "Sales (SD)", 25, 23, 1, 1, 0, 92, 90, "On Track"],
+        [8, "Production (PP)", 20, 18, 1, 1, 0, 90, 90, "On Track"],
+        [9, "HR / Payroll (HCM)", 20, 16, 1, 2, 1, 80, 90, "Below Target"],
+        [10, "Data & Interface", 18, 15, 1, 1, 1, 83, 90, "Below Target"],
+        [11, "Backup & Recovery", 18, 10, 0, 6, 2, 56, 90, "Below Target"]
     ];
-
-<<<<<<< HEAD
-    // Skips empty strings too, so an empty field
-    // no longer hides a later field that has a value.
-    function pick(o, aNames) {
-        for (var i = 0; i < aNames.length; i++) {
-            var v = o[aNames[i]];
-            if (v !== undefined && v !== null && v !== "") {
-                return v;
-=======
-    // Pure helpers (no dependency on the module imports).
-    // pick: first non-empty field of a record; licNum: service strings are space padded.
-    var Util = {
-        scorecardRow: function (a) {
-            return {
-                no: a[0],
-                domain: a[1],
-                applicable: a[2],
-                passed: a[3],
-                failed: a[4],
-                notTested: a[5],
-                unavailable: a[6],
-                compliance: a[7],
-                target: a[8],
-                status: a[9]
-            };
-        },
-
-        pick: function (o, aNames) {
-            for (const sName of aNames) {
-                const v = o[sName];
-                if (v !== undefined && v !== null && v !== "") {
-                    return v;
-                }
->>>>>>> d6e7df7 (Added dashboard functionality)
-            }
-            return "";
-        },
-
-        riskInfo: function (sRisk) {
-            var s = String(sRisk || "").toLowerCase();
-
-            if (s.startsWith("crit")) {
-                return { w: 0, state: "Error" };
-            }
-            if (s.startsWith("high")) {
-                return { w: 1, state: "Warning" };
-            }
-            if (s.startsWith("med")) {
-                return { w: 2, state: "Warning" };
-            }
-            if (s.startsWith("low")) {
-                return { w: 3, state: "Success" };
-            }
-
-            return { w: 4, state: "None" };
-        },
-
-        statusInfo: function (sStatus) {
-            var s = String(sStatus || "").toLowerCase();
-
-            if (s.startsWith("open")) {
-                return "Information";
-            }
-            if (s.includes("review")) {
-                return "Warning";
-            }
-            if (s.startsWith("remed")) {
-                return "Success";
-            }
-            if (s.startsWith("closed")) {
-                return "Success";
-            }
-            if (s.startsWith("overdue")) {
-                return "Error";
-            }
-
-            return "None";
-        },
-
-        defaultSodRange: function () {
-            var oEnd = new Date();
-            var oStart = new Date(
-                oEnd.getFullYear(),
-                oEnd.getMonth() - 1,
-                oEnd.getDate()
-            );
-
-            if (oStart.getMonth() !== ((oEnd.getMonth() + 11) % 12)) {
-                oStart = new Date(oEnd.getFullYear(), oEnd.getMonth(), 0);
-            }
-
-            return {
-                from: oStart,
-                to: oEnd
-            };
-        },
-
-        licNorm: function (s) {
-            return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-        },
-
-        licNum: function (v) {
-            var f = Number.parseFloat(String(v === undefined || v === null ? "" : v).trim());
-            return Number.isNaN(f) ? 0 : f;
-        }
-    };
 
     function pickCount(o, aNames) {
         for (const sName of aNames) {
@@ -301,14 +222,92 @@ sap.ui.define([
     }
 
     // ============================================================
+    // Util - small helpers used across the controller
+    // ============================================================
+    var Util = {
+
+        pick: pick,
+
+        // "Total FUE Count" -> "totalfuecount"
+        licNorm: function (s) {
+            return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        },
+
+        licNum: function (v) {
+            var n = Number.parseFloat(v);
+            return Number.isNaN(n) ? 0 : n;
+        },
+
+        // Default SoD date range: last 6 months up to today
+        defaultSodRange: function () {
+            var oTo = new Date();
+            var oFrom = new Date(oTo.getFullYear(), oTo.getMonth() - 6, 1);
+            return { from: oFrom, to: oTo };
+        },
+
+        // Risk text -> ObjectStatus state + sort weight (lower = shown first)
+        riskInfo: function (sRisk) {
+            var s = String(sRisk || "").trim().toLowerCase();
+
+            if (s === "critical" || s === "very high") {
+                return { state: "Error", w: 0 };
+            }
+            if (s === "high") {
+                return { state: "Warning", w: 1 };
+            }
+            if (s === "medium") {
+                return { state: "Warning", w: 2 };
+            }
+            if (s === "low") {
+                return { state: "Success", w: 3 };
+            }
+            return { state: "None", w: 4 };
+        },
+
+        // Exception status text -> ObjectStatus state
+        statusInfo: function (sStatus) {
+            var s = String(sStatus || "").trim().toLowerCase();
+
+            if (s === "open") {
+                return "Information";
+            }
+            if (s === "in review" || s === "in treatment" || s === "in progress") {
+                return "Warning";
+            }
+            if (s === "overdue") {
+                return "Error";
+            }
+            if (s === "closed" || s === "completed") {
+                return "Success";
+            }
+            return "None";
+        },
+
+        // Scorecard row (array) -> what the table binds to
+        scorecardRow: function (a) {
+            return {
+                no: String(a[0]),
+                domain: a[1],
+                applicable: a[2],
+                passed: a[3],
+                failed: a[4],
+                notTested: a[5],
+                unavailable: a[6],
+                compliance: a[7] + "%",
+                target: "\u2265 " + a[8] + "%",
+                status: a[9]
+            };
+        }
+    };
+
+    // ============================================================
     // SAP LICENSES - data layer
     //  Service part : /License_FUESet rows mapped by licReadService()
-    //  Static part  : LIC_HARDCODED (tagged ODATA-PENDING until a service exists)
+    //  Static part  : LIC_HARDCODED (ODATA-PENDING until a service exists)
     //  licBuildData() merges both into the "licModel" JSON model.
     // ============================================================
 
     // Service "Name" values (normalised: lower case, a-z/0-9 only) -> internal key.
-    // Aliases cover wording differences between the service and the screen.
     var LIC_NAME_ALIASES = {
         totalUsers: ["totalusers"],
         activeUsers: ["activeusers"],
@@ -322,15 +321,40 @@ sap.ui.define([
         unclassified: ["unclassifiedusers", "unclassified"]
     };
 
-    // Colours shared by the viz palette and the legend dots, so they always match.
+    // Chart colour palettes (the standard viz legend picks these up automatically).
     // Order = Advanced, Core, Self-Service, Other
     var LIC_TYPE_COLORS = ["#0a6ed1", "#4fc3f7", "#2e7d32", "#9aa5b1"];
     // Order = Compliant, Non-Compliant, Review Required
     var LIC_COMP_COLORS = ["#2e7d32", "#d32f2f", "#f9a825"];
 
-    // Rows of the "FUE by Module" chart. The chart's data-label formatter looks the text
-    // "1.04 (30%)" up here, so the % of total is shown at the end of every bar.
+    // Rows of the "FUE by Module" chart; the data-label formatter looks the text
+    // "360 (30%)" up here so the % of total is shown at the end of every bar.
     var licModuleRows = [];
+
+    // Licensed FUE value - the trend formatter hides the label of the (flat) licensed line.
+    var licTrendLicensed = 0;
+
+    // FUE text: whole numbers / big values -> "1,210" ; small values -> "3.47"
+    function licFmtFue(v) {
+        var n = licToNum(v);
+        if (Number.isInteger(n) || Math.abs(n) >= 100) {
+            return Math.round(n).toLocaleString("en-US");
+        }
+        return n.toFixed(2);
+    }
+
+    // Whole number with thousand separator: 1500 -> "1,500"
+    function licFmtInt(v) {
+        return Math.round(licToNum(v)).toLocaleString("en-US");
+    }
+
+    // Share of the live Total FUE: licScale(1210, 360) = 360 ; licScale(3.47, 360) = 1.0325
+    // (the hardcoded parts are stored as parts of a 1,210 FUE base, so they always
+    //  stay in proportion to whatever the service returns)
+    var LIC_MOCK_BASE = 1210;
+    function licScale(fTotal, nMock) {
+        return Math.round(fTotal * nMock / LIC_MOCK_BASE * 10000) / 10000;
+    }
 
     function licModuleLabel(v) {
         var f = Number(v);
@@ -340,15 +364,24 @@ sap.ui.define([
         return oRow ? oRow.valueText : String(v);
     }
 
-    ChartFormatter.getInstance().registerCustomFormatter("licModuleFmt", licModuleLabel);
-    VizFormat.numericFormatter(ChartFormatter.getInstance());
-
-    // FUE values are always shown with 2 decimals (e.g. 3.47, 0.07)
-    function licFmtFue(n) {
-        return Util.licNum(n).toFixed(2);
+    function licTrendLabel(v) {
+        var f = licToNum(v);
+        if (licTrendLicensed && Math.abs(f - licTrendLicensed) < 0.0001) {
+            return "";
+        }
+        return licFmtFue(f);
     }
 
-    // Returns { totalUsers: {value, pct}, activeUsers: {...}, ... } - all numbers.
+    function licFueLabel(v) {
+        return licFmtFue(v);
+    }
+
+    ChartFormatter.getInstance().registerCustomFormatter("licModuleFmt", licModuleLabel);
+    ChartFormatter.getInstance().registerCustomFormatter("licTrendFmt", licTrendLabel);
+    ChartFormatter.getInstance().registerCustomFormatter("licFueFmt", licFueLabel);
+    VizFormat.numericFormatter(ChartFormatter.getInstance());
+
+    // Returns { totalUsers: {value, pct, found}, activeUsers: {...}, ... } - all numbers.
     function licReadService(aRows) {
         var mByName = {};
         (aRows || []).forEach(function (o) {
@@ -366,8 +399,8 @@ sap.ui.define([
                 return false;
             });
             oOut[sKey] = {
-                value: oRow ? Util.licNum(oRow.Value) : 0,
-                pct: oRow ? Util.licNum(oRow.Percentage) : 0,
+                value: oRow ? licToNum(oRow.Value) : 0,
+                pct: oRow ? licToNum(oRow.Percentage) : 0,
                 found: !!oRow
             };
         });
@@ -375,97 +408,95 @@ sap.ui.define([
     }
 
     // =========================================================================
-    // 2. LIC_HARDCODED PART  (NOT in the service yet)
-    //    Values are scaled to the real tenant size (service: ~3.47 FUE of 10 licensed)
-    //    so the screen looks consistent. Change freely - or replace with OData.
+    // LIC_HARDCODED PART  (NOT in the service yet)
+    //   "mock" values are parts of a 1,210 FUE base -> see licScale()
     // =========================================================================
     var LIC_HARDCODED = {
-
-        // ODATA-PENDING: "Last Refresh" text - replace with a refresh timestamp from the backend.
-        //              (Controller currently stamps the time of the last successful read.)
 
         // ODATA-PENDING: FUE Trend (last 6 months). The LAST point (Nov) is overridden
         //              with the real "Total FUE Count" from the service in licBuildData().
         trend: [
-            { month: "Jun", fue: 2.80 },
-            { month: "Jul", fue: 2.95 },
-            { month: "Aug", fue: 3.10 },
-            { month: "Sep", fue: 3.25 },
-            { month: "Oct", fue: 3.38 },
-            { month: "Nov", fue: 3.47 }
+            { month: "Jun", mock: 1150 },
+            { month: "Jul", mock: 1170 },
+            { month: "Aug", mock: 1185 },
+            { month: "Sep", mock: 1200 },
+            { month: "Oct", mock: 1205 },
+            { month: "Nov", mock: 1210 }
         ],
 
         // ODATA-PENDING: FUE by Module / Application (Top 5).
-        //              Percent-of-total and bar fill are calculated in licBuildData().
         module: [
-            { module: "FI/CO", fue: 1.04 },
-            { module: "MM", fue: 0.62 },
-            { module: "SD", fue: 0.59 },
-            { module: "PP", fue: 0.42 },
-            { module: "QM", fue: 0.35 }
+            { module: "FI/CO", mock: 360 },
+            { module: "MM", mock: 220 },
+            { module: "SD", mock: 200 },
+            { module: "PP", mock: 150 },
+            { module: "QM", mock: 120 }
         ],
 
-        // ODATA-PENDING: License Compliance Status. "Compliant" is calculated in licBuildData()
-        //              as  Total Users - NonCompliant - ReviewRequired.
-        complianceNonCompliant: 1,
-        complianceReviewRequired: 2,
+        // ODATA-PENDING: License Compliance Status (users).
+        complianceNonCompliant: 16,
+        complianceReviewRequired: 44,
 
-        // ODATA-PENDING: FUE Reduction Opportunity (FUE that can be saved per action).
+        // ODATA-PENDING: FUE Reduction Opportunity.
         reduction: [
-            { text: "Remove inactive users (\u226590 days)", short: "Inactive users", fue: 0.05 },
-            { text: "Right-size (Advanced \u2192 Core)", short: "Right-size", fue: 0.12 },
-            { text: "Deactivate duplicate / test users", short: "Duplicate / test", fue: 0.03 },
-            { text: "Reclassify low-usage users", short: "Low-usage users", fue: 0.08 },
-            { text: "Clean up leaver & inactive accounts", short: "Leaver cleanup", fue: 0.03 }
+            { text: "Remove inactive users (\u226590 days)", short: "Inactive users", mock: 20 },
+            { text: "Right-size (Advanced \u2192 Core)", short: "Right-size", mock: 40 },
+            { text: "Deactivate duplicate / test users", short: "Duplicate / test", mock: 10 },
+            { text: "Reclassify low-usage users", short: "Low-usage users", mock: 25 },
+            { text: "Clean up leaver & inactive accounts", short: "Leaver cleanup", mock: 15 }
         ],
 
         // ODATA-PENDING: User Classification & Optimization Candidates (sample rows).
-        candidatesTotal: 12,
+        candidatesTotal: 110,
         candidates: [
-            { no: "1", userId: "U100234", name: "Rajesh Kumar", curType: "Advanced", newType: "Core", curFue: "1.00", newFue: "0.20", saving: "0.80", reason: "Low usage, no critical transactions", status: "Proposed", state: "Success" },
+            { no: "1", userId: "U100234", name: "Rajesh Kumar", curType: "Advanced", newType: "Core", curFue: "1", newFue: "0.20", saving: "0.80", reason: "Low usage, no critical transactions", status: "Proposed", state: "Success" },
             { no: "2", userId: "U100587", name: "Anil Sharma", curType: "Core", newType: "Self-Service", curFue: "0.20", newFue: "0.03", saving: "0.17", reason: "Read-only / limited access", status: "Proposed", state: "Success" },
-            { no: "3", userId: "U100776", name: "Meera Reddy", curType: "Advanced", newType: "Core", curFue: "1.00", newFue: "0.20", saving: "0.80", reason: "Rare transactions, periodic use", status: "Under Review", state: "Warning" },
+            { no: "3", userId: "U100776", name: "Meera Reddy", curType: "Advanced", newType: "Core", curFue: "1", newFue: "0.20", saving: "0.80", reason: "Rare transactions, periodic use", status: "Under Review", state: "Warning" },
             { no: "4", userId: "U100812", name: "Kiran Verma", curType: "Core", newType: "Self-Service", curFue: "0.20", newFue: "0.03", saving: "0.17", reason: "Self-service (ESS/MSS) usage only", status: "Proposed", state: "Success" },
-            { no: "5", userId: "U100945", name: "Divya Nair", curType: "Advanced", newType: "Core", curFue: "1.00", newFue: "0.20", saving: "0.80", reason: "No high-privilege transactions", status: "Proposed", state: "Success" }
+            { no: "5", userId: "U100945", name: "Divya Nair", curType: "Advanced", newType: "Core", curFue: "1", newFue: "0.20", saving: "0.80", reason: "No high-privilege transactions", status: "Proposed", state: "Success" }
         ],
 
         // SAP standard FUE ratios (constants of the SAP FUE model, not backend data).
-        // Used to estimate "users per type" until the service returns user counts per type.
-        // ODATA-PENDING: replace users = fue * ratio  with the real user count per type.
         ratio: { advanced: 1, core: 5, selfService: 30 }
     };
 
-    // =========================================================================
-    // 3. BUILD  (service + hardcoded  ->  licModel)
-    // =========================================================================
     // Builds the complete "licModel" JSON that the view binds to.
-    //  Input : rows of /License_FUESet (empty array = zeros for service part)
-    //  Output: { lastRefresh, kpi, types, trend, module, compliance, reduction, candidates, ... }
     function licBuildData(aServiceRows) {
         var s = licReadService(aServiceRows);
         var h = LIC_HARDCODED;
 
-        // ---- KPI tiles -------------------------------------------------------
+        // ---- KPI base values (service) ----------------------------------------
         var fTotalFue = s.totalFue.value;
         var fLicensed = s.licensedFue.value;
         var fUtil = s.utilization.pct || (fLicensed > 0 ? Math.round(fTotalFue * 100 / fLicensed) : 0);
         var iTotalUsers = Math.round(s.totalUsers.value);
+        var iActiveUsers = Math.round(s.activeUsers.value);
+        var iActivePct = s.activeUsers.pct ||
+            (iTotalUsers > 0 ? Math.round(iActiveUsers * 100 / iTotalUsers) : 0);
+        var fOveruse = s.overuse.value;
+        var iOverusePct = s.overuse.pct ||
+            (fLicensed > 0 ? Math.round(fOveruse * 100 / fLicensed) : 0);
 
-        // Reduction (hardcoded) -> Optimization Potential tile
-        var fReduce = h.reduction.reduce(function (a, r) { return a + r.fue; }, 0);
+        licTrendLicensed = fLicensed;
+
+        // ---- Reduction (hardcoded, proportional to live Total FUE) ------------
+        var aReduction = h.reduction.map(function (r) {
+            return {
+                text: r.text,
+                short: r.short,
+                fue: licScale(fTotalFue, r.mock)
+            };
+        });
+        var fReduce = aReduction.reduce(function (a, r) { return a + r.fue; }, 0);
         var iReducePct = fTotalFue > 0 ? Math.round(fReduce * 100 / fTotalFue) : 0;
 
-        // Compliance (partly hardcoded)
+        // ---- Compliance (partly hardcoded) -----------------------------------
         var iNonComp = h.complianceNonCompliant;
         var iReview = h.complianceReviewRequired;
         var iComp = Math.max(iTotalUsers - iNonComp - iReview, 0);
         var iCompPct = iTotalUsers > 0 ? Math.round(iComp * 100 / iTotalUsers) : 0;
 
-        function usersPct(n) {
-            return iTotalUsers > 0 ? Math.round(n * 100 / iTotalUsers) : 0;
-        }
-
-        // ---- FUE by user type ---------------------------------------------------
+        // ---- FUE by user type -------------------------------------------------
         var fAdv = s.advanced.value;
         var fCore = s.core.value;
         var fSelf = s.selfService.value;
@@ -473,7 +504,7 @@ sap.ui.define([
 
         function pctOf(oSvc, f) {
             if (oSvc?.found && oSvc.pct) {
-                return oSvc.pct;
+                return Math.round(oSvc.pct);
             }
             return fTotalFue > 0 ? Math.round(f * 100 / fTotalFue) : 0;
         }
@@ -482,92 +513,76 @@ sap.ui.define([
             {
                 title: "Advanced Use", short: "Advanced", icon: "sap-icon://user-edit", color: LIC_TYPE_COLORS[0],
                 fue: fAdv, fueText: licFmtFue(fAdv), pct: pctOf(s.advanced, fAdv),
-                usersText: Math.round(fAdv * h.ratio.advanced) + " Users",
+                usersText: licFmtInt(fAdv * h.ratio.advanced) + " Users",
                 rule: "1 User = 1 FUE"
             },
             {
                 title: "Core Use", short: "Core", icon: "sap-icon://employee", color: LIC_TYPE_COLORS[1],
                 fue: fCore, fueText: licFmtFue(fCore), pct: pctOf(s.core, fCore),
-                usersText: Math.round(fCore * h.ratio.core) + " Users",
+                usersText: licFmtInt(fCore * h.ratio.core) + " Users",
                 rule: "5 Users = 1 FUE"
             },
             {
                 title: "Self-Service Use", short: "Self-Service", icon: "sap-icon://group", color: LIC_TYPE_COLORS[2],
                 fue: fSelf, fueText: licFmtFue(fSelf), pct: pctOf(s.selfService, fSelf),
-                usersText: Math.round(fSelf * h.ratio.selfService) + " Users",
+                usersText: licFmtInt(fSelf * h.ratio.selfService) + " Users",
                 rule: "30 Users = 1 FUE"
             },
             {
                 title: "Other / Unclassified", short: "Other", icon: "sap-icon://employee-lookup", color: LIC_TYPE_COLORS[3],
                 fue: fOther, fueText: licFmtFue(fOther), pct: pctOf(null, fOther),
-                // "Unclassified Users" comes straight from the service
-                usersText: Math.round(s.unclassified.value) + " Users",
+                usersText: "Review & Reclassify",
                 rule: "Contract-dependent"
             }
         ];
 
-        // Legend text shown next to the donut: "3.00 FUE (87%)"
-        aTypes.forEach(function (t) {
-            t.legendText = t.fueText + " FUE (" + t.pct + "%)";
-        });
-
-        // ---- Trend: last point = live Total FUE; licensed line = live Licensed FUE ------
+        // ---- Trend: last point = live Total FUE; licensed line = live Licensed FUE ----
         var aTrend = h.trend.map(function (t, i) {
             var bLast = i === h.trend.length - 1;
             return {
                 month: t.month,
-                fue: bLast ? fTotalFue : t.fue,
+                fue: bLast ? fTotalFue : licScale(fTotalFue, t.mock),
                 licensed: fLicensed
             };
         });
 
-        // ---- Module: % of total FUE (shown on the right) + bar fill relative to the biggest module ----
-        var fMaxModule = h.module.reduce(function (a, m) {
-            return Math.max(a, m.fue);
-        }, 0);
-
+        // ---- Module: % of total FUE ----
         var aModule = h.module.map(function (m) {
-            var iPct = fTotalFue > 0 ? Math.round(m.fue * 100 / fTotalFue) : 0;
+            var fFue = licScale(fTotalFue, m.mock);
+            var iPct = fTotalFue > 0 ? Math.round(fFue * 100 / fTotalFue) : 0;
             return {
                 module: m.module,
-                fue: m.fue,
+                fue: fFue,
                 pct: iPct,
-                bar: fMaxModule > 0 ? Math.round(m.fue * 100 / fMaxModule) : 0,
-                valueText: licFmtFue(m.fue) + " (" + iPct + "%)"
+                valueText: licFmtFue(fFue) + " (" + iPct + "%)"
             };
         });
 
-        // ---- Compliance: value + % per status for the legend ----------------------------
+        // ---- Compliance: users per status (standard donut + legend) ----------------
         var aCompliance = [
             { status: "Compliant", users: iComp },
             { status: "Non-Compliant", users: iNonComp },
             { status: "Review Required", users: iReview }
-        ].map(function (c, i) {
-            return {
-                status: c.status,
-                users: c.users,
-                color: LIC_COMP_COLORS[i],
-                valueText: c.users + " (" + usersPct(c.users) + "%)"
-            };
-        });
+        ];
 
         return {
             lastRefresh: "",
 
             kpi: {
-                totalUsers: String(iTotalUsers),
-                activeUsers: String(Math.round(s.activeUsers.value)),
-                activePct: Math.round(s.activeUsers.pct) + "%",
+                totalUsers: licFmtInt(iTotalUsers),
+                activeUsers: licFmtInt(iActiveUsers),
+                activePct: Math.round(iActivePct) + "%",
                 totalFue: licFmtFue(fTotalFue),
-                licensedFue: String(fLicensed),
+                licensedFue: licFmtFue(fLicensed),
                 utilization: String(Math.round(fUtil)),
-                overuse: String(s.overuse.value),
-                overuseColor: s.overuse.value > 0 ? "Error" : "Good",
-                overuseIcon: s.overuse.value > 0 ? "Negative" : "Positive",
+                overuse: licFmtFue(fOveruse),
+                overusePct: Math.round(iOverusePct) + "%",
+                overuseColor: fOveruse > 0 ? "Error" : "Good",
+                overuseIcon: fOveruse > 0 ? "Negative" : "Positive",
                 utilColor: fUtil > 100 ? "Error" : "Good",
                 utilIcon: fUtil > 100 ? "Negative" : "Positive",
-                compliance: String(iCompPct),                 // derived from hardcoded compliance split
-                optimization: "-" + licFmtFue(fReduce),          // derived from hardcoded reduction list
+                compliance: String(iCompPct),
+                optimization: "-" + licFmtFue(fReduce),
                 optimizationPct: "~" + iReducePct + "%"
             },
 
@@ -578,9 +593,9 @@ sap.ui.define([
             module: aModule,
 
             compliance: aCompliance,
-            totalUsersText: String(iTotalUsers),
+            totalUsersText: licFmtInt(iTotalUsers),
 
-            reduction: h.reduction.map(function (r) {
+            reduction: aReduction.map(function (r) {
                 return {
                     text: r.text,
                     short: r.short,
@@ -767,7 +782,6 @@ sap.ui.define([
 
             clearTimeout(this._iLicHlTimer);
             clearTimeout(this._iLicHlStart);
-            clearTimeout(this._iLicCtrTimer);
         },
 
         onFilterSearch: function () {
@@ -1139,10 +1153,10 @@ sap.ui.define([
         _readNewUsers: function (oModel, oBox, aOptDate) {
             var aFilters = [
                 new Filter(
-    "UserStatus",
-    FilterOperator.EQ,
-    this._sodVal("sodSelUserStatus")
-),
+                    "UserStatus",
+                    FilterOperator.EQ,
+                    this._sodVal("sodSelUserStatus")
+                ),
                 new Filter(
                     "Usertype",
                     FilterOperator.EQ,
@@ -1341,7 +1355,7 @@ sap.ui.define([
                 success: function (oData) {
                     oDetail.setBusy(false);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
                     console.log("NewUsersDetails response:", aRes);
 
                     var aRows = aRes.map(function (o, i) {
@@ -1354,8 +1368,7 @@ sap.ui.define([
                             name: sName,
                             email: o.Emailaddress || "",
                             status: sStatus,
-                            state: sStatus === "Active" ? "Success" :
-                                (sStatus === "Deleted" ? "Error" : "None"),
+                            state: newUserState(sStatus),
                             userType: o.Usertype || "",
                             department: o.Department || "",
                             createdOn: o.Createdon || "",
@@ -1376,7 +1389,7 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load New Users (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
+                        (oErr?.statusCode || "?") + ")"
                     );
                 }
             });
@@ -1670,8 +1683,6 @@ sap.ui.define([
         // SAP LICENSES
         //  Real data   : /License_FUESet through "sodModel"
         //  Static data : LIC_HARDCODED; both merged into "licModel" by licBuildData()
-        //  To add another entity: read it in _loadLicenses() and replace the matching
-        //  LIC_HARDCODED block inside licBuildData(). The view needs no change.
         // ============================================================
 
         _initLicenses: function () {
@@ -1733,8 +1744,6 @@ sap.ui.define([
 
             // Only CompCode is sent today:
             //   /License_FUESet?$filter=CompCode eq '*'&$format=json
-            // ODATA-PENDING: when the backend supports them, add System / LicType /
-            //              UserType filters here using this._sodVal("licSelXxx").
             var aFilters = [
                 new Filter(
                     "CompCode",
@@ -1776,10 +1785,6 @@ sap.ui.define([
                     );
                 }
             });
-
-            // ---- ADD FUTURE ODATA READS HERE ------------------------------
-            // e.g. oModel.read("/License_TrendSet", { ... success: merge into licModel /trend })
-            // ----------------------------------------------------------------
         },
 
         _applyLicenseData: function (aServiceRows) {
@@ -1794,12 +1799,13 @@ sap.ui.define([
             }).format(new Date());
 
             this.getView().getModel("licModel").setData(oData);
+            this._updateLicAxes(oData);
         },
 
         // Console hint: screen values with no matching service row, and service rows the screen ignores
         _logUnmappedLicenseRows: function (aServiceRows) {
             var oRead = licReadService(aServiceRows);
-            var aKnown = Object.values(LIC_NAME_ALIASES).flat();
+            var aKnown = new Set(Object.values(LIC_NAME_ALIASES).flat());
 
             var aMissing = Object.keys(oRead).filter(function (sKey) {
                 return !oRead[sKey].found;
@@ -1807,7 +1813,7 @@ sap.ui.define([
             var aIgnored = aServiceRows.map(function (o) {
                 return o.Name;
             }).filter(function (sName) {
-                return !aKnown.includes(Util.licNorm(sName));
+                return !aKnown.has(Util.licNorm(sName));
             });
 
             if (aMissing.length || aIgnored.length) {
@@ -1818,41 +1824,32 @@ sap.ui.define([
 
         _setupLicCharts: function () {
 
-            // FUE by user type: SAME donut settings as "Risk Treatment Status" (value labels on slices).
-            // The viz legend is off because the legend beside the donut (name + FUE + %) is a list in the view.
-            // Palette = LIC_TYPE_COLORS = colours of the legend dots.
+            // FUE by user type donut - STANDARD viz legend + total in the centre
+            // (same settings as the Audit Management donuts)
             this.byId("licTypeChart").setVizProperties({
                 title: { visible: false },
-                // Keep SAP's built-in legend hidden; the XML view renders the
-                // legend with user type + FUE + percentage beside the donut.
-                legend: { visible: false },
+                legend: { visible: true },
                 legendGroup: { layout: { position: "right" } },
                 plotArea: {
                     colorPalette: LIC_TYPE_COLORS,
-                    dataLabel: { visible: true, type: "value", formatString: "0.00" }
-                },
-                interaction: { selectability: { mode: "none" } }
+                    dataLabel: { visible: true, type: "value", showTotal: true, formatString: "licFueFmt" }
+                }
             });
 
-            // FUE trend: actual vs licensed (entitled) line
+            // FUE trend: FUE count line + flat licensed (entitled) line
             this.byId("licTrendChart").setVizProperties({
                 title: { visible: false },
                 legend: { visible: true, isScrollable: false },
                 legendGroup: { layout: { position: "bottom" } },
                 plotArea: {
                     colorPalette: ["#0a6ed1", "#2e7d32"],
-                    dataLabel: { visible: true, formatString: "0.00" }
+                    dataLabel: { visible: true, formatString: "licTrendFmt" }
                 },
                 valueAxis: { title: { visible: false } },
                 categoryAxis: { title: { visible: false } }
             });
 
-            // FUE by module: blue horizontal bars. The value axis is hidden and has head-room
-            // (max * 1.7), so the label "1.04 (30%)" always sits OUTSIDE, at the end of the bar.
-            var fModMax = LIC_HARDCODED.module.reduce(function (a, m) {
-                return Math.max(a, m.fue);
-            }, 0);
-
+            // FUE by module: value + % of total at the end of every bar
             this.byId("licModuleChart").setVizProperties({
                 title: { visible: false },
                 legend: { visible: false },
@@ -1863,100 +1860,62 @@ sap.ui.define([
                 },
                 valueAxis: {
                     visible: false,
-                    title: { visible: false },
-                    scale: { fixedRange: true, minValue: 0, maxValue: fModMax * 1.7 }
+                    title: { visible: false }
                 },
                 categoryAxis: { title: { visible: false } },
                 interaction: { selectability: { mode: "none" } }
             });
 
-            // Compliance donut: SAME donut settings as "Risk Treatment Status" (value labels on slices);
-            // legend with users + % is the list beside it. Palette = LIC_COMP_COLORS.
+            // License compliance donut - STANDARD viz legend + total in the centre
             this.byId("licCompChart").setVizProperties({
                 title: { visible: false },
-                // The custom legend beside the donut shows status + users + %.
-                legend: { visible: false },
+                legend: { visible: true },
                 legendGroup: { layout: { position: "right" } },
                 plotArea: {
                     colorPalette: LIC_COMP_COLORS,
-                    dataLabel: { visible: true, type: "value" }
-                },
-                interaction: { selectability: { mode: "none" } }
+                    dataLabel: { visible: true, type: "value", showTotal: true }
+                }
             });
 
-            // FUE reduction opportunity: green horizontal bars; head-room on the axis keeps
-            // every value label outside the bar (the longest bar used to swallow its label).
-            var fRedMax = LIC_HARDCODED.reduction.reduce(function (a, r) {
-                return Math.max(a, r.fue);
-            }, 0);
-
+            // FUE reduction opportunity
             this.byId("licReduceChart").setVizProperties({
                 title: { visible: false },
                 legend: { visible: false },
                 plotArea: {
                     colorPalette: ["#2e7d32"],
-                    dataLabel: { visible: true, formatString: "0.00" },
+                    dataLabel: { visible: true, formatString: "licFueFmt" },
                     gridline: { visible: false }
                 },
                 valueAxis: {
                     visible: false,
-                    title: { visible: false },
-                    scale: { fixedRange: true, minValue: 0, maxValue: fRedMax * 1.3 }
+                    title: { visible: false }
                 },
                 categoryAxis: { title: { visible: false } },
                 interaction: { selectability: { mode: "none" } }
             });
+
+            // axis head-room depends on the data, so it is set from the model
+            this._updateLicAxes(this.getView().getModel("licModel").getData());
         },
 
-        // ---- donut centre text -------------------------------------------------
-        // The viz legend sits on the right, so the donut is not in the middle of the chart box.
-        // After every render we measure the real donut (its slices) and move the centre text there.
-        onLicTypeRendered: function () {
-            this._centerDonut("licTypeChart", "licTypeCenter");
-        },
+        // Head-room on the module / reduction axes keeps the data label outside the bar
+        _updateLicAxes: function (oData) {
+            var fMod = licMaxFue(oData?.module);
+            var fRed = licMaxFue(oData?.reduction);
+            var oMod = this.byId("licModuleChart");
+            var oRed = this.byId("licReduceChart");
 
-        onLicCompRendered: function () {
-            this._centerDonut("licCompChart", "licCompCenter");
-        },
+            if (oMod && fMod > 0) {
+                oMod.setVizProperties({
+                    valueAxis: { scale: { fixedRange: true, minValue: 0, maxValue: fMod * 1.7 } }
+                });
+            }
 
-        _centerDonut: function (sVizId, sCenterId) {
-            clearTimeout(this._iLicCtrTimer);
-
-            // short delay: slices are measured after the render animation
-            this._iLicCtrTimer = setTimeout(function () {
-                var oViz = this.byId(sVizId);
-                var oCenter = this.byId(sCenterId);
-                var oVizDom = oViz?.getDomRef();
-                var oCenDom = oCenter?.getDomRef();
-
-                if (!oVizDom || !oCenDom) {
-                    return;
-                }
-
-                var aSlices = oVizDom.querySelectorAll(".v-datapoint");
-
-                if (aSlices.length) {
-                    var fL = Infinity;
-                    var fT = Infinity;
-                    var fR = -Infinity;
-                    var fB = -Infinity;
-
-                    aSlices.forEach(function (oEl) {
-                        var o = oEl.getBoundingClientRect();
-                        fL = Math.min(fL, o.left);
-                        fT = Math.min(fT, o.top);
-                        fR = Math.max(fR, o.right);
-                        fB = Math.max(fB, o.bottom);
-                    });
-
-                    var oWrap = oCenDom.parentElement.getBoundingClientRect();
-
-                    oCenDom.style.left = ((fL + fR) / 2 - oWrap.left) + "px";
-                    oCenDom.style.top = ((fT + fB) / 2 - oWrap.top) + "px";
-                }
-
-                oCenDom.style.visibility = "visible";
-            }.bind(this), 300);
+            if (oRed && fRed > 0) {
+                oRed.setVizProperties({
+                    valueAxis: { scale: { fixedRange: true, minValue: 0, maxValue: fRed * 1.3 } }
+                });
+            }
         },
 
         // ============================================================
@@ -2111,29 +2070,32 @@ sap.ui.define([
             );
         },
 
+        _show: function (sId, bVisible) {
+            var oCtrl = this.byId(sId);
+
+            if (oCtrl) {
+                oCtrl.setVisible(bVisible);
+            }
+        },
+
         _selectTab: function (sKey) {
             this._sSelected = sKey;
 
-            this.byId("monitoringContent")
-                .setVisible(sKey === "monitoring");
+            // Tabs without their own screen show the Overview placeholder
+            var aBuilt = ["monitoring", "risk", "security", "audit", "licenses"];
 
-            this.byId("riskAssessmentContent")
-                .setVisible(sKey === "risk");
-
-            this.byId("sodContent")
-                .setVisible(sKey === "security");
+            this._show("overviewContent", !aBuilt.includes(sKey));
+            this._show("monitoringContent", sKey === "monitoring");
+            this._show("riskAssessmentContent", sKey === "risk");
+            this._show("sodContent", sKey === "security");
 
             // New Users details view always closes when tab changes
-            this.byId("sodNewUsersContent")
-                .setVisible(false);
+            this._show("sodNewUsersContent", false);
 
-            this.byId("auditContent")
-                .setVisible(sKey === "audit");
+            this._show("auditContent", sKey === "audit");
 
             // SAP Licenses: show/hide, and load once on first open
-            // (afterwards only when Go is pressed, same as the other tabs)
-            this.byId("licensesContent")
-                .setVisible(sKey === "licenses");
+            this._show("licensesContent", sKey === "licenses");
 
             if (sKey === "licenses" && !this._bLicLoaded) {
                 this._loadLicenses();
