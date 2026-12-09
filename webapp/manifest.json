@@ -1,3 +1,4 @@
+
 {
   "_version": "1.53.0",
   "sap.app": {
@@ -22,6 +23,14 @@
         "settings": {
           "annotations": [],
           "localUri": "localService/mainService/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "userRoleService": {
+        "uri": "/sap/opu/odata/SAP/ZNAX_VERITY_USER_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
           "odataVersion": "2.0"
         }
       }
@@ -54,8 +63,13 @@
         "sap.ui.table": {},
         "sap.viz": {},
         "sap.ui.comp": {},
+<<<<<<< HEAD
         "sap.tnt":{}
         
+=======
+        "sap.ui.table": {},
+        "sap.suite.ui.microchart": {}
+>>>>>>> 67cdbe8bda7a3b4fd3e431f3900b9a4003640cec
       }
     },
     "contentDensities": {
@@ -73,6 +87,10 @@
         "dataSource": "mainService",
         "preload": true,
         "settings": {}
+      },
+      "userRoleModel": {
+        "dataSource": "userRoleService",
+        "preload": true
       }
     },
     "resources": {
@@ -94,6 +112,20 @@
       },
       "routes": [
         {
+          "name": "RouteRiskDetail",
+          "pattern": "riskDetail:?query:",
+          "target": [
+            "TargetRiskDetail"
+          ]
+        },
+        {
+          "name": "RiskAssessmentDetail",
+          "pattern": "riskAssessmentDetail:?query:",
+          "target": [
+            "TargetRiskAssessmentDetail"
+          ]
+        },
+        {
           "name": "RouteView1",
           "pattern": ":?query:",
           "target": [
@@ -101,6 +133,7 @@
           ]
         },
         {
+<<<<<<< HEAD
           "name": "usrdebaccsrep",
           "pattern": "usrdebaccsrep",
           "target": [
@@ -114,6 +147,28 @@
             "threwaymatchrep"
           ]
         }
+=======
+          "name": "RouteView2",
+          "pattern": "view2/{type}",
+          "target": [
+            "TargetView2"
+          ]
+        },
+        {
+          "name": "RouteView3",
+          "pattern": "view3/{system}/{userId}",
+          "target": [
+            "TargetView3"
+          ]
+        },
+        {
+    "name": "RouteNewUsers",
+    "pattern": "NewUsers",
+    "target": [
+        "TargetNewUsers"
+    ]
+}
+>>>>>>> 67cdbe8bda7a3b4fd3e431f3900b9a4003640cec
       ],
       "targets": {
         "TargetView1": {
@@ -123,6 +178,7 @@
           "viewId": "View1",
           "viewName": "View1"
         },
+<<<<<<< HEAD
          "usrdebaccsrep": {
           "viewType": "XML",
           "transition": "slide",
@@ -137,6 +193,43 @@
           "viewId": "threwaymatchrep",
           "viewName": "threwaymatchrep"
         }
+=======
+        "TargetRiskAssessmentDetail": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "RiskAssessmentDetail",
+          "viewName": "RiskAssessmentDetail"
+        },
+        "TargetRiskDetail": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "RiskDetail",
+          "viewName": "RiskDetail"
+        },
+        "TargetView2": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "View2",
+          "viewName": "View2"
+        },
+        "TargetView3": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "View3",
+          "viewName": "View3"
+        },
+        "TargetNewUsers": {
+    "viewType": "XML",
+    "transition": "slide",
+    "clearControlAggregation": false,
+    "viewId": "NewUsers",
+    "viewName": "NewUsers"
+}
+>>>>>>> 67cdbe8bda7a3b4fd3e431f3900b9a4003640cec
       }
     },
     "rootView": {

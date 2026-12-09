@@ -1,3 +1,160 @@
+// Returns the first non-empty value of o for the given field names
+function pick(o, aNames) {
+    for (const sName of aNames) {
+        var v = o[sName];
+        if (v !== undefined && v !== null && v !== "") {
+            return v;
+        }
+    }
+    return "";
+}
+
+// "1,210" / "1210" / 1210 -> 1210
+function licToNum(v) {
+    var n = Number.parseFloat(
+        String(v === undefined || v === null ? "" : v).replaceAll(",", "")
+    );
+    return Number.isNaN(n) ? 0 : n;
+}
+
+// Highest "fue" value of a chart row list
+function licMaxFue(aRows) {
+    return (aRows || []).reduce(function (a, r) {
+        return Math.max(a, r.fue);
+    }, 0);
+}
+
+// ============================================================
+// RISK ASSESSMENT - pure helpers for the OData service
+// (service ZNAX_AUDIT_SRV / entity set RISKASSESSMENTTILESet)
+// ============================================================
+
+// Rows of one section ordered by their "Seq" field
+function riskSorted(aRows) {
+    return (aRows || []).slice().sort(function (a, b) {
+        return licToNum(a.Seq) - licToNum(b.Seq);
+    });
+}
+
+// Backend state text/letter -> ObjectStatus state (sFallback when not recognised)
+function riskState(vState, sFallback) {
+    var s = String(vState === undefined || vState === null ? "" : vState).trim().toLowerCase();
+
+    if (["error", "e", "red", "r", "negative", "critical"].includes(s)) {
+        return "Error";
+    }
+    if (["warning", "w", "yellow", "y", "orange", "amber", "high", "medium"].includes(s)) {
+        return "Warning";
+    }
+    if (["success", "s", "green", "g", "positive", "good", "low"].includes(s)) {
+        return "Success";
+    }
+    if (["information", "info", "i", "blue", "b"].includes(s)) {
+        return "Information";
+    }
+    if (["none", "n"].includes(s)) {
+        return "None";
+    }
+    return sFallback;
+}
+
+// ObjectStatus state -> NumericContent valueColor
+function riskColor(sState) {
+    return { Error: "Error", Warning: "Critical", Success: "Good" }[sState] || "Neutral";
+}
+
+// ObjectStatus state -> core:Icon color
+function riskIconColor(sState) {
+    return { Error: "Negative", Warning: "Critical", Success: "Positive" }[sState] || "Neutral";
+}
+
+// Highest value of the given fields over all rows (chart axis head-room)
+function riskMaxValue(aRows, aKeys) {
+    return (aRows || []).reduce(function (fMax, r) {
+        return aKeys.reduce(function (f, k) {
+            return Math.max(f, r[k]);
+        }, fMax);
+    }, 0);
+}
+
+// ONE place for the risk-level colours (KPI tiles, Top 5 and Register use it)
+var RISK_LEVEL_STATE = {
+    "critical": "Error",
+    "very high": "Error",
+    "high": "Warning",
+    "medium": "Information",
+    "low": "Success"
+};
+
+function riskLevelState(sLevel, sFallback) {
+    var s = String(sLevel === undefined || sLevel === null ? "" : sLevel).trim().toLowerCase();
+    return RISK_LEVEL_STATE[s] || sFallback || "None";
+}
+
+// Risk Lifecycle: icon per step (LIFECYCLE section gives Label + Text1)
+var RISK_LIFE_ICONS = {
+    identify: "sap-icon://search",
+    assess: "sap-icon://survey",
+    treat: "sap-icon://goal",
+    accept: "sap-icon://shield",
+    retest: "sap-icon://synchronize",
+    close: "sap-icon://complete"
+};
+
+function riskLifeRows(aRows) {
+    return (aRows || []).map(function (o, i, a) {
+        var sLabel = String(o.Label || "");
+        var bLast = i === a.length - 1;
+
+        return {
+            label: sLabel,
+            text: o.Text1 || "",
+            icon: RISK_LIFE_ICONS[sLabel.toLowerCase()] || "sap-icon://circle-task-2",
+            color: bLast ? "Positive" : "#0A6ED1",
+            last: bLast
+        };
+    });
+}
+
+// Shown until the service answers (and if it fails), so the diagram is never blank
+function riskLifeDefaults() {
+    return riskLifeRows(["Identify", "Assess", "Treat", "Accept", "Retest", "Close"].map(function (s) {
+        return { Label: s, Text1: "" };
+    }));
+}
+
+// TILES section (one row) -> what the 8 KPI tiles bind to
+function riskTileData(aRows) {
+    var o = (aRows || [])[0] || {};
+    var oOut = { lastRefresh: "" };
+
+    // [model key, value field, backend state field, fallback state, severity level, zero = good]
+    [
+        ["total", "TotalOpenRisks", "TotalState", "Information", "", false],
+        ["critical", "CriticalRisks", "CriticalState", "Error", "critical", true],
+        ["high", "HighRisks", "HighState", "Warning", "high", true],
+        ["medium", "MediumRisks", "MediumState", "Information", "medium", true],
+        ["low", "LowRisks", "LowState", "Success", "low", true],
+        ["outside", "OutsideRiskAppetite", "OutsideState", "Error", "", true],
+        ["accept", "RiskAcceptancesDue", "AcceptState", "Warning", "", true],
+        ["overdue", "OverdueTreatments", "OverdueState", "Error", "", true]
+    ].forEach(function (a) {
+        var iVal = Math.round(licToNum(o[a[1]]));
+        // severity tiles: colour is fixed by severity, not by the backend state text
+        var sState = a[4] ? riskLevelState(a[4]) : riskState(o[a[2]], a[3]);
+
+        if (a[5] && iVal === 0) {
+            sState = "Success";
+        }
+
+        oOut[a[0]] = String(iVal);
+        oOut[a[0] + "State"] = sState;
+        oOut[a[0] + "Color"] = riskColor(sState);
+    });
+
+    return oOut;
+}
+
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/m/SegmentedButtonItem",
@@ -8,7 +165,10 @@ sap.ui.define([
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/m/MessageToast",
-    "sap/ui/core/format/DateFormat"
+    "sap/ui/core/format/DateFormat",
+    "sap/viz/ui5/format/ChartFormatter",
+    "sap/viz/ui5/api/env/Format",
+    "sap/ui/model/odata/v2/ODataModel"
 ], function (
     Controller,
     SegmentedButtonItem,
@@ -19,7 +179,10 @@ sap.ui.define([
     Filter,
     FilterOperator,
     MessageToast,
-    DateFormat
+    DateFormat,
+    ChartFormatter,
+    VizFormat,
+    ODataModel
 ) {
     "use strict";
 
@@ -50,11 +213,11 @@ sap.ui.define([
         { id: "sodSelCompany", path: "CompanyCode" }
     ];
 
-    var NON_COUNT_FIELDS = [
+    var NON_COUNT_FIELDS = new Set([
         "__metadata", "System", "UserStatus", "Ustyp",
         "UserType", "Usertype", "CompanyCode", "Comapnycode",
         "InclAssign", "DateFrom", "DateTo"
-    ];
+    ]);
 
     var ROLE_COUNT_FIELDS = [
         "RoleCount", "RolesCount", "TotalRoles",
@@ -74,6 +237,39 @@ sap.ui.define([
     ];
 
     var HIGHRISK_USERS_TOP = 5;
+
+    // SoD Conflicts count: ZAPI_NAX_AUDIT_SRV / SodConflictdataSet
+    // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System filter value>'
+    // The System value (SHD) comes from the System select (sodSelSystem), not hardcoded.
+    var SODCONFLICT = {
+        entitySet: "/SodConflictdataSet",
+
+        // Backend property names (details table)
+        fields: {
+            system: "Sysid",
+            riskId: "RiskId",
+            riskDesc: "RiskDesc",
+            module: "ModuleName",
+            leftTcode: "LeftTcode",
+            leftDesc: "LeftTcodeDesc",
+            rightTcode: "RightTcode",
+            rightDesc: "RightTcodeDesc",
+            criticality: "Criticality",
+            area: "ProcessingArea"
+        },
+
+        // Backend criticality code -> display text + ObjectStatus state
+        criticality: {
+            "C": { text: "Critical", state: "Error" },
+            "H": { text: "High", state: "Warning" },
+            "M": { text: "Medium", state: "Warning" },
+            "L": { text: "Low", state: "Success" }
+        },
+
+        filters: [
+            { id: "sodSelSystem", path: "Sysid" }
+        ]
+    };
 
     var HRU_FIELDS = {
         userId: ["UserId", "UserID", "Bname", "User", "Uname"],
@@ -106,8 +302,7 @@ sap.ui.define([
     // Exceptions use the same sodModel service.
     var EXC_TOP = 5;
 
-    // Field names match the real backend entity
-    // (ZAPI_NAX_AUDIT_SRV / ExeceptionidsSet)
+    // Field names match the real backend entity (ZAPI_NAX_AUDIT_SRV / ExeceptionidsSet)
     var EXC_FIELDS = {
         id: ["ExecutionId", "ExceptionId", "ExeceptionId", "ExceptionID", "ExeceptionID", "Exceptionid", "Execeptionid", "Id"],
         type: ["ExecutionType", "ExceptionType", "Type", "ExecType", "Category"],
@@ -126,46 +321,36 @@ sap.ui.define([
         "X": "Closed"
     };
 
-    function row(no, domain, app, pass, fail, nt, un, comp, target, status) {
-        return {
-            no: no,
-            domain: domain,
-            applicable: app,
-            passed: pass,
-            failed: fail,
-            notTested: nt,
-            unavailable: un,
-            compliance: comp,
-            target: target,
-            status: status
-        };
-    }
-
-    // Skips empty strings too, so an empty field
-    // no longer hides a later field that has a value.
-    function pick(o, aNames) {
-        for (var i = 0; i < aNames.length; i++) {
-            var v = o[aNames[i]];
-            if (v !== undefined && v !== null && v !== "") {
-                return v;
-            }
-        }
-        return "";
-    }
+    // CONTROL DOMAIN SCORECARD data (11 domains)
+    // [no, domain, applicable, passed, failed, notTested, unavailable, compliance %, target %, status]
+    // Totals: 316 applicable, 259 passed, 30 failed, 18 not tested, 9 unavailable
+    var SCORECARD_ROWS = [
+        [1, "SAP Security & Access", 45, 34, 8, 2, 1, 76, 90, "Below Target"],
+        [2, "Change Management", 35, 27, 6, 1, 1, 77, 90, "Below Target"],
+        [3, "IT General Controls", 40, 32, 6, 1, 1, 80, 90, "Below Target"],
+        [4, "Segregation of Duties", 30, 26, 3, 1, 0, 87, 90, "Below Target"],
+        [5, "Financial Controls (FI/CO)", 40, 36, 2, 1, 1, 90, 90, "On Track"],
+        [6, "Procurement (MM)", 25, 22, 1, 1, 1, 88, 90, "Below Target"],
+        [7, "Sales (SD)", 25, 23, 1, 1, 0, 92, 90, "On Track"],
+        [8, "Production (PP)", 20, 18, 1, 1, 0, 90, 90, "On Track"],
+        [9, "HR / Payroll (HCM)", 20, 16, 1, 2, 1, 80, 90, "Below Target"],
+        [10, "Data & Interface", 18, 15, 1, 1, 1, 83, 90, "Below Target"],
+        [11, "Backup & Recovery", 18, 10, 0, 6, 2, 56, 90, "Below Target"]
+    ];
 
     function pickCount(o, aNames) {
-        for (var i = 0; i < aNames.length; i++) {
-            if (o[aNames[i]] !== undefined) {
-                return parseInt(o[aNames[i]], 10) || 0;
+        for (const sName of aNames) {
+            if (o[sName] !== undefined) {
+                return Number.parseInt(o[sName], 10) || 0;
             }
         }
 
-        var sKey = Object.keys(o).filter(function (k) {
-            return NON_COUNT_FIELDS.indexOf(k) < 0 &&
+        var sKey = Object.keys(o).find(function (k) {
+            return !NON_COUNT_FIELDS.has(k) &&
                 /^\d+$/.test(String(o[k]).trim());
-        })[0];
+        });
 
-        return sKey ? (parseInt(o[sKey], 10) || 0) : 0;
+        return sKey ? (Number.parseInt(o[sKey], 10) || 0) : 0;
     }
 
     function dateFilters(oFrom, oTo) {
@@ -177,25 +362,6 @@ sap.ui.define([
             new Filter("DateFrom", FilterOperator.EQ, oFmt.format(oFrom)),
             new Filter("DateTo", FilterOperator.EQ, oFmt.format(oTo))
         ];
-    }
-
-    function riskInfo(sRisk) {
-        var s = String(sRisk || "").toLowerCase();
-
-        if (s.indexOf("crit") === 0) {
-            return { w: 0, state: "Error" };
-        }
-        if (s.indexOf("high") === 0) {
-            return { w: 1, state: "Warning" };
-        }
-        if (s.indexOf("med") === 0) {
-            return { w: 2, state: "Warning" };
-        }
-        if (s.indexOf("low") === 0) {
-            return { w: 3, state: "Success" };
-        }
-
-        return { w: 4, state: "None" };
     }
 
     function fmtDate(v) {
@@ -213,43 +379,499 @@ sap.ui.define([
         return STATUS_CODES[s.toUpperCase()] || s;
     }
 
-    function statusInfo(sStatus) {
-        var s = String(sStatus || "").toLowerCase();
+    // ============================================================
+    // Util - small helpers used across the controller
+    // ============================================================
+    var Util = {
 
-        if (s.indexOf("open") === 0) {
-            return "Information";
-        }
-        if (s.indexOf("review") >= 0) {
-            return "Warning";
-        }
-        if (s.indexOf("remed") === 0) {
-            return "Success";
-        }
-        if (s.indexOf("closed") === 0) {
-            return "Success";
-        }
-        if (s.indexOf("overdue") === 0) {
-            return "Error";
-        }
+        pick: pick,
 
-        return "None";
+        // "Total FUE Count" -> "totalfuecount"
+        licNorm: function (s) {
+            return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        },
+
+        licNum: function (v) {
+            var n = Number.parseFloat(v);
+            return Number.isNaN(n) ? 0 : n;
+        },
+
+        // Default SoD date range: last 6 months up to today
+        defaultSodRange: function () {
+            var oTo = new Date();
+            var oFrom = new Date(oTo.getFullYear(), oTo.getMonth() - 6, 1);
+            return { from: oFrom, to: oTo };
+        },
+
+        // Risk text -> ObjectStatus state + sort weight (lower = shown first)
+        riskInfo: function (sRisk) {
+            var s = String(sRisk || "").trim().toLowerCase();
+
+            if (s === "critical" || s === "very high") {
+                return { state: "Error", w: 0 };
+            }
+            if (s === "high") {
+                return { state: "Warning", w: 1 };
+            }
+            if (s === "medium") {
+                return { state: "Warning", w: 2 };
+            }
+            if (s === "low") {
+                return { state: "Success", w: 3 };
+            }
+            return { state: "None", w: 4 };
+        },
+
+        // Exception status text -> ObjectStatus state
+        statusInfo: function (sStatus) {
+            var s = String(sStatus || "").trim().toLowerCase();
+
+            if (s === "open") {
+                return "Information";
+            }
+            if (s === "in review" || s === "in treatment" || s === "in progress") {
+                return "Warning";
+            }
+            if (s === "overdue") {
+                return "Error";
+            }
+            if (s === "closed" || s === "completed") {
+                return "Success";
+            }
+            return "None";
+        },
+
+        // Scorecard row (array) -> what the table binds to
+        scorecardRow: function (a) {
+            return {
+                no: String(a[0]),
+                domain: a[1],
+                applicable: a[2],
+                passed: a[3],
+                failed: a[4],
+                notTested: a[5],
+                unavailable: a[6],
+                compliance: a[7] + "%",
+                target: "\u2265 " + a[8] + "%",
+                status: a[9]
+            };
+        }
+    };
+
+    // ============================================================
+    // RISK ASSESSMENT - service settings and field mapping
+    //  Service : ZNAX_AUDIT_SRV  /  entity set RISKASSESSMENTTILESet
+    //  Filters : Section + Period + User  (User "ALL" = all users)
+    // ============================================================
+    var RISK_SERVICE_URL = "/sap/opu/odata/SAP/ZNAX_AUDIT_SRV/";
+    var RISK_ENTITY = "/RISKASSESSMENTTILESet";
+    var RISK_DEFAULT_USER = "ALL";
+    // TILES, MODULE, TREND, DOMAIN, TREATMENT, TOP5, REGISTER, AI, LIFECYCLE
+    var RISK_SECTIONS = 9;
+    var RISK_TOP_ROWS = 5;     // rows shown in "Top 5 Priority Risks"
+    var RISK_REG_ROWS = 5;     // rows shown in the Risk Register table
+    var RISK_DOMAIN_ROWS = 5;  // bars shown in "Risk by Domain (Top 5)"
+
+    // 12 clearly different colours -> no repeated colour for up to 12 modules
+    var RISK_MODULE_COLORS = [
+        "#0a6ed1", "#e9730c", "#2e7d32", "#8e24aa", "#00a7b5", "#d32030",
+        "#f9a825", "#5d4037", "#e91e8c", "#607d8b", "#7cb342", "#3949ab"
+    ];
+
+    // TILES: only the fields the 8 KPI tiles need (Text3 = ~1100 risk ids is NOT requested)
+    var RISK_TILE_SELECT = "TileKey,Section,Seq,Text1,TotalOpenRisks,TotalState,CriticalRisks,CriticalState," +
+        "HighRisks,HighState,MediumRisks,MediumState,LowRisks,LowState,RiskAcceptancesDue,AcceptState," +
+        "OverdueTreatments,OverdueState,OutsideRiskAppetite,OutsideState";
+
+    // TOP5 section : which service field feeds which table column
+    //   Text1 = description, Text2 = risk id, Text3 = domain, Num2 = residual score
+    var RISK_TOP_MAP = {
+        id: "Text2",
+        title: "Text1",
+        domain: "Text4",
+        residual: "Text5",
+        owner: "Text6",        // not returned by the service yet -> shows "-"
+        due: "Text7"         // not returned by the service yet -> shows "-"
+    };
+
+    // REGISTER section : which service field feeds which table column
+    //   Text1 = description, Text2 = risk id, Text3 = module, Text4 = domain, Text5 = level,
+    //   Text6 = treatment, Text7 = conflicting t-codes, Num1 / Num2 = inherent / residual
+    var RISK_REG_MAP = {
+        id: "Text2",
+        title: "Text1",
+        module: "Text3",
+        domain: "Text4",
+        level: "Text5",
+        status: "Text6",
+        treatment: "Text8",
+        tcodes: "Text7",
+        inherent: "Num1",
+        residual: "Num2",
+        owner: "Text9",        // not returned by the service yet -> shows "-"
+        due: "Text10"         // not returned by the service yet -> shows "-"
+    };
+
+    // TOP5 rows -> riskTopModel items
+    function riskTopRows(aRows) {
+        var m = RISK_TOP_MAP;
+
+        return aRows.slice(0, RISK_TOP_ROWS).map(function (o, i) {
+            var sId = String(pick(o, [m.id]));
+            var sTitle = String(pick(o, [m.title]));
+            var vResidual = pick(o, [m.residual]);
+
+            return {
+                no: String(i + 1),
+                risk: sId && sTitle ? sId + " \u2013 " + sTitle : (sId || sTitle),
+                domain: pick(o, [m.domain]),
+                residual: vResidual === "" ? "\u2013" : String(vResidual),
+                state: riskState(o.State, "None"),
+                owner: pick(o, [m.owner]) || "\u2013",
+                due: pick(o, [m.due]) || "\u2013"
+            };
+        });
     }
 
-    function getDefaultSodRange() {
-        var oEnd = new Date();
-        var oStart = new Date(
-            oEnd.getFullYear(),
-            oEnd.getMonth() - 1,
-            oEnd.getDate()
-        );
+    // REGISTER rows -> riskRegModel items
+    function riskRegRows(aRows) {
+        var m = RISK_REG_MAP;
 
-        if (oStart.getMonth() !== ((oEnd.getMonth() + 11) % 12)) {
-            oStart = new Date(oEnd.getFullYear(), oEnd.getMonth(), 0);
+        return aRows.slice(0, RISK_REG_ROWS).map(function (o) {
+            var sLevel = String(pick(o, [m.level]));
+
+            return {
+                id: pick(o, [m.id]),
+                title: pick(o, [m.title]),
+                module: pick(o, [m.module]),
+                domain: pick(o, [m.domain]),
+                inherent: pick(o, [m.inherent]),
+                residual: pick(o, [m.residual]),
+                level: sLevel,
+                levelState: riskLevelState(sLevel, riskState(o.State, "None")),
+                status: pick(o, [m.status]) || "\u2013",
+                treatment: pick(o, [m.treatment]) || "\u2013",
+                tcodes: pick(o, [m.tcodes]),
+                owner: pick(o, [m.owner]) || "\u2013",
+                due: pick(o, [m.due]) || "\u2013"
+            };
+        });
+    }
+
+    // ============================================================
+    // SAP LICENSES - data layer
+    //  Service part : /License_FUESet rows mapped by licReadService()
+    //  Static part  : LIC_HARDCODED (ODATA-PENDING until a service exists)
+    //  licBuildData() merges both into the "licModel" JSON model.
+    // ============================================================
+
+    // Service "Name" values (normalised: lower case, a-z/0-9 only) -> internal key.
+    var LIC_NAME_ALIASES = {
+        totalUsers: ["totalusers"],
+        activeUsers: ["activeusers"],
+        totalFue: ["totalfuecount"],
+        licensedFue: ["licensedfueentitled", "licensedfue"],
+        utilization: ["fueutilization"],
+        overuse: ["fueoveruse"],
+        advanced: ["advanceuse", "advanceduse"],
+        core: ["coreuse"],
+        selfService: ["selfservice", "selfserviceuse"],
+        unclassified: ["unclassifiedusers", "unclassified"]
+    };
+
+    // Chart colour palettes (the standard viz legend picks these up automatically).
+    // Order = Advanced, Core, Self-Service, Other
+    var LIC_TYPE_COLORS = ["#0a6ed1", "#4fc3f7", "#2e7d32", "#9aa5b1"];
+    // Order = Compliant, Non-Compliant, Review Required
+    var LIC_COMP_COLORS = ["#2e7d32", "#d32f2f", "#f9a825"];
+
+    // Rows of the "FUE by Module" chart; the data-label formatter looks the text
+    // "360 (30%)" up here so the % of total is shown at the end of every bar.
+    var licModuleRows = [];
+
+    // Licensed FUE value - the trend formatter hides the label of the (flat) licensed line.
+    var licTrendLicensed = 0;
+
+    // FUE text: whole numbers / big values -> "1,210" ; small values -> "3.47"
+    function licFmtFue(v) {
+        var n = licToNum(v);
+        if (Number.isInteger(n) || Math.abs(n) >= 100) {
+            return Math.round(n).toLocaleString("en-US");
+        }
+        return n.toFixed(2);
+    }
+
+    // Whole number with thousand separator: 1500 -> "1,500"
+    function licFmtInt(v) {
+        return Math.round(licToNum(v)).toLocaleString("en-US");
+    }
+
+    // Share of the live Total FUE: licScale(1210, 360) = 360 ; licScale(3.47, 360) = 1.0325
+    // (the hardcoded parts are stored as parts of a 1,210 FUE base, so they always
+    //  stay in proportion to whatever the service returns)
+    var LIC_MOCK_BASE = 1210;
+    function licScale(fTotal, nMock) {
+        return Math.round(fTotal * nMock / LIC_MOCK_BASE * 10000) / 10000;
+    }
+
+    function licModuleLabel(v) {
+        var f = Number(v);
+        var oRow = licModuleRows.find(function (m) {
+            return Math.abs(m.fue - f) < 0.0001;
+        });
+        return oRow ? oRow.valueText : String(v);
+    }
+
+    function licTrendLabel(v) {
+        var f = licToNum(v);
+        if (licTrendLicensed && Math.abs(f - licTrendLicensed) < 0.0001) {
+            return "";
+        }
+        return licFmtFue(f);
+    }
+
+    function licFueLabel(v) {
+        return licFmtFue(v);
+    }
+
+    // Risk charts: whole numbers, and "0" labels are hidden
+    function riskCountLabel(v) {
+        var n = licToNum(v);
+        return n ? Math.round(n).toLocaleString("en-US") : "";
+    }
+
+    ChartFormatter.getInstance().registerCustomFormatter("licModuleFmt", licModuleLabel);
+    ChartFormatter.getInstance().registerCustomFormatter("licTrendFmt", licTrendLabel);
+    ChartFormatter.getInstance().registerCustomFormatter("licFueFmt", licFueLabel);
+    ChartFormatter.getInstance().registerCustomFormatter("riskCntFmt", riskCountLabel);
+    VizFormat.numericFormatter(ChartFormatter.getInstance());
+
+    // Returns { totalUsers: {value, pct, found}, activeUsers: {...}, ... } - all numbers.
+    function licReadService(aRows) {
+        var mByName = {};
+        (aRows || []).forEach(function (o) {
+            mByName[Util.licNorm(o.Name)] = o;
+        });
+
+        var oOut = {};
+        Object.keys(LIC_NAME_ALIASES).forEach(function (sKey) {
+            var oRow = null;
+            LIC_NAME_ALIASES[sKey].some(function (sAlias) {
+                if (mByName[sAlias]) {
+                    oRow = mByName[sAlias];
+                    return true;
+                }
+                return false;
+            });
+            oOut[sKey] = {
+                value: oRow ? licToNum(oRow.Value) : 0,
+                pct: oRow ? licToNum(oRow.Percentage) : 0,
+                found: !!oRow
+            };
+        });
+        return oOut;
+    }
+
+    // =========================================================================
+    // LIC_HARDCODED PART  (NOT in the service yet)
+    //   "mock" values are parts of a 1,210 FUE base -> see licScale()
+    // =========================================================================
+    var LIC_HARDCODED = {
+
+        // ODATA-PENDING: FUE Trend (last 6 months). The LAST point (Nov) is overridden
+        //              with the real "Total FUE Count" from the service in licBuildData().
+        trend: [
+            { month: "Jun", mock: 1150 },
+            { month: "Jul", mock: 1170 },
+            { month: "Aug", mock: 1185 },
+            { month: "Sep", mock: 1200 },
+            { month: "Oct", mock: 1205 },
+            { month: "Nov", mock: 1210 }
+        ],
+
+        // ODATA-PENDING: FUE by Module / Application (Top 5).
+        module: [
+            { module: "FI/CO", mock: 360 },
+            { module: "MM", mock: 220 },
+            { module: "SD", mock: 200 },
+            { module: "PP", mock: 150 },
+            { module: "QM", mock: 120 }
+        ],
+
+        // ODATA-PENDING: License Compliance Status (users).
+        complianceNonCompliant: 16,
+        complianceReviewRequired: 44,
+
+        // ODATA-PENDING: FUE Reduction Opportunity.
+        reduction: [
+            { text: "Remove inactive users (\u226590 days)", short: "Inactive users", mock: 20 },
+            { text: "Right-size (Advanced \u2192 Core)", short: "Right-size", mock: 40 },
+            { text: "Deactivate duplicate / test users", short: "Duplicate / test", mock: 10 },
+            { text: "Reclassify low-usage users", short: "Low-usage users", mock: 25 },
+            { text: "Clean up leaver & inactive accounts", short: "Leaver cleanup", mock: 15 }
+        ],
+
+        // ODATA-PENDING: User Classification & Optimization Candidates (sample rows).
+        candidatesTotal: 110,
+        candidates: [
+            { no: "1", userId: "U100234", name: "Rajesh Kumar", curType: "Advanced", newType: "Core", curFue: "1", newFue: "0.20", saving: "0.80", reason: "Low usage, no critical transactions", status: "Proposed", state: "Success" },
+            { no: "2", userId: "U100587", name: "Anil Sharma", curType: "Core", newType: "Self-Service", curFue: "0.20", newFue: "0.03", saving: "0.17", reason: "Read-only / limited access", status: "Proposed", state: "Success" },
+            { no: "3", userId: "U100776", name: "Meera Reddy", curType: "Advanced", newType: "Core", curFue: "1", newFue: "0.20", saving: "0.80", reason: "Rare transactions, periodic use", status: "Under Review", state: "Warning" },
+            { no: "4", userId: "U100812", name: "Kiran Verma", curType: "Core", newType: "Self-Service", curFue: "0.20", newFue: "0.03", saving: "0.17", reason: "Self-service (ESS/MSS) usage only", status: "Proposed", state: "Success" },
+            { no: "5", userId: "U100945", name: "Divya Nair", curType: "Advanced", newType: "Core", curFue: "1", newFue: "0.20", saving: "0.80", reason: "No high-privilege transactions", status: "Proposed", state: "Success" }
+        ],
+
+        // SAP standard FUE ratios (constants of the SAP FUE model, not backend data).
+        ratio: { advanced: 1, core: 5, selfService: 30 }
+    };
+
+    // Builds the complete "licModel" JSON that the view binds to.
+    function licBuildData(aServiceRows) {
+        var s = licReadService(aServiceRows);
+        var h = LIC_HARDCODED;
+
+        // ---- KPI base values (service) ----------------------------------------
+        var fTotalFue = s.totalFue.value;
+        var fLicensed = s.licensedFue.value;
+        var fUtil = s.utilization.pct || (fLicensed > 0 ? Math.round(fTotalFue * 100 / fLicensed) : 0);
+        var iTotalUsers = Math.round(s.totalUsers.value);
+        var iActiveUsers = Math.round(s.activeUsers.value);
+        var iActivePct = s.activeUsers.pct ||
+            (iTotalUsers > 0 ? Math.round(iActiveUsers * 100 / iTotalUsers) : 0);
+        var fOveruse = s.overuse.value;
+        var iOverusePct = s.overuse.pct ||
+            (fLicensed > 0 ? Math.round(fOveruse * 100 / fLicensed) : 0);
+
+        licTrendLicensed = fLicensed;
+
+        // ---- Reduction (hardcoded, proportional to live Total FUE) ------------
+        var aReduction = h.reduction.map(function (r) {
+            return {
+                text: r.text,
+                short: r.short,
+                fue: licScale(fTotalFue, r.mock)
+            };
+        });
+        var fReduce = aReduction.reduce(function (a, r) { return a + r.fue; }, 0);
+        var iReducePct = fTotalFue > 0 ? Math.round(fReduce * 100 / fTotalFue) : 0;
+
+        // ---- Compliance (partly hardcoded) -----------------------------------
+        var iNonComp = h.complianceNonCompliant;
+        var iReview = h.complianceReviewRequired;
+        var iComp = Math.max(iTotalUsers - iNonComp - iReview, 0);
+        var iCompPct = iTotalUsers > 0 ? Math.round(iComp * 100 / iTotalUsers) : 0;
+
+        // ---- FUE by user type -------------------------------------------------
+        var fAdv = s.advanced.value;
+        var fCore = s.core.value;
+        var fSelf = s.selfService.value;
+        var fOther = Math.max(fTotalFue - fAdv - fCore - fSelf, 0);
+
+        function pctOf(oSvc, f) {
+            if (oSvc?.found && oSvc.pct) {
+                return Math.round(oSvc.pct);
+            }
+            return fTotalFue > 0 ? Math.round(f * 100 / fTotalFue) : 0;
         }
 
+        var aTypes = [
+            {
+                title: "Advanced Use", short: "Advanced", icon: "sap-icon://user-edit", color: LIC_TYPE_COLORS[0],
+                fue: fAdv, fueText: licFmtFue(fAdv), pct: pctOf(s.advanced, fAdv),
+                usersText: licFmtInt(fAdv * h.ratio.advanced) + " Users",
+                rule: "1 User = 1 FUE"
+            },
+            {
+                title: "Core Use", short: "Core", icon: "sap-icon://employee", color: LIC_TYPE_COLORS[1],
+                fue: fCore, fueText: licFmtFue(fCore), pct: pctOf(s.core, fCore),
+                usersText: licFmtInt(fCore * h.ratio.core) + " Users",
+                rule: "5 Users = 1 FUE"
+            },
+            {
+                title: "Self-Service Use", short: "Self-Service", icon: "sap-icon://group", color: LIC_TYPE_COLORS[2],
+                fue: fSelf, fueText: licFmtFue(fSelf), pct: pctOf(s.selfService, fSelf),
+                usersText: licFmtInt(fSelf * h.ratio.selfService) + " Users",
+                rule: "30 Users = 1 FUE"
+            },
+            {
+                title: "Other / Unclassified", short: "Other", icon: "sap-icon://employee-lookup", color: LIC_TYPE_COLORS[3],
+                fue: fOther, fueText: licFmtFue(fOther), pct: pctOf(null, fOther),
+                usersText: "Review & Reclassify",
+                rule: "Contract-dependent"
+            }
+        ];
+
+        // ---- Trend: last point = live Total FUE; licensed line = live Licensed FUE ----
+        var aTrend = h.trend.map(function (t, i) {
+            var bLast = i === h.trend.length - 1;
+            return {
+                month: t.month,
+                fue: bLast ? fTotalFue : licScale(fTotalFue, t.mock),
+                licensed: fLicensed
+            };
+        });
+
+        // ---- Module: % of total FUE ----
+        var aModule = h.module.map(function (m) {
+            var fFue = licScale(fTotalFue, m.mock);
+            var iPct = fTotalFue > 0 ? Math.round(fFue * 100 / fTotalFue) : 0;
+            return {
+                module: m.module,
+                fue: fFue,
+                pct: iPct,
+                valueText: licFmtFue(fFue) + " (" + iPct + "%)"
+            };
+        });
+
+        // ---- Compliance: users per status (standard donut + legend) ----------------
+        var aCompliance = [
+            { status: "Compliant", users: iComp },
+            { status: "Non-Compliant", users: iNonComp },
+            { status: "Review Required", users: iReview }
+        ];
+
         return {
-            from: oStart,
-            to: oEnd
+            lastRefresh: "",
+
+            kpi: {
+                totalUsers: licFmtInt(iTotalUsers),
+                activeUsers: licFmtInt(iActiveUsers),
+                activePct: Math.round(iActivePct) + "%",
+                totalFue: licFmtFue(fTotalFue),
+                licensedFue: licFmtFue(fLicensed),
+                utilization: String(Math.round(fUtil)),
+                overuse: licFmtFue(fOveruse),
+                overusePct: Math.round(iOverusePct) + "%",
+                overuseColor: fOveruse > 0 ? "Error" : "Good",
+                overuseIcon: fOveruse > 0 ? "Negative" : "Positive",
+                utilColor: fUtil > 100 ? "Error" : "Good",
+                utilIcon: fUtil > 100 ? "Negative" : "Positive",
+                compliance: String(iCompPct),
+                optimization: "-" + licFmtFue(fReduce),
+                optimizationPct: "~" + iReducePct + "%"
+            },
+
+            types: aTypes,
+            totalFueText: licFmtFue(fTotalFue),
+
+            trend: aTrend,
+            module: aModule,
+
+            compliance: aCompliance,
+            totalUsersText: licFmtInt(iTotalUsers),
+
+            reduction: aReduction.map(function (r) {
+                return {
+                    text: r.text,
+                    short: r.short,
+                    fue: r.fue,
+                    fueText: "-" + licFmtFue(r.fue)
+                };
+            }),
+            reductionTotal: "-" + licFmtFue(fReduce) + " FUE (~" + iReducePct + "%)",
+
+            candidates: h.candidates,
+            candidatesTotal: h.candidatesTotal
         };
     }
 
@@ -263,7 +885,7 @@ sap.ui.define([
             oRange.setSecondDateValue(new Date(2026, 10, 30));
 
             // SAP Security & SoD date range
-            var oDef = getDefaultSodRange();
+            var oDef = Util.defaultSodRange();
             var oSodRange = this.byId("sodDateRange");
 
             oSodRange.setDateValue(oDef.from);
@@ -272,7 +894,6 @@ sap.ui.define([
             this.byId("monitoringContent").setVisible(false);
             this.byId("riskAssessmentContent").setVisible(false);
             this.byId("sodContent").setVisible(false);
-            this.byId("sodNewUsersContent").setVisible(false);
             this.byId("auditContent").setVisible(false);
             this.byId("ReportsContent").setVisible(false);
 
@@ -281,22 +902,13 @@ sap.ui.define([
             oAuditRange.setDateValue(new Date(2026, 9, 1));
             oAuditRange.setSecondDateValue(new Date(2026, 11, 31));
 
+            // SAP Licenses tab (hidden until selected; Q4 2026 default range)
+            this.byId("licensesContent").setVisible(false);
+            this._initLicenses();
+
             // CONTROL DOMAIN SCORECARD
             this.getView().setModel(new JSONModel({
-                items: [
-                    row("1", "SAP Security & Access", 48, 40, 8, 0, 0, "83%", "≥ 95%", "Below Target"),
-                    row("2", "Change Management", 36, 30, 6, 0, 0, "83%", "≥ 90%", "Below Target"),
-                    row("3", "IT General Controls (ITGC)", 40, 34, 6, 0, 0, "85%", "≥ 90%", "Below Target"),
-                    row("4", "Application Controls", 52, 46, 6, 0, 0, "88%", "≥ 90%", "Below Target"),
-                    row("5", "Data & Interface Controls", 28, 26, 2, 0, 0, "93%", "≥ 90%", "On Track"),
-                    row("6", "Access Certification", 24, 20, 1, 2, 1, "83%", "≥ 90%", "Below Target"),
-                    row("7", "Operations & Monitoring", 20, 17, 1, 1, 1, "85%", "≥ 90%", "Below Target"),
-                    row("8", "Configuration & Master Data", 18, 15, 0, 2, 1, "83%", "≥ 90%", "Below Target"),
-                    row("9", "Financial Process Controls", 22, 18, 0, 3, 1, "82%", "≥ 90%", "Below Target"),
-                    row("10", "Procurement & Vendor Controls", 16, 12, 0, 5, 1, "75%", "≥ 90%", "Below Target"),
-                    row("11", "Compliance & Regulatory", 12, 11, 0, 1, 0, "92%", "≥ 90%", "On Track"),
-                    row("", "Total", 316, 259, 30, 18, 9, "82%", "≥ 90%", "")
-                ]
+                items: SCORECARD_ROWS.map(Util.scorecardRow)
             }), "scorecardModel");
 
             // MODULE COMPLIANCE
@@ -399,12 +1011,6 @@ sap.ui.define([
                 total: 0
             }), "sodExcModel");
 
-            // NEW USERS DETAILS MODEL
-            this.getView().setModel(new JSONModel({
-                items: [],
-                count: 0,
-                rangeText: ""
-            }), "newUsersModel");
 
             this._setupCharts();
             this._setupRiskModels();
@@ -442,6 +1048,14 @@ sap.ui.define([
                 this._oMenu.destroy();
                 this._oMenu = null;
             }
+
+            clearTimeout(this._iLicHlTimer);
+            clearTimeout(this._iLicHlStart);
+
+            if (this._oRiskModel) {
+                this._oRiskModel.destroy();
+                this._oRiskModel = null;
+            }
         },
 
         onFilterSearch: function () {
@@ -458,6 +1072,28 @@ sap.ui.define([
 
         onSodSearch: function () {
             this._loadSodData();
+        },
+         // Total / Active / Dormant / Terminated tile -> View2
+        onUserTilePress: function (oEvent) {
+            var sId = oEvent.getSource().getId();
+            var sType = "total";
+
+            if (/sodTileActive$/.test(sId)) {
+                sType = "active";
+            } else if (/sodTileDormant$/.test(sId)) {
+                sType = "dormant";
+            } else if (/sodTileTerminated$/.test(sId)) {
+                sType = "terminated";
+            }
+
+            this.getOwnerComponent().setModel(new JSONModel({
+                company: this._sodVal("sodSelCompany"),
+                userType: this._sodVal("sodSelUserType")
+            }), "userNav");
+
+            this.getOwnerComponent().getRouter().navTo("RouteView2", {
+                type: sType
+            });
         },
 
         _sodVal: function (sId) {
@@ -489,7 +1125,7 @@ sap.ui.define([
             var oTo = oRange.getSecondDateValue();
 
             if (!oFrom || !oTo) {
-                var oDef = getDefaultSodRange();
+                var oDef = Util.defaultSodRange();
 
                 oFrom = oDef.from;
                 oTo = oDef.to;
@@ -513,11 +1149,14 @@ sap.ui.define([
                 return;
             }
 
+            // Tab first-open load and the Go button both come through here
+            this._bSodLoaded = true;
+
             var aOptDate = this._getUserDateFilters();
             var aDateFilters = this._getSodDateFilters();
 
-            // Seven OData calls
-            this._iSodBusy = 7;
+            // Eight OData calls
+            this._iSodBusy = 8;
 
             if (oBox) {
                 oBox.setBusy(true);
@@ -529,6 +1168,7 @@ sap.ui.define([
             this._readHighRiskUsers(oModel, oBox);
             this._readNewUsers(oModel, oBox, aOptDate);
             this._readRoleChanges(oModel, oBox, aOptDate);
+            this._readSodConflicts(oModel, oBox);
 
             // Important: pass the same OData model
             this._readExceptions(oBox, oModel);
@@ -558,35 +1198,35 @@ sap.ui.define([
                 success: function (oData) {
                     this._sodDone(oBox);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
                     var o = aRes.length ? aRes[0] : {};
 
                     console.log("UserDataSet response:", aRes);
 
-                    var iTotal = parseInt(o.TotalUsers, 10) || 0;
-                    var iAct = parseInt(o.ActiveUsers, 10) || 0;
-                    var iDor = parseInt(o.DormantUsers, 10) || 0;
+                    var iTotal = Number.parseInt(o.TotalUsers, 10) || 0;
+                    var iAct = Number.parseInt(o.ActiveUsers, 10) || 0;
+                    var iDor = Number.parseInt(o.DormantUsers, 10) || 0;
 
                     var iTer = 0;
 
-                    var sTerKey = TERMINATED_FIELDS.filter(function (k) {
+                    var sTerKey = TERMINATED_FIELDS.find(function (k) {
                         return o[k] !== undefined;
-                    })[0];
+                    });
 
                     if (!sTerKey) {
-                        sTerKey = Object.keys(o).filter(function (k) {
+                        sTerKey = Object.keys(o).find(function (k) {
                             return /termin/i.test(k);
-                        })[0];
+                        });
                     }
 
                     if (sTerKey) {
-                        iTer = parseInt(o[sTerKey], 10) || 0;
+                        iTer = Number.parseInt(o[sTerKey], 10) || 0;
                     }
 
                     var fnPct = function (n, vBackend) {
-                        var f = parseFloat(vBackend);
+                        var f = Number.parseFloat(vBackend);
 
-                        if (!isNaN(f)) {
+                        if (!Number.isNaN(f)) {
                             return Math.round(f) + "%";
                         }
 
@@ -594,6 +1234,7 @@ sap.ui.define([
                             Math.round(n * 100 / iTotal) + "%" : "";
                     };
 
+                    // sodConflicts is NOT set here: it is loaded by _readSodConflicts
                     this.getView().getModel("sodTilesModel").setData({
                         totalUsers: iTotal,
                         activeUsers: iAct,
@@ -602,7 +1243,6 @@ sap.ui.define([
                         dormantPct: fnPct(iDor, o.DormantUsersPercentage),
                         terminatedUsers: iTer,
                         terminatedPct: fnPct(iTer, o.DeletedUsersPercentage),
-                        sodConflicts: 0,
                         accessReviewsDue: 0
                     }, true);
 
@@ -615,7 +1255,7 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load SoD data (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
+                        (oErr?.statusCode || "?") + ")"
                     );
                 }.bind(this)
             });
@@ -637,7 +1277,7 @@ sap.ui.define([
                 success: function (oData) {
                     this._sodDone(oBox);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
                     var o = aRes.length ? aRes[0] : {};
 
                     console.log("Roles response:", aRes);
@@ -645,9 +1285,9 @@ sap.ui.define([
                     var iRoles = 0;
                     var bFound = false;
 
-                    for (var i = 0; i < ROLE_COUNT_FIELDS.length; i++) {
-                        if (o[ROLE_COUNT_FIELDS[i]] !== undefined) {
-                            iRoles = parseInt(o[ROLE_COUNT_FIELDS[i]], 10) || 0;
+                    for (const sField of ROLE_COUNT_FIELDS) {
+                        if (o[sField] !== undefined) {
+                            iRoles = Number.parseInt(o[sField], 10) || 0;
                             bFound = true;
                             break;
                         }
@@ -655,12 +1295,12 @@ sap.ui.define([
 
                     if (!bFound) {
                         Object.keys(o).some(function (sKey) {
-                            if (NON_COUNT_FIELDS.indexOf(sKey) >= 0) {
+                            if (NON_COUNT_FIELDS.has(sKey)) {
                                 return false;
                             }
 
                             if (/^\d+$/.test(String(o[sKey]).trim())) {
-                                iRoles = parseInt(o[sKey], 10) || 0;
+                                iRoles = Number.parseInt(o[sKey], 10) || 0;
                                 console.log("Roles count field:", sKey);
                                 return true;
                             }
@@ -681,10 +1321,160 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load Roles (HTTP " +
+                        (oErr?.statusCode || "?") + ")"
+                    );
+                }.bind(this)
+            });
+        },
+
+        // SOD CONFLICTS (COUNT)
+        // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System>'
+        _readSodConflicts: function (oModel, oBox) {
+            var aFilters = SODCONFLICT.filters.map(function (f) {
+                return new Filter(
+                    f.path,
+                    FilterOperator.EQ,
+                    this._sodVal(f.id)
+                );
+            }.bind(this));
+
+            oModel.read(SODCONFLICT.entitySet + "/$count", {
+                filters: aFilters,
+
+                success: function (oData, oResponse) {
+                    this._sodDone(oBox);
+
+                    // $count returns plain text, e.g. "12"
+                    var vCount = (oResponse && oResponse.body !== undefined)
+                        ? oResponse.body
+                        : oData;
+
+                    console.log("SodConflicts $count:", vCount);
+
+                    this.getView().getModel("sodTilesModel")
+                        .setProperty(
+                            "/sodConflicts",
+                            parseInt(vCount, 10) || 0
+                        );
+
+                }.bind(this),
+
+                error: function (oErr) {
+                    this._sodDone(oBox);
+
+                    console.error("SodConflicts read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load SoD Conflicts (HTTP " +
                         ((oErr && oErr.statusCode) || "?") + ")"
                     );
                 }.bind(this)
             });
+        },
+
+        // ------------------------------------------------------------
+        // SOD CONFLICTS DETAILS (navigate from "SoD Conflicts" tile)
+        // GET /SodConflictdataSet?$filter=Sysid eq '<System>'
+        // ------------------------------------------------------------
+        _getConflictsModel: function () {
+            var oCm = this.getView().getModel("conflictsModel");
+
+            if (!oCm) {
+                oCm = new JSONModel({
+                    items: [],
+                    count: 0,
+                    subtitle: ""
+                });
+
+                this.getView().setModel(oCm, "conflictsModel");
+            }
+
+            return oCm;
+        },
+
+        _mapConflict: function (o, i) {
+            var F = SODCONFLICT.fields;
+            var sCode = String(o[F.criticality] || "").trim();
+            var oCrit = SODCONFLICT.criticality[sCode.toUpperCase()] ||
+                { text: sCode, state: "None" };
+
+            return {
+                no: String(i + 1),
+                riskId: o[F.riskId] || "",
+                riskDesc: o[F.riskDesc] || "",
+                module: o[F.module] || "",
+                leftTcode: o[F.leftTcode] || "",
+                leftDesc: o[F.leftDesc] || "",
+                rightTcode: o[F.rightTcode] || "",
+                rightDesc: o[F.rightDesc] || "",
+                criticality: oCrit.text,
+                state: oCrit.state,
+                area: o[F.area] || "",
+                system: o[F.system] || ""
+            };
+        },
+
+        onConflictsPress: function () {
+            var oModel = this.getOwnerComponent().getModel("sodModel") ||
+                this.getView().getModel("sodModel");
+
+            if (!oModel) {
+                MessageToast.show("sodModel not found in manifest.json");
+                return;
+            }
+
+            var aFilters = SODCONFLICT.filters.map(function (f) {
+                return new Filter(
+                    f.path,
+                    FilterOperator.EQ,
+                    this._sodVal(f.id)
+                );
+            }.bind(this));
+
+            var oCm = this._getConflictsModel();
+            oCm.setData({
+                items: [],
+                count: 0,
+                subtitle: "System: " + this._sodVal("sodSelSystem")
+            });
+
+            // navigate: hide SoD main, show Conflicts details
+            this.byId("sodContent").setVisible(false);
+            var oDetail = this.byId("sodConflictsContent");
+            oDetail.setVisible(true);
+            oDetail.setBusy(true);
+
+            oModel.read(SODCONFLICT.entitySet, {
+                filters: aFilters,
+
+                success: function (oData) {
+                    oDetail.setBusy(false);
+
+                    var aRes = (oData && oData.results) || [];
+                    console.log("SodConflicts details response:", aRes);
+
+                    var aRows = aRes.map(this._mapConflict.bind(this));
+
+                    oCm.setProperty("/items", aRows);
+                    oCm.setProperty("/count", aRows.length);
+                }.bind(this),
+
+                error: function (oErr) {
+                    oDetail.setBusy(false);
+
+                    console.error("SodConflicts details read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load SoD Conflicts (HTTP " +
+                        ((oErr && oErr.statusCode) || "?") + ")"
+                    );
+                }
+            });
+        },
+
+        onConflictsBack: function () {
+            this.byId("sodConflictsContent").setVisible(false);
+            this.byId("sodContent").setVisible(true);
         },
 
         // HIGH RISK ACCESS COUNT
@@ -703,16 +1493,16 @@ sap.ui.define([
                 success: function (oData) {
                     this._sodDone(oBox);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
                     var o = aRes.length ? aRes[0] : {};
 
                     console.log("HighRisk response:", aRes);
 
                     var iHigh = 0;
 
-                    for (var i = 0; i < HIGHRISK_COUNT_FIELDS.length; i++) {
-                        if (o[HIGHRISK_COUNT_FIELDS[i]] !== undefined) {
-                            iHigh = parseInt(o[HIGHRISK_COUNT_FIELDS[i]], 10) || 0;
+                    for (const sField of HIGHRISK_COUNT_FIELDS) {
+                        if (o[sField] !== undefined) {
+                            iHigh = Number.parseInt(o[sField], 10) || 0;
                             break;
                         }
                     }
@@ -729,7 +1519,7 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load High Risk Access (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
+                        (oErr?.statusCode || "?") + ")"
                     );
                 }.bind(this)
             });
@@ -751,19 +1541,19 @@ sap.ui.define([
                 success: function (oData) {
                     this._sodDone(oBox);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
 
                     console.log("HighRiskUsers response:", aRes);
 
                     var aRows = aRes.map(function (o) {
-                        var sRisk = String(pick(o, HRU_FIELDS.risk));
-                        var oRisk = riskInfo(sRisk);
+                        var sRisk = String(Util.pick(o, HRU_FIELDS.risk));
+                        var oRisk = Util.riskInfo(sRisk);
 
                         return {
-                            userId: pick(o, HRU_FIELDS.userId),
-                            name: pick(o, HRU_FIELDS.name),
-                            access: pick(o, HRU_FIELDS.access),
-                            system: pick(o, HRU_FIELDS.system),
+                            userId: Util.pick(o, HRU_FIELDS.userId),
+                            name: Util.pick(o, HRU_FIELDS.name),
+                            access: Util.pick(o, HRU_FIELDS.access),
+                            system: Util.pick(o, HRU_FIELDS.system),
                             risk: sRisk,
                             state: oRisk.state,
                             _w: oRisk.w
@@ -803,7 +1593,7 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load High-Risk Users (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
+                        (oErr?.statusCode || "?") + ")"
                     );
                 }.bind(this)
             });
@@ -813,10 +1603,10 @@ sap.ui.define([
         _readNewUsers: function (oModel, oBox, aOptDate) {
             var aFilters = [
                 new Filter(
-    "UserStatus",
-    FilterOperator.EQ,
-    this._sodVal("sodSelUserStatus")
-),
+                    "UserStatus",
+                    FilterOperator.EQ,
+                    this._sodVal("sodSelUserStatus")
+                ),
                 new Filter(
                     "Usertype",
                     FilterOperator.EQ,
@@ -835,7 +1625,7 @@ sap.ui.define([
                 success: function (oData) {
                     this._sodDone(oBox);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
                     var o = aRes.length ? aRes[0] : {};
 
                     console.log("NewUsers response:", aRes);
@@ -855,7 +1645,7 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load New Users (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
+                        (oErr?.statusCode || "?") + ")"
                     );
                 }.bind(this)
             });
@@ -883,7 +1673,7 @@ sap.ui.define([
                 success: function (oData) {
                     this._sodDone(oBox);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
                     var o = aRes.length ? aRes[0] : {};
 
                     console.log("RoleChanges response:", aRes);
@@ -903,7 +1693,7 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load Role Changes (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
+                        (oErr?.statusCode || "?") + ")"
                     );
                 }.bind(this)
             });
@@ -925,24 +1715,24 @@ sap.ui.define([
                 success: function (oData) {
                     this._sodDone(oBox);
 
-                    var aRes = (oData && oData.results) || [];
+                    var aRes = oData?.results || [];
 
                     console.log("Exceptions Backend Response:", aRes);
 
                     var aRows = aRes.slice(0, EXC_TOP).map(function (o, i) {
                         var sStatus = fmtStatus(
-                            pick(o, EXC_FIELDS.status)
+                            Util.pick(o, EXC_FIELDS.status)
                         );
 
                         return {
                             no: String(i + 1),
-                            id: pick(o, EXC_FIELDS.id),
-                            type: pick(o, EXC_FIELDS.type),
-                            description: pick(o, EXC_FIELDS.description),
-                            owner: pick(o, EXC_FIELDS.owner),
-                            due: fmtDate(pick(o, EXC_FIELDS.due)),
+                            id: Util.pick(o, EXC_FIELDS.id),
+                            type: Util.pick(o, EXC_FIELDS.type),
+                            description: Util.pick(o, EXC_FIELDS.description),
+                            owner: Util.pick(o, EXC_FIELDS.owner),
+                            due: fmtDate(Util.pick(o, EXC_FIELDS.due)),
                             status: sStatus,
-                            state: statusInfo(sStatus)
+                            state: Util.statusInfo(sStatus)
                         };
                     });
 
@@ -962,7 +1752,7 @@ sap.ui.define([
 
                     MessageToast.show(
                         "Failed to load Exceptions (HTTP " +
-                        ((oError && oError.statusCode) || "?") + ")"
+                        (oError?.statusCode || "?") + ")"
                     );
                 }.bind(this)
 
@@ -973,187 +1763,66 @@ sap.ui.define([
         // NEW USERS DETAILS (navigate from "New User Requests" row)
         // ------------------------------------------------------------
         onNewUsersPress: function () {
-            var oModel = this.getOwnerComponent().getModel("sodModel") ||
-                this.getView().getModel("sodModel");
-
-            if (!oModel) {
-                MessageToast.show("sodModel not found in manifest.json");
-                return;
-            }
-
-            // Date range: user selected range, else default range
-            var aDateFilters = this._getSodDateFilters();
-
-            var aFilters = [
-                new Filter("System", FilterOperator.EQ, this._sodVal("sodSelSystem")),
-                new Filter("CompanyCode", FilterOperator.EQ, this._sodVal("sodSelCompany")),
-                new Filter("Usertype", FilterOperator.EQ, this._sodVal("sodSelUserType")),
-                new Filter("Userstatus", FilterOperator.EQ, this._sodVal("sodSelUserStatus"))
-            ].concat(aDateFilters);
-
+            this._getSodDateFilters();
             var oRange = this.byId("sodDateRange");
             var oFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy" });
-
-            var oNuModel = this.getView().getModel("newUsersModel");
-            oNuModel.setData({
-                items: [],
-                count: 0,
-                rangeText: "Date Range: " +
-                    oFmt.format(oRange.getDateValue()) + " – " +
-                    oFmt.format(oRange.getSecondDateValue())
-            });
-
-            // navigate: hide SoD main, show New Users details
-            this.byId("sodContent").setVisible(false);
-            var oDetail = this.byId("sodNewUsersContent");
-            oDetail.setVisible(true);
-            oDetail.setBusy(true);
-
-            oModel.read("/NewUsersDetailsSet", {
-                filters: aFilters,
-
-                success: function (oData) {
-                    oDetail.setBusy(false);
-
-                    var aRes = (oData && oData.results) || [];
-                    console.log("NewUsersDetails response:", aRes);
-
-                    var aRows = aRes.map(function (o, i) {
-                        var sName = ((o.Firstname || "") + " " + (o.Lastname || "")).trim();
-                        var sStatus = o.Userstatus || "";
-
-                        return {
-                            no: String(i + 1),
-                            userId: o.Userid || "",
-                            name: sName,
-                            email: o.Emailaddress || "",
-                            status: sStatus,
-                            state: sStatus === "Active" ? "Success" :
-                                (sStatus === "Deleted" ? "Error" : "None"),
-                            userType: o.Usertype || "",
-                            department: o.Department || "",
-                            createdOn: o.Createdon || "",
-                            validFrom: o.Validfrom || "",
-                            validTo: o.Validto || "",
-                            system: o.System || ""
-                        };
-                    });
-
-                    oNuModel.setProperty("/items", aRows);
-                    oNuModel.setProperty("/count", aRows.length);
-                },
-
-                error: function (oErr) {
-                    oDetail.setBusy(false);
-
-                    console.error("NewUsersDetails read failed:", oErr);
-
-                    MessageToast.show(
-                        "Failed to load New Users (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
-                    );
-                }
-            });
-        },
-
-        onNewUsersBack: function () {
-            this.byId("sodNewUsersContent").setVisible(false);
-            this.byId("sodContent").setVisible(true);
+            this.getOwnerComponent().setModel(new JSONModel({
+                System: this._sodVal("sodSelSystem"),
+                CompanyCode: this._sodVal("sodSelCompany"),
+                Usertype: this._sodVal("sodSelUserType"),
+                Userstatus: this._sodVal("sodSelUserStatus"),
+                DateFrom: oFmt.format(oRange.getDateValue()),
+                DateTo: oFmt.format(oRange.getSecondDateValue())
+            }), "newUsersNav");
+            this.getOwnerComponent().getRouter().navTo("RouteNewUsers");
         },
 
         // ============================================================
         // RISK ASSESSMENT
         // ============================================================
 
+        // Risk models start EMPTY; _loadRisk() fills them from the OData service.
         _setupRiskModels: function () {
+            var oView = this.getView();
 
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { module: "FI/CO", count: 14 },
-                    { module: "MM", count: 10 },
-                    { module: "SD", count: 8 },
-                    { module: "PP", count: 6 },
-                    { module: "HCM", count: 5 },
-                    { module: "Basis/Security", count: 11 }
-                ]
-            }), "riskModuleModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { month: "Jun", open: 62, outside: 9 },
-                    { month: "Jul", open: 60, outside: 9 },
-                    { month: "Aug", open: 58, outside: 8 },
-                    { month: "Sep", open: 57, outside: 8 },
-                    { month: "Oct", open: 55, outside: 7 },
-                    { month: "Nov", open: 54, outside: 6 }
-                ]
-            }), "riskTrendModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { domain: "SAP Security & Access", count: 14 },
-                    { domain: "Change Management", count: 10 },
-                    { domain: "IT General Controls (ITGC)", count: 8 },
-                    { domain: "Data & Interface Controls", count: 7 },
-                    { domain: "Application Controls", count: 6 }
-                ]
-            }), "riskDomainModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { status: "Open", count: 28 },
-                    { status: "In Treatment", count: 12 },
-                    { status: "Accepted", count: 4 },
-                    { status: "Pending Approval", count: 5 },
-                    { status: "Closed (This Period)", count: 5 }
-                ]
-            }), "riskTreatModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { no: "1", risk: "CR-001 – Privileged SAP access", domain: "Security", residual: "Critical", state: "Error", owner: "SAP Security", due: "27 Oct 2026" },
-                    { no: "2", risk: "CR-003 – Active leaver account", domain: "Security", residual: "Critical", state: "Error", owner: "HR / SAP Sec", due: "27 Oct 2026" },
-                    { no: "3", risk: "FND-001 – Unapproved prod. changes", domain: "Change", residual: "High", state: "Warning", owner: "Change Mgmt", due: "28 Oct 2026" },
-                    { no: "4", risk: "CR-007 – Critical SoD conflict", domain: "SoD", residual: "High", state: "Warning", owner: "GRC Team", due: "30 Oct 2026" },
-                    { no: "5", risk: "CR-011 – Sensitive table maintenance", domain: "ITGC", residual: "High", state: "Warning", owner: "IT Operations", due: "04 Nov 2026" }
-                ]
-            }), "riskTopModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { id: "CR-001", title: "Privileged SAP access (SAP_ALL)", module: "Basis", domain: "Security", inherent: 25, residual: 25, level: "Critical", levelState: "Error", treatment: "Investigate and restrict access", status: "Open", statusState: "Information", owner: "SAP Security", due: "27 Oct 2026" },
-                    { id: "CR-002", title: "Production change without approval", module: "Basis", domain: "Change", inherent: 20, residual: 15, level: "High", levelState: "Warning", treatment: "Enforce change control & review", status: "In Treatment", statusState: "Warning", owner: "Change Mgmt", due: "28 Oct 2026" },
-                    { id: "CR-003", title: "Active terminated user account", module: "HCM", domain: "Security", inherent: 20, residual: 16, level: "Critical", levelState: "Error", treatment: "Disable account and clean up", status: "Overdue", statusState: "Error", owner: "HR / SAP Sec", due: "27 Oct 2026" },
-                    { id: "CR-004", title: "Toxic SoD – Vendor create & pay", module: "FI/CO", domain: "SoD", inherent: 16, residual: 12, level: "High", levelState: "Warning", treatment: "Review SoD and mitigate conflict", status: "In Treatment", statusState: "Warning", owner: "GRC Team", due: "30 Oct 2026" },
-                    { id: "CR-005", title: "Unencrypted interface data", module: "SD", domain: "ITGC", inherent: 12, residual: 9, level: "Medium", levelState: "Warning", treatment: "Enable encryption and monitor", status: "Open", statusState: "Information", owner: "IT Operations", due: "04 Nov 2026" }
-                ]
-            }), "riskRegModel");
+            oView.setModel(new JSONModel(riskTileData([])), "riskTilesModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskModuleModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskTrendModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskDomainModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskTreatModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskTopModel");
+            oView.setModel(new JSONModel({ items: [], total: 0 }), "riskRegModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskAiModel");
+            oView.setModel(new JSONModel({ items: riskLifeDefaults() }), "riskLifeModel");
         },
 
         _setupRiskCharts: function () {
 
+            // Module donut: 12 different colours so no colour repeats; "0" labels hidden
             this.byId("riskModuleChart").setVizProperties({
                 title: { visible: false },
                 legend: { visible: true },
                 legendGroup: { layout: { position: "right" } },
                 plotArea: {
-                    colorPalette: ["#0a6ed1", "#4fc3f7", "#2e7d32", "#f9a825", "#ef6c00", "#8e24aa"],
-                    dataLabel: { visible: true, type: "value" }
+                    colorPalette: RISK_MODULE_COLORS,
+                    dataLabel: { visible: true, type: "value", formatString: "riskCntFmt", hideWhenOverlap: false,
+                        style:
+                         {
+                            fontSize: "6px"
+                        }
+                     }
                 }
             });
 
             this.byId("riskTrendChart").setVizProperties({
                 title: { visible: false },
-                legend: { visible: true },
+                legend: { visible: true, isScrollable: false },
                 legendGroup: { layout: { position: "bottom" } },
                 plotArea: {
                     colorPalette: ["#0a6ed1", "#2e7d32"],
-                    dataLabel: { visible: true, formatString: "#,##0" }
+                    dataLabel: { visible: false,  hideWhenOverlap: false, formatString: "riskCntFmt" }
                 },
-                valueAxis: {
-                    title: { visible: false },
-                    scale: { fixedRange: true, minValue: 0, maxValue: 80 }
-                },
+                valueAxis: { title: { visible: false } },
                 categoryAxis: { title: { visible: false } }
             });
 
@@ -1162,19 +1831,302 @@ sap.ui.define([
                 legend: { visible: false },
                 plotArea: {
                     colorPalette: ["#0a6ed1"],
-                    dataLabel: { visible: true }
+                    dataLabel: { visible: true,  position: "outside", formatString: "riskCntFmt" }
                 },
                 valueAxis: { title: { visible: false } },
                 categoryAxis: { title: { visible: false } }
             });
 
+            // Treatment donut: legend at the bottom so "Closed (This Period)" is not cut off
             this.byId("riskTreatChart").setVizProperties({
                 title: { visible: false },
                 legend: { visible: true },
                 legendGroup: { layout: { position: "right" } },
                 plotArea: {
                     colorPalette: ["#0a6ed1", "#f9a825", "#2e7d32", "#8e24aa", "#9aa5b1"],
-                    dataLabel: { visible: true, type: "value" }
+                    dataLabel: { visible: true, type: "value", formatString: "riskCntFmt" }
+                }
+            });
+        },
+
+        // ------------------------------------------------------------
+        // RISK ASSESSMENT - OData (ZNAX_AUDIT_SRV / RISKASSESSMENTTILESet)
+        // ------------------------------------------------------------
+
+        onRiskSearch: function () {
+            this._loadRisk();
+        },
+
+        // ------------------------------------------------------------
+        // RISK ASSESSMENT - Level 2 navigation (separate page)
+        // Level 1 OData calls above/below are intentionally unchanged.
+        // ------------------------------------------------------------
+        _openRiskDetail: function (sTileKey, sItemKey, sTitle) {
+            var oRouter = this.getOwnerComponent().getRouter();
+            oRouter.navTo("RouteRiskDetail", {
+                "?query": {
+                    tileKey: sTileKey,
+                    itemKey: sItemKey || "",
+                    period: this._getRiskPeriod(),
+                    user: this._getRiskUser(),
+                    title: sTitle || "Risk Assessment Details"
+                }
+            });
+        },
+
+        onRiskTilePress: function (oEvent) {
+            var sTileKey = oEvent.getSource().data("tileKey");
+            var mTitles = {
+                TOTAL: "Total Open Risks", CRITICAL: "Critical Risks", HIGH: "High Risks",
+                MEDIUM: "Medium Risks", LOW: "Low Risks", OUTSIDE: "Outside Risk Appetite",
+                ACCEPT: "Risk Acceptances Due", OVERDUE: "Overdue Treatments"
+            };
+            if (sTileKey) {
+                this._openRiskDetail(sTileKey, "", mTitles[sTileKey]);
+            }
+        },
+
+        _getRiskSelectedDatum: function (oEvent) {
+            var aData = oEvent.getParameter("data") || [];
+            return aData.length ? (aData[0].data || {}) : {};
+        },
+
+        onRiskModuleSelect: function (oEvent) {
+            var oData = this._getRiskSelectedDatum(oEvent);
+            var sModule = String(oData.Module || "").split(/\s{2,}/)[0].trim();
+            if (sModule) { this._openRiskDetail("MODULE", sModule, "Risk by SAP Module - " + sModule); }
+        },
+
+        onRiskTrendSelect: function (oEvent) {
+            var sMonth = this._getRiskSelectedDatum(oEvent).Month;
+            if (sMonth) { this._openRiskDetail("TREND", String(sMonth), "Risk Trend - " + sMonth); }
+        },
+
+        onRiskDomainSelect: function (oEvent) {
+            var sDomain = this._getRiskSelectedDatum(oEvent).Domain;
+            if (sDomain) { this._openRiskDetail("DOMAIN", String(sDomain), "Risk by Domain - " + sDomain); }
+        },
+
+        onRiskTreatSelect: function (oEvent) {
+            var sStatus = this._getRiskSelectedDatum(oEvent).Status;
+            if (sStatus) { this._openRiskDetail("TREATMENT", String(sStatus), "Risk Treatment Status - " + sStatus); }
+        },
+
+        onRiskTopPress: function () {
+            // Reference document specifies TOP5 without ItemKey.
+            this._openRiskDetail("TOP5", "", "Top 5 Priority Risks");
+        },
+
+        onRiskRegisterPress: function () {
+            // Reference document specifies REGISTER without ItemKey.
+            this._openRiskDetail("REGISTER", "", "Risk Register");
+        },
+
+        onRiskAiPress: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("riskAiModel");
+            var sSeq = oContext && oContext.getProperty("seq");
+            if (sSeq !== undefined && sSeq !== null && sSeq !== "") {
+                this._openRiskDetail("AI", String(sSeq), "AI Risk Intelligence");
+            }
+        },
+
+        onRiskLifePress: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("riskLifeModel");
+            var sStep = oContext && oContext.getProperty("label");
+            if (sStep) { this._openRiskDetail("LIFECYCLE", String(sStep), "Risk Lifecycle - " + sStep); }
+        },
+
+        // "riskModel" from manifest.json if it exists, otherwise a private
+        // OData model for ZNAX_AUDIT_SRV is created.
+        _getRiskModel: function () {
+            var oModel = this.getOwnerComponent().getModel("riskModel") ||
+                this.getView().getModel("riskModel");
+
+            if (!oModel) {
+                if (!this._oRiskModel) {
+                    this._oRiskModel = new ODataModel(RISK_SERVICE_URL, { useBatch: false });
+                }
+                oModel = this._oRiskModel;
+            }
+
+            return oModel;
+        },
+
+        // Period filter = text of the selected item, e.g. "Q4 2026"
+        _getRiskPeriod: function () {
+            var oSel = this.byId("riskSelPeriod");
+            return oSel?.getSelectedItem()?.getText() || "Q4 2026";
+        },
+
+        // User filter: "All" -> ALL, otherwise the selected key (SAP user id)
+        _getRiskUser: function () {
+            var sKey = this.byId("riskSelOwner")?.getSelectedKey();
+            return !sKey || sKey === "all" ? RISK_DEFAULT_USER : sKey;
+        },
+
+        _riskDone: function () {
+            this._iRiskBusy = Math.max((this._iRiskBusy || 1) - 1, 0);
+
+            if (this._iRiskBusy === 0) {
+                this.byId("riskAssessmentContent")?.setBusy(false);
+            }
+        },
+
+        // One call per section; fnApply receives the rows sorted by Seq.
+        // mParams (optional) = extra URL parameters, e.g. { "$select": "..." }
+        _readRisk: function (oModel, sSection, sPeriod, sUser, fnApply, mParams) {
+            oModel.read(RISK_ENTITY, {
+                filters: [
+                    new Filter("Section", FilterOperator.EQ, sSection),
+                    new Filter("Period", FilterOperator.EQ, sPeriod),
+                    new Filter("User", FilterOperator.EQ, sUser)
+                ],
+                urlParameters: mParams || {},
+
+                success: function (oData) {
+                    var aRows = riskSorted(oData?.results);
+
+                    console.log("Risk " + sSection + " response:", aRows);
+
+                    fnApply.call(this, aRows);
+                    this._riskDone();
+                }.bind(this),
+
+                error: function (oErr) {
+                    console.error("Risk " + sSection + " read failed:", oErr);
+
+                    if (!this._bRiskErrShown) {
+                        this._bRiskErrShown = true;
+                        MessageToast.show(
+                            "Failed to load Risk Assessment data (HTTP " +
+                            (oErr?.statusCode || "?") + ")"
+                        );
+                    }
+
+                    this._riskDone();
+                }.bind(this)
+            });
+        },
+
+        _loadRisk: function () {
+            var oView = this.getView();
+            var oModel = this._getRiskModel();
+            var sPeriod = this._getRiskPeriod();
+            var sUser = this._getRiskUser();
+
+            this._bRiskLoaded = true;
+            this._bRiskErrShown = false;
+            this._iRiskBusy = RISK_SECTIONS;
+
+            this.byId("riskAssessmentContent")?.setBusy(true);
+
+            // 1. KPI tiles (Text3 with ~1100 risk ids is not requested)
+            this._readRisk(oModel, "TILES", sPeriod, sUser, function (aRows) {
+                var oTiles = riskTileData(aRows);
+
+                // "Last Refresh" = time of the backend evaluation (TILES Text1, "yyyy-MM-dd HH:mm:ss")
+                var sTs = pick((aRows || [])[0] || {}, ["Text1"]);
+                var oTs = sTs ? new Date(String(sTs).replace(" ", "T")) : null;
+                var oWhen = oTs && !Number.isNaN(oTs.getTime()) ? oTs : new Date();
+
+                oTiles.lastRefresh = DateFormat.getDateTimeInstance({
+                    pattern: "dd MMM yyyy, hh:mm a"
+                }).format(oWhen);
+
+                oView.getModel("riskTilesModel").setData(oTiles);
+            }, { "$select": RISK_TILE_SELECT });
+
+            // 2. Risk by SAP Module (donut) - biggest first
+            this._readRisk(oModel, "MODULE", sPeriod, sUser, function (aRows) {
+                var aMod = aRows.map(function (o) {
+                    return { module: o.Label, count: licToNum(o.Num1) };
+                }).sort(function (a, b) {
+                    return b.count - a.count;
+                });
+                // % is calculated here from the counts (single source of truth, always matches the filters)
+                var iSum = aMod.reduce(function (n, o) { return n + o.count; }, 0);
+                aMod.forEach(function (o, i) {
+                    o.pct = iSum ? (o.count * 100 / iSum) : 0;
+                    o.pctText = o.pct.toFixed(1) + "%";
+                    // legend text like the reference: "SD   199 (17.7%)"
+                    o.label = o.module + "   " + o.count + " (" + o.pctText + ")";
+                });
+                oView.getModel("riskModuleModel").setData({ items: aMod, total: iSum });
+            });
+
+            // 3. Risk Trend (line)
+            this._readRisk(oModel, "TREND", sPeriod, sUser, function (aRows) {
+                var aItems = aRows.map(function (o) {
+                    return { month: o.Label, open: licToNum(o.Num1), outside: licToNum(o.Num2) };
+                });
+
+                oView.getModel("riskTrendModel").setData({ items: aItems });
+                this._updateRiskTrendAxis(aItems);
+            });
+
+            // 4. Risk by Domain (bar) - Top 5, biggest first
+            this._readRisk(oModel, "DOMAIN", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskDomainModel").setData({
+                    items: aRows.map(function (o) {
+                        return { domain: o.Label, count: licToNum(o.Num1) };
+                    }).sort(function (a, b) {
+                        return b.count - a.count;
+                    }).slice(0, RISK_DOMAIN_ROWS)
+                });
+            });
+
+            // 5. Risk Treatment Status (donut)
+            this._readRisk(oModel, "TREATMENT", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskTreatModel").setData({
+                    items: aRows.map(function (o) {
+                        return { status: o.Label, count: licToNum(o.Num1) };
+                    })
+                });
+            });
+
+            // 6. Top 5 Priority Risks
+            this._readRisk(oModel, "TOP5", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskTopModel").setData({ items: riskTopRows(aRows) });
+            });
+
+            // 7. Risk Register (the service returns a limited number of rows;
+            //    the title / footer total comes from the TILES "Total Open Risks")
+            this._readRisk(oModel, "REGISTER", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskRegModel").setData({
+                    items: riskRegRows(aRows),
+                    total: aRows.length
+                });
+            });
+
+            // 8. AI Risk Intelligence
+            this._readRisk(oModel, "AI", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskAiModel").setData({
+                    items: aRows.map(function (o) {
+                        return {
+                            seq: String(o.Seq === undefined || o.Seq === null ? "" : o.Seq),
+                            text: pick(o, ["Text1"]),
+// color: riskIconColor(riskState(o.State, "None"))
+                            color: "#0A6ED1"
+                        };
+                    })
+                });
+            });
+
+            // 9. Risk Lifecycle (step name + description)
+            this._readRisk(oModel, "LIFECYCLE", sPeriod, sUser, function (aRows) {
+                if (aRows.length) {
+                    oView.getModel("riskLifeModel").setData({ items: riskLifeRows(aRows) });
+                }
+            });
+        },
+
+        // Head-room on the trend axis (replaces the old fixed 0-80 range)
+        _updateRiskTrendAxis: function (aItems) {
+            var fMax = riskMaxValue(aItems, ["open", "outside"]);
+
+            this.byId("riskTrendChart")?.setVizProperties({
+                valueAxis: {
+                    scale: { fixedRange: true, minValue: 0, maxValue: Math.max(Math.ceil(fMax * 1.2), 10) }
                 }
             });
         },
@@ -1242,6 +2194,28 @@ sap.ui.define([
                     { status: "Not Applicable", count: 18 }
                 ]
             }), "auditEvidenceModel");
+
+            // ITGC AUDIT REGISTER
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { no: "1", id: "AUD-008", title: "User Access Review", framework: "SOX / ICFR", scope: "FI, MM, SD", owner: "SAP Security", start: "01 Oct 2026", end: "10 Oct 2026", status: "Completed", state: "Success", findings: 4 },
+                    { no: "2", id: "AUD-009", title: "Privileged Access Review", framework: "SOX / ICFR", scope: "Basis, Security", owner: "GRC Team", start: "06 Oct 2026", end: "15 Oct 2026", status: "Completed", state: "Success", findings: 2 },
+                    { no: "3", id: "AUD-010", title: "Change Management Audit", framework: "SOX / ICFR", scope: "CTS, Transport", owner: "IT Operations", start: "10 Oct 2026", end: "20 Oct 2026", status: "In Progress", state: "Information", findings: 5 },
+                    { no: "4", id: "AUD-011", title: "IT Operations Audit", framework: "SOX / ICFR", scope: "Basis, Job, Backup", owner: "Infrastructure", start: "15 Oct 2026", end: "25 Oct 2026", status: "In Progress", state: "Information", findings: 6 },
+                    { no: "5", id: "AUD-012", title: "Interface Controls Review", framework: "SOX / ICFR", scope: "IDoc, API, EDI", owner: "IT Compliance", start: "20 Oct 2026", end: "30 Oct 2026", status: "Planned", state: "Information", findings: 3 }
+                ]
+            }), "auditRegModel");
+
+            // TOP OPEN FINDINGS & ACTIONS
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { no: "1", id: "FN-1025", issue: "Privileged access not reviewed for critical roles", severity: "Critical", sevState: "Error", owner: "SAP Security", due: "27 Oct 2026", status: "Open", statusState: "Information" },
+                    { no: "2", id: "FN-1038", issue: "Missing change approval for prod transport", severity: "High", sevState: "Warning", owner: "IT Operations", due: "29 Oct 2026", status: "Overdue", statusState: "Error" },
+                    { no: "3", id: "FN-1041", issue: "Emergency access logs not reviewed", severity: "High", sevState: "Warning", owner: "GRC Team", due: "29 Oct 2026", status: "In Progress", statusState: "Information" },
+                    { no: "4", id: "FN-1043", issue: "Failed backup evidence for production system", severity: "Medium", sevState: "Warning", owner: "Infrastructure", due: "30 Oct 2026", status: "In Review", statusState: "Information" },
+                    { no: "5", id: "FN-1046", issue: "Interface monitoring gap (IDoc/API not tracked)", severity: "Medium", sevState: "Warning", owner: "Basis Team", due: "01 Nov 2026", status: "Open", statusState: "Information" }
+                ]
+            }), "auditTopModel");
         },
 
         _setupAuditCharts: function () {
@@ -1316,7 +2290,7 @@ sap.ui.define([
 
             this.byId("trendChart").setVizProperties({
                 title: { visible: false },
-                legend: { visible: true },
+                legend: { visible: true, isScrollable: false },
                 legendGroup: { layout: { position: "bottom" } },
                 plotArea: {
                     colorPalette: ["#0a6ed1", "#2e7d32"],
@@ -1338,6 +2312,245 @@ sap.ui.define([
                     dataLabel: { visible: true, type: "value" }
                 }
             });
+        },
+
+        // ============================================================
+        // SAP LICENSES
+        //  Real data   : /License_FUESet through "sodModel"
+        //  Static data : LIC_HARDCODED; both merged into "licModel" by licBuildData()
+        // ============================================================
+
+        _initLicenses: function () {
+            // Licenses date range: Q4 2026 (01.10.2026 - 31.12.2026)
+            var oRange = this.byId("licDateRange");
+            oRange.setDateValue(new Date(2026, 9, 1));
+            oRange.setSecondDateValue(new Date(2026, 11, 31));
+
+            // Start with hardcoded data + zeros for the service part,
+            // so cards/charts are never blank before the first read.
+            var oInit = licBuildData([]);
+            licModuleRows = oInit.module;
+
+            this.getView().setModel(
+                new JSONModel(oInit),
+                "licModel"
+            );
+
+            this._setupLicCharts();
+        },
+
+        // Nax AI button: scroll to and highlight the "How to Reduce FUE Count" card
+        onLicNaxAi: function () {
+            var oCard = this.byId("licHowToContainer");
+            if (!oCard) {
+                return;
+            }
+            var oDom = oCard.getDomRef();
+            oDom?.scrollIntoView({ behavior: "smooth", block: "center" });
+            clearTimeout(this._iLicHlTimer);
+            clearTimeout(this._iLicHlStart);
+            oCard.removeStyleClass("licHighlight");
+            // small delay so the animation restarts on repeated clicks
+            this._iLicHlStart = setTimeout(function () {
+                oCard.addStyleClass("licHighlight");
+            }, 50);
+            this._iLicHlTimer = setTimeout(function () {
+                oCard.removeStyleClass("licHighlight");
+            }, 4000);
+        },
+
+        onLicSearch: function () {
+            this._loadLicenses();
+        },
+
+        _loadLicenses: function () {
+            var oModel = this.getOwnerComponent().getModel("sodModel") ||
+                this.getView().getModel("sodModel");
+
+            var oBox = this.byId("licKpiTiles");
+
+            if (!oModel) {
+                MessageToast.show("sodModel not found in manifest.json");
+                console.error("sodModel is not available");
+                return;
+            }
+
+            this._bLicLoaded = true;
+
+            // Only CompCode is sent today:
+            //   /License_FUESet?$filter=CompCode eq '*'&$format=json
+            var aFilters = [
+                new Filter(
+                    "CompCode",
+                    FilterOperator.EQ,
+                    this._sodVal("licSelCompany")
+                )
+            ];
+
+            if (oBox) {
+                oBox.setBusy(true);
+            }
+
+            oModel.read("/License_FUESet", {
+                filters: aFilters,
+
+                success: function (oData) {
+                    if (oBox) {
+                        oBox.setBusy(false);
+                    }
+
+                    var aRes = oData?.results || [];
+
+                    console.log("License_FUESet response:", aRes);
+
+                    this._applyLicenseData(aRes);
+
+                }.bind(this),
+
+                error: function (oErr) {
+                    if (oBox) {
+                        oBox.setBusy(false);
+                    }
+
+                    console.error("License_FUESet read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load License data (HTTP " +
+                        (oErr?.statusCode || "?") + ")"
+                    );
+                }
+            });
+        },
+
+        _applyLicenseData: function (aServiceRows) {
+            this._logUnmappedLicenseRows(aServiceRows);
+
+            var oData = licBuildData(aServiceRows);
+
+            licModuleRows = oData.module;
+
+            oData.lastRefresh = DateFormat.getDateTimeInstance({
+                pattern: "dd MMM yyyy, hh:mm a"
+            }).format(new Date());
+
+            this.getView().getModel("licModel").setData(oData);
+            this._updateLicAxes(oData);
+        },
+
+        // Console hint: screen values with no matching service row, and service rows the screen ignores
+        _logUnmappedLicenseRows: function (aServiceRows) {
+            var oRead = licReadService(aServiceRows);
+            var aKnown = new Set(Object.values(LIC_NAME_ALIASES).flat());
+
+            var aMissing = Object.keys(oRead).filter(function (sKey) {
+                return !oRead[sKey].found;
+            });
+            var aIgnored = aServiceRows.map(function (o) {
+                return o.Name;
+            }).filter(function (sName) {
+                return !aKnown.has(Util.licNorm(sName));
+            });
+
+            if (aMissing.length || aIgnored.length) {
+                console.warn("License_FUESet - not found in service:", aMissing,
+                    "| service rows not used on screen:", aIgnored);
+            }
+        },
+
+        _setupLicCharts: function () {
+
+            // FUE by user type donut - STANDARD viz legend + total in the centre
+            // (same settings as the Audit Management donuts)
+            this.byId("licTypeChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "right" } },
+                plotArea: {
+                    colorPalette: LIC_TYPE_COLORS,
+                    dataLabel: { visible: true, type: "value", showTotal: true, formatString: "licFueFmt" }
+                }
+            });
+
+            // FUE trend: FUE count line + flat licensed (entitled) line
+            this.byId("licTrendChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: true, isScrollable: false },
+                legendGroup: { layout: { position: "bottom" } },
+                plotArea: {
+                    colorPalette: ["#0a6ed1", "#2e7d32"],
+                    dataLabel: { visible: true, formatString: "licTrendFmt" }
+                },
+                valueAxis: { title: { visible: false } },
+                categoryAxis: { title: { visible: false } }
+            });
+
+            // FUE by module: value + % of total at the end of every bar
+            this.byId("licModuleChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: {
+                    colorPalette: ["#0a6ed1"],
+                    dataLabel: { visible: true, formatString: "licModuleFmt" },
+                    gridline: { visible: false }
+                },
+                valueAxis: {
+                    visible: false,
+                    title: { visible: false }
+                },
+                categoryAxis: { title: { visible: false } },
+                interaction: { selectability: { mode: "none" } }
+            });
+
+            // License compliance donut - STANDARD viz legend + total in the centre
+            this.byId("licCompChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "right" } },
+                plotArea: {
+                    colorPalette: LIC_COMP_COLORS,
+                    dataLabel: { visible: true, type: "value", showTotal: true }
+                }
+            });
+
+            // FUE reduction opportunity
+            this.byId("licReduceChart").setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: {
+                    colorPalette: ["#2e7d32"],
+                    dataLabel: { visible: true, formatString: "licFueFmt" },
+                    gridline: { visible: false }
+                },
+                valueAxis: {
+                    visible: false,
+                    title: { visible: false }
+                },
+                categoryAxis: { title: { visible: false } },
+                interaction: { selectability: { mode: "none" } }
+            });
+
+            // axis head-room depends on the data, so it is set from the model
+            this._updateLicAxes(this.getView().getModel("licModel").getData());
+        },
+
+        // Head-room on the module / reduction axes keeps the data label outside the bar
+        _updateLicAxes: function (oData) {
+            var fMod = licMaxFue(oData?.module);
+            var fRed = licMaxFue(oData?.reduction);
+            var oMod = this.byId("licModuleChart");
+            var oRed = this.byId("licReduceChart");
+
+            if (oMod && fMod > 0) {
+                oMod.setVizProperties({
+                    valueAxis: { scale: { fixedRange: true, minValue: 0, maxValue: fMod * 1.7 } }
+                });
+            }
+
+            if (oRed && fRed > 0) {
+                oRed.setVizProperties({
+                    valueAxis: { scale: { fixedRange: true, minValue: 0, maxValue: fRed * 1.3 } }
+                });
+            }
         },
 
         // ============================================================
@@ -1363,9 +2576,9 @@ sap.ui.define([
         },
 
         _getTab: function (sKey) {
-            return TABS.filter(function (t) {
+            return TABS.find(function (t) {
                 return t.key === sKey;
-            })[0];
+            });
         },
 
         _measure: function (sText) {
@@ -1419,12 +2632,12 @@ sap.ui.define([
 
                 var iSum = 0;
 
-                for (var i = 0; i < aWidths.length; i++) {
-                    if (iSum + aWidths[i] > iAvail - MORE_WIDTH) {
+                for (const iWidth of aWidths) {
+                    if (iSum + iWidth > iAvail - MORE_WIDTH) {
                         break;
                     }
 
-                    iSum += aWidths[i];
+                    iSum += iWidth;
                     iCount++;
                 }
 
@@ -1492,27 +2705,55 @@ sap.ui.define([
             );
         },
 
+        _show: function (sId, bVisible) {
+            var oCtrl = this.byId(sId);
+
+            if (oCtrl) {
+                oCtrl.setVisible(bVisible);
+            }
+        },
+
         _selectTab: function (sKey) {
             this._sSelected = sKey;
 
-            this.byId("monitoringContent")
-                .setVisible(sKey === "monitoring");
+            // Tabs without their own screen show the Overview placeholder
+            var aBuilt = ["monitoring", "risk", "security", "audit", "licenses"];
 
-            this.byId("riskAssessmentContent")
-                .setVisible(sKey === "risk");
+            this._show("overviewContent", !aBuilt.includes(sKey));
+            this._show("monitoringContent", sKey === "monitoring");
+            this._show("riskAssessmentContent", sKey === "risk");
+            this._show("sodContent", sKey === "security");
 
-            this.byId("sodContent")
-                .setVisible(sKey === "security");
-
-            // New Users details view always closes when tab changes
-            this.byId("sodNewUsersContent")
+            // SoD Conflicts details view always closes when tab changes
+            this.byId("sodConflictsContent")
                 .setVisible(false);
 
+<<<<<<< HEAD
             this.byId("auditContent")
                 .setVisible(sKey === "audit");
             this.byId("ReportsContent").setVisible(sKey === "reports");
+=======
+>>>>>>> 67cdbe8bda7a3b4fd3e431f3900b9a4003640cec
 
-            // Backend calls happen only when Go is pressed.
+            this._show("auditContent", sKey === "audit");
+
+            // SAP Licenses: show/hide, and load once on first open
+            this._show("licensesContent", sKey === "licenses");
+
+            if (sKey === "licenses" && !this._bLicLoaded) {
+                this._loadLicenses();
+            }
+
+            // Risk Assessment: load once on first open (Go reloads)
+            if (sKey === "risk" && !this._bRiskLoaded) {
+                this._loadRisk();
+            }
+
+            // SAP Security & SoD: load once on first open with the default filters.
+            // After that, Go reloads the data with the filters / date range chosen.
+            if (sKey === "security" && !this._bSodLoaded) {
+                this._loadSodData();
+            }
         },
 
         onMorePress: function (oEvent) {
@@ -1526,7 +2767,7 @@ sap.ui.define([
             this._oMenu = new Menu();
 
             TABS.filter(function (t) {
-                return aVisible.indexOf(t.key) < 0;
+                return !aVisible.includes(t.key);
             }).forEach(function (oTab) {
                 this._oMenu.addItem(new MenuItem({
                     text: oTab.text,
@@ -1542,7 +2783,12 @@ sap.ui.define([
 
             this._sSignature = "";
             this._layoutTabs();
+<<<<<<< HEAD
         },
+=======
+        }
+        
+>>>>>>> 67cdbe8bda7a3b4fd3e431f3900b9a4003640cec
 
         // SOC By Pravallika
         // ============================================================
