@@ -1,0 +1,35 @@
+<mvc:View
+    controllerName="project1.controller.RiskDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+    <Page id="riskDetailPage" title="Risk Assessment Details" showNavButton="false">
+        <content>
+            <VBox id="riskDetailContent" width="auto"
+                  class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+                <FlexBox id="riskDetHeader" alignItems="Center" justifyContent="SpaceBetween"
+                         wrap="Wrap" width="100%" class="sapUiSmallMarginBottom">
+                    <FlexBox id="riskDetHeadLeft" alignItems="Center">
+                        
+                        <VBox id="riskDetHeadingBox" class="sapUiSmallMarginBegin">
+                            <Title id="riskDetTitle" level="H3" text="{riskDetailModel>/title}"/>
+                            <Text id="riskDetSubtitle"
+                                  text="{= ${riskDetailModel>/subtitle} + ' | ' + ${riskDetailModel>/count} + ' record(s)' }"/>
+                        </VBox>
+                    </FlexBox>
+                    <SearchField id="riskDetailSearch" width="18rem"
+                                 placeholder="Search details..."
+                                 liveChange="onRiskDetailSearch" search="onRiskDetailSearch"/>
+                </FlexBox>
+                <Panel id="riskDetPanel" width="100%">
+                    <ScrollContainer id="riskDetScroll" width="100%" height="68vh"
+                                     horizontal="true" vertical="true">
+                        <Table id="riskDetailTable" growing="true" growingThreshold="50"
+                               class="sapUiSizeCompact"
+                               noDataText="No detail records returned for this item"
+                               updateFinished="onRiskDetailUpdated"/>
+                    </ScrollContainer>
+                </Panel>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

@@ -32,6 +32,137 @@ function licMaxFue(aRows) {
     }, 0);
 }
 
+// ============================================================
+// RISK ASSESSMENT - pure helpers for the OData service
+// (service ZNAX_AUDIT_SRV / entity set RISKASSESSMENTTILESet)
+// ============================================================
+
+// Rows of one section ordered by their "Seq" field
+function riskSorted(aRows) {
+    return (aRows || []).slice().sort(function (a, b) {
+        return licToNum(a.Seq) - licToNum(b.Seq);
+    });
+}
+
+// Backend state text/letter -> ObjectStatus state (sFallback when not recognised)
+function riskState(vState, sFallback) {
+    var s = String(vState === undefined || vState === null ? "" : vState).trim().toLowerCase();
+
+    if (["error", "e", "red", "r", "negative", "critical"].includes(s)) {
+        return "Error";
+    }
+    if (["warning", "w", "yellow", "y", "orange", "amber", "high", "medium"].includes(s)) {
+        return "Warning";
+    }
+    if (["success", "s", "green", "g", "positive", "good", "low"].includes(s)) {
+        return "Success";
+    }
+    if (["information", "info", "i", "blue", "b"].includes(s)) {
+        return "Information";
+    }
+    if (["none", "n"].includes(s)) {
+        return "None";
+    }
+    return sFallback;
+}
+
+// ObjectStatus state -> NumericContent valueColor
+function riskColor(sState) {
+    return { Error: "Error", Warning: "Critical", Success: "Good" }[sState] || "Neutral";
+}
+
+// ObjectStatus state -> core:Icon color
+function riskIconColor(sState) {
+    return { Error: "Negative", Warning: "Critical", Success: "Positive" }[sState] || "Neutral";
+}
+
+// Highest value of the given fields over all rows (chart axis head-room)
+function riskMaxValue(aRows, aKeys) {
+    return (aRows || []).reduce(function (fMax, r) {
+        return aKeys.reduce(function (f, k) {
+            return Math.max(f, r[k]);
+        }, fMax);
+    }, 0);
+}
+
+// ONE place for the risk-level colours (KPI tiles, Top 5 and Register use it)
+var RISK_LEVEL_STATE = {
+    "critical": "Error",
+    "very high": "Error",
+    "high": "Warning",
+    "medium": "Information",
+    "low": "Success"
+};
+
+function riskLevelState(sLevel, sFallback) {
+    var s = String(sLevel === undefined || sLevel === null ? "" : sLevel).trim().toLowerCase();
+    return RISK_LEVEL_STATE[s] || sFallback || "None";
+}
+
+// Risk Lifecycle: icon per step (LIFECYCLE section gives Label + Text1)
+var RISK_LIFE_ICONS = {
+    identify: "sap-icon://search",
+    assess: "sap-icon://survey",
+    treat: "sap-icon://goal",
+    accept: "sap-icon://shield",
+    retest: "sap-icon://synchronize",
+    close: "sap-icon://complete"
+};
+
+function riskLifeRows(aRows) {
+    return (aRows || []).map(function (o, i, a) {
+        var sLabel = String(o.Label || "");
+        var bLast = i === a.length - 1;
+
+        return {
+            label: sLabel,
+            text: o.Text1 || "",
+            icon: RISK_LIFE_ICONS[sLabel.toLowerCase()] || "sap-icon://circle-task-2",
+            color: bLast ? "Positive" : "#0A6ED1",
+            last: bLast
+        };
+    });
+}
+
+// Shown until the service answers (and if it fails), so the diagram is never blank
+function riskLifeDefaults() {
+    return riskLifeRows(["Identify", "Assess", "Treat", "Accept", "Retest", "Close"].map(function (s) {
+        return { Label: s, Text1: "" };
+    }));
+}
+
+// TILES section (one row) -> what the 8 KPI tiles bind to
+function riskTileData(aRows) {
+    var o = (aRows || [])[0] || {};
+    var oOut = { lastRefresh: "" };
+
+    // [model key, value field, backend state field, fallback state, severity level, zero = good]
+    [
+        ["total", "TotalOpenRisks", "TotalState", "Information", "", false],
+        ["critical", "CriticalRisks", "CriticalState", "Error", "critical", true],
+        ["high", "HighRisks", "HighState", "Warning", "high", true],
+        ["medium", "MediumRisks", "MediumState", "Information", "medium", true],
+        ["low", "LowRisks", "LowState", "Success", "low", true],
+        ["outside", "OutsideRiskAppetite", "OutsideState", "Error", "", true],
+        ["accept", "RiskAcceptancesDue", "AcceptState", "Warning", "", true],
+        ["overdue", "OverdueTreatments", "OverdueState", "Error", "", true]
+    ].forEach(function (a) {
+        var iVal = Math.round(licToNum(o[a[1]]));
+        // severity tiles: colour is fixed by severity, not by the backend state text
+        var sState = a[4] ? riskLevelState(a[4]) : riskState(o[a[2]], a[3]);
+
+        if (a[5] && iVal === 0) {
+            sState = "Success";
+        }
+
+        oOut[a[0]] = String(iVal);
+        oOut[a[0] + "State"] = sState;
+        oOut[a[0] + "Color"] = riskColor(sState);
+    });
+
+    return oOut;
+}
+
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/m/SegmentedButtonItem",
@@ -44,7 +175,8 @@ sap.ui.define([
     "sap/m/MessageToast",
     "sap/ui/core/format/DateFormat",
     "sap/viz/ui5/format/ChartFormatter",
-    "sap/viz/ui5/api/env/Format"
+    "sap/viz/ui5/api/env/Format",
+    "sap/ui/model/odata/v2/ODataModel"
 ], function (
     Controller,
     SegmentedButtonItem,
@@ -57,7 +189,8 @@ sap.ui.define([
     MessageToast,
     DateFormat,
     ChartFormatter,
-    VizFormat
+    VizFormat,
+    ODataModel
 ) {
     "use strict";
 
@@ -301,6 +434,106 @@ sap.ui.define([
     };
 
     // ============================================================
+    // RISK ASSESSMENT - service settings and field mapping
+    //  Service : ZNAX_AUDIT_SRV  /  entity set RISKASSESSMENTTILESet
+    //  Filters : Section + Period + User  (User "ALL" = all users)
+    // ============================================================
+    var RISK_SERVICE_URL = "/sap/opu/odata/SAP/ZNAX_AUDIT_SRV/";
+    var RISK_ENTITY = "/RISKASSESSMENTTILESet";
+    var RISK_DEFAULT_USER = "ALL";
+    // TILES, MODULE, TREND, DOMAIN, TREATMENT, TOP5, REGISTER, AI, LIFECYCLE
+    var RISK_SECTIONS = 9;
+    var RISK_TOP_ROWS = 5;     // rows shown in "Top 5 Priority Risks"
+    var RISK_REG_ROWS = 5;     // rows shown in the Risk Register table
+    var RISK_DOMAIN_ROWS = 5;  // bars shown in "Risk by Domain (Top 5)"
+
+    // 12 clearly different colours -> no repeated colour for up to 12 modules
+    var RISK_MODULE_COLORS = [
+        "#0a6ed1", "#e9730c", "#2e7d32", "#8e24aa", "#00a7b5", "#d32030",
+        "#f9a825", "#5d4037", "#e91e8c", "#607d8b", "#7cb342", "#3949ab"
+    ];
+
+    // TILES: only the fields the 8 KPI tiles need (Text3 = ~1100 risk ids is NOT requested)
+    var RISK_TILE_SELECT = "TileKey,Section,Seq,Text1,TotalOpenRisks,TotalState,CriticalRisks,CriticalState," +
+        "HighRisks,HighState,MediumRisks,MediumState,LowRisks,LowState,RiskAcceptancesDue,AcceptState," +
+        "OverdueTreatments,OverdueState,OutsideRiskAppetite,OutsideState";
+
+    // TOP5 section : which service field feeds which table column
+    //   Text1 = description, Text2 = risk id, Text3 = domain, Num2 = residual score
+    var RISK_TOP_MAP = {
+        id: "Text2",
+        title: "Text1",
+        domain: "Text4",
+        residual: "Text5",
+        owner: "Text6",        // not returned by the service yet -> shows "-"
+        due: "Text7"         // not returned by the service yet -> shows "-"
+    };
+
+    // REGISTER section : which service field feeds which table column
+    //   Text1 = description, Text2 = risk id, Text3 = module, Text4 = domain, Text5 = level,
+    //   Text6 = treatment, Text7 = conflicting t-codes, Num1 / Num2 = inherent / residual
+    var RISK_REG_MAP = {
+        id: "Text2",
+        title: "Text1",
+        module: "Text3",
+        domain: "Text4",
+        level: "Text5",
+        status: "Text6",
+        treatment: "Text8",
+        tcodes: "Text7",
+        inherent: "Num1",
+        residual: "Num2",
+        owner: "Text9",        // not returned by the service yet -> shows "-"
+        due: "Text10"         // not returned by the service yet -> shows "-"
+    };
+
+    // TOP5 rows -> riskTopModel items
+    function riskTopRows(aRows) {
+        var m = RISK_TOP_MAP;
+
+        return aRows.slice(0, RISK_TOP_ROWS).map(function (o, i) {
+            var sId = String(pick(o, [m.id]));
+            var sTitle = String(pick(o, [m.title]));
+            var vResidual = pick(o, [m.residual]);
+
+            return {
+                no: String(i + 1),
+                risk: sId && sTitle ? sId + " \u2013 " + sTitle : (sId || sTitle),
+                domain: pick(o, [m.domain]),
+                residual: vResidual === "" ? "\u2013" : String(vResidual),
+                state: riskState(o.State, "None"),
+                owner: pick(o, [m.owner]) || "\u2013",
+                due: pick(o, [m.due]) || "\u2013"
+            };
+        });
+    }
+
+    // REGISTER rows -> riskRegModel items
+    function riskRegRows(aRows) {
+        var m = RISK_REG_MAP;
+
+        return aRows.slice(0, RISK_REG_ROWS).map(function (o) {
+            var sLevel = String(pick(o, [m.level]));
+
+            return {
+                id: pick(o, [m.id]),
+                title: pick(o, [m.title]),
+                module: pick(o, [m.module]),
+                domain: pick(o, [m.domain]),
+                inherent: pick(o, [m.inherent]),
+                residual: pick(o, [m.residual]),
+                level: sLevel,
+                levelState: riskLevelState(sLevel, riskState(o.State, "None")),
+                status: pick(o, [m.status]) || "\u2013",
+                treatment: pick(o, [m.treatment]) || "\u2013",
+                tcodes: pick(o, [m.tcodes]),
+                owner: pick(o, [m.owner]) || "\u2013",
+                due: pick(o, [m.due]) || "\u2013"
+            };
+        });
+    }
+
+    // ============================================================
     // SAP LICENSES - data layer
     //  Service part : /License_FUESet rows mapped by licReadService()
     //  Static part  : LIC_HARDCODED (ODATA-PENDING until a service exists)
@@ -376,9 +609,16 @@ sap.ui.define([
         return licFmtFue(v);
     }
 
+    // Risk charts: whole numbers, and "0" labels are hidden
+    function riskCountLabel(v) {
+        var n = licToNum(v);
+        return n ? Math.round(n).toLocaleString("en-US") : "";
+    }
+
     ChartFormatter.getInstance().registerCustomFormatter("licModuleFmt", licModuleLabel);
     ChartFormatter.getInstance().registerCustomFormatter("licTrendFmt", licTrendLabel);
     ChartFormatter.getInstance().registerCustomFormatter("licFueFmt", licFueLabel);
+    ChartFormatter.getInstance().registerCustomFormatter("riskCntFmt", riskCountLabel);
     VizFormat.numericFormatter(ChartFormatter.getInstance());
 
     // Returns { totalUsers: {value, pct, found}, activeUsers: {...}, ... } - all numbers.
@@ -782,6 +1022,11 @@ sap.ui.define([
 
             clearTimeout(this._iLicHlTimer);
             clearTimeout(this._iLicHlStart);
+
+            if (this._oRiskModel) {
+                this._oRiskModel.destroy();
+                this._oRiskModel = null;
+            }
         },
 
         onFilterSearch: function () {
@@ -1404,80 +1649,36 @@ sap.ui.define([
         // RISK ASSESSMENT
         // ============================================================
 
+        // Risk models start EMPTY; _loadRisk() fills them from the OData service.
         _setupRiskModels: function () {
+            var oView = this.getView();
 
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { module: "FI/CO", count: 14 },
-                    { module: "MM", count: 10 },
-                    { module: "SD", count: 8 },
-                    { module: "PP", count: 6 },
-                    { module: "HCM", count: 5 },
-                    { module: "Basis/Security", count: 11 }
-                ]
-            }), "riskModuleModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { month: "Jun", open: 62, outside: 9 },
-                    { month: "Jul", open: 60, outside: 9 },
-                    { month: "Aug", open: 58, outside: 8 },
-                    { month: "Sep", open: 57, outside: 8 },
-                    { month: "Oct", open: 55, outside: 7 },
-                    { month: "Nov", open: 54, outside: 6 }
-                ]
-            }), "riskTrendModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { domain: "SAP Security & Access", count: 14 },
-                    { domain: "Change Management", count: 10 },
-                    { domain: "IT General Controls (ITGC)", count: 8 },
-                    { domain: "Data & Interface Controls", count: 7 },
-                    { domain: "Application Controls", count: 6 }
-                ]
-            }), "riskDomainModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { status: "Open", count: 28 },
-                    { status: "In Treatment", count: 12 },
-                    { status: "Accepted", count: 4 },
-                    { status: "Pending Approval", count: 5 },
-                    { status: "Closed (This Period)", count: 5 }
-                ]
-            }), "riskTreatModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { no: "1", risk: "CR-001 – Privileged SAP access", domain: "Security", residual: "Critical", state: "Error", owner: "SAP Security", due: "27 Oct 2026" },
-                    { no: "2", risk: "CR-003 – Active leaver account", domain: "Security", residual: "Critical", state: "Error", owner: "HR / SAP Sec", due: "27 Oct 2026" },
-                    { no: "3", risk: "FND-001 – Unapproved prod. changes", domain: "Change", residual: "High", state: "Warning", owner: "Change Mgmt", due: "28 Oct 2026" },
-                    { no: "4", risk: "CR-007 – Critical SoD conflict", domain: "SoD", residual: "High", state: "Warning", owner: "GRC Team", due: "30 Oct 2026" },
-                    { no: "5", risk: "CR-011 – Sensitive table maintenance", domain: "ITGC", residual: "High", state: "Warning", owner: "IT Operations", due: "04 Nov 2026" }
-                ]
-            }), "riskTopModel");
-
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { id: "CR-001", title: "Privileged SAP access (SAP_ALL)", module: "Basis", domain: "Security", inherent: 25, residual: 25, level: "Critical", levelState: "Error", treatment: "Investigate and restrict access", status: "Open", statusState: "Information", owner: "SAP Security", due: "27 Oct 2026" },
-                    { id: "CR-002", title: "Production change without approval", module: "Basis", domain: "Change", inherent: 20, residual: 15, level: "High", levelState: "Warning", treatment: "Enforce change control & review", status: "In Treatment", statusState: "Warning", owner: "Change Mgmt", due: "28 Oct 2026" },
-                    { id: "CR-003", title: "Active terminated user account", module: "HCM", domain: "Security", inherent: 20, residual: 16, level: "Critical", levelState: "Error", treatment: "Disable account and clean up", status: "Overdue", statusState: "Error", owner: "HR / SAP Sec", due: "27 Oct 2026" },
-                    { id: "CR-004", title: "Toxic SoD – Vendor create & pay", module: "FI/CO", domain: "SoD", inherent: 16, residual: 12, level: "High", levelState: "Warning", treatment: "Review SoD and mitigate conflict", status: "In Treatment", statusState: "Warning", owner: "GRC Team", due: "30 Oct 2026" },
-                    { id: "CR-005", title: "Unencrypted interface data", module: "SD", domain: "ITGC", inherent: 12, residual: 9, level: "Medium", levelState: "Warning", treatment: "Enable encryption and monitor", status: "Open", statusState: "Information", owner: "IT Operations", due: "04 Nov 2026" }
-                ]
-            }), "riskRegModel");
+            oView.setModel(new JSONModel(riskTileData([])), "riskTilesModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskModuleModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskTrendModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskDomainModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskTreatModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskTopModel");
+            oView.setModel(new JSONModel({ items: [], total: 0 }), "riskRegModel");
+            oView.setModel(new JSONModel({ items: [] }), "riskAiModel");
+            oView.setModel(new JSONModel({ items: riskLifeDefaults() }), "riskLifeModel");
         },
 
         _setupRiskCharts: function () {
 
+            // Module donut: 12 different colours so no colour repeats; "0" labels hidden
             this.byId("riskModuleChart").setVizProperties({
                 title: { visible: false },
                 legend: { visible: true },
                 legendGroup: { layout: { position: "right" } },
                 plotArea: {
-                    colorPalette: ["#0a6ed1", "#4fc3f7", "#2e7d32", "#f9a825", "#ef6c00", "#8e24aa"],
-                    dataLabel: { visible: true, type: "value" }
+                    colorPalette: RISK_MODULE_COLORS,
+                    dataLabel: { visible: true, type: "value", formatString: "riskCntFmt", hideWhenOverlap: false,
+                        style:
+                         {
+                            fontSize: "6px"
+                        }
+                     }
                 }
             });
 
@@ -1487,12 +1688,9 @@ sap.ui.define([
                 legendGroup: { layout: { position: "bottom" } },
                 plotArea: {
                     colorPalette: ["#0a6ed1", "#2e7d32"],
-                    dataLabel: { visible: true, formatString: "#,##0" }
+                    dataLabel: { visible: false,  hideWhenOverlap: false, formatString: "riskCntFmt" }
                 },
-                valueAxis: {
-                    title: { visible: false },
-                    scale: { fixedRange: true, minValue: 0, maxValue: 80 }
-                },
+                valueAxis: { title: { visible: false } },
                 categoryAxis: { title: { visible: false } }
             });
 
@@ -1501,19 +1699,302 @@ sap.ui.define([
                 legend: { visible: false },
                 plotArea: {
                     colorPalette: ["#0a6ed1"],
-                    dataLabel: { visible: true }
+                    dataLabel: { visible: true,  position: "outside", formatString: "riskCntFmt" }
                 },
                 valueAxis: { title: { visible: false } },
                 categoryAxis: { title: { visible: false } }
             });
 
+            // Treatment donut: legend at the bottom so "Closed (This Period)" is not cut off
             this.byId("riskTreatChart").setVizProperties({
                 title: { visible: false },
                 legend: { visible: true },
                 legendGroup: { layout: { position: "right" } },
                 plotArea: {
                     colorPalette: ["#0a6ed1", "#f9a825", "#2e7d32", "#8e24aa", "#9aa5b1"],
-                    dataLabel: { visible: true, type: "value" }
+                    dataLabel: { visible: true, type: "value", formatString: "riskCntFmt" }
+                }
+            });
+        },
+
+        // ------------------------------------------------------------
+        // RISK ASSESSMENT - OData (ZNAX_AUDIT_SRV / RISKASSESSMENTTILESet)
+        // ------------------------------------------------------------
+
+        onRiskSearch: function () {
+            this._loadRisk();
+        },
+
+        // ------------------------------------------------------------
+        // RISK ASSESSMENT - Level 2 navigation (separate page)
+        // Level 1 OData calls above/below are intentionally unchanged.
+        // ------------------------------------------------------------
+        _openRiskDetail: function (sTileKey, sItemKey, sTitle) {
+            var oRouter = this.getOwnerComponent().getRouter();
+            oRouter.navTo("RouteRiskDetail", {
+                "?query": {
+                    tileKey: sTileKey,
+                    itemKey: sItemKey || "",
+                    period: this._getRiskPeriod(),
+                    user: this._getRiskUser(),
+                    title: sTitle || "Risk Assessment Details"
+                }
+            });
+        },
+
+        onRiskTilePress: function (oEvent) {
+            var sTileKey = oEvent.getSource().data("tileKey");
+            var mTitles = {
+                TOTAL: "Total Open Risks", CRITICAL: "Critical Risks", HIGH: "High Risks",
+                MEDIUM: "Medium Risks", LOW: "Low Risks", OUTSIDE: "Outside Risk Appetite",
+                ACCEPT: "Risk Acceptances Due", OVERDUE: "Overdue Treatments"
+            };
+            if (sTileKey) {
+                this._openRiskDetail(sTileKey, "", mTitles[sTileKey]);
+            }
+        },
+
+        _getRiskSelectedDatum: function (oEvent) {
+            var aData = oEvent.getParameter("data") || [];
+            return aData.length ? (aData[0].data || {}) : {};
+        },
+
+        onRiskModuleSelect: function (oEvent) {
+            var oData = this._getRiskSelectedDatum(oEvent);
+            var sModule = String(oData.Module || "").split(/\s{2,}/)[0].trim();
+            if (sModule) { this._openRiskDetail("MODULE", sModule, "Risk by SAP Module - " + sModule); }
+        },
+
+        onRiskTrendSelect: function (oEvent) {
+            var sMonth = this._getRiskSelectedDatum(oEvent).Month;
+            if (sMonth) { this._openRiskDetail("TREND", String(sMonth), "Risk Trend - " + sMonth); }
+        },
+
+        onRiskDomainSelect: function (oEvent) {
+            var sDomain = this._getRiskSelectedDatum(oEvent).Domain;
+            if (sDomain) { this._openRiskDetail("DOMAIN", String(sDomain), "Risk by Domain - " + sDomain); }
+        },
+
+        onRiskTreatSelect: function (oEvent) {
+            var sStatus = this._getRiskSelectedDatum(oEvent).Status;
+            if (sStatus) { this._openRiskDetail("TREATMENT", String(sStatus), "Risk Treatment Status - " + sStatus); }
+        },
+
+        onRiskTopPress: function () {
+            // Reference document specifies TOP5 without ItemKey.
+            this._openRiskDetail("TOP5", "", "Top 5 Priority Risks");
+        },
+
+        onRiskRegisterPress: function () {
+            // Reference document specifies REGISTER without ItemKey.
+            this._openRiskDetail("REGISTER", "", "Risk Register");
+        },
+
+        onRiskAiPress: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("riskAiModel");
+            var sSeq = oContext && oContext.getProperty("seq");
+            if (sSeq !== undefined && sSeq !== null && sSeq !== "") {
+                this._openRiskDetail("AI", String(sSeq), "AI Risk Intelligence");
+            }
+        },
+
+        onRiskLifePress: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("riskLifeModel");
+            var sStep = oContext && oContext.getProperty("label");
+            if (sStep) { this._openRiskDetail("LIFECYCLE", String(sStep), "Risk Lifecycle - " + sStep); }
+        },
+
+        // "riskModel" from manifest.json if it exists, otherwise a private
+        // OData model for ZNAX_AUDIT_SRV is created.
+        _getRiskModel: function () {
+            var oModel = this.getOwnerComponent().getModel("riskModel") ||
+                this.getView().getModel("riskModel");
+
+            if (!oModel) {
+                if (!this._oRiskModel) {
+                    this._oRiskModel = new ODataModel(RISK_SERVICE_URL, { useBatch: false });
+                }
+                oModel = this._oRiskModel;
+            }
+
+            return oModel;
+        },
+
+        // Period filter = text of the selected item, e.g. "Q4 2026"
+        _getRiskPeriod: function () {
+            var oSel = this.byId("riskSelPeriod");
+            return oSel?.getSelectedItem()?.getText() || "Q4 2026";
+        },
+
+        // User filter: "All" -> ALL, otherwise the selected key (SAP user id)
+        _getRiskUser: function () {
+            var sKey = this.byId("riskSelOwner")?.getSelectedKey();
+            return !sKey || sKey === "all" ? RISK_DEFAULT_USER : sKey;
+        },
+
+        _riskDone: function () {
+            this._iRiskBusy = Math.max((this._iRiskBusy || 1) - 1, 0);
+
+            if (this._iRiskBusy === 0) {
+                this.byId("riskAssessmentContent")?.setBusy(false);
+            }
+        },
+
+        // One call per section; fnApply receives the rows sorted by Seq.
+        // mParams (optional) = extra URL parameters, e.g. { "$select": "..." }
+        _readRisk: function (oModel, sSection, sPeriod, sUser, fnApply, mParams) {
+            oModel.read(RISK_ENTITY, {
+                filters: [
+                    new Filter("Section", FilterOperator.EQ, sSection),
+                    new Filter("Period", FilterOperator.EQ, sPeriod),
+                    new Filter("User", FilterOperator.EQ, sUser)
+                ],
+                urlParameters: mParams || {},
+
+                success: function (oData) {
+                    var aRows = riskSorted(oData?.results);
+
+                    console.log("Risk " + sSection + " response:", aRows);
+
+                    fnApply.call(this, aRows);
+                    this._riskDone();
+                }.bind(this),
+
+                error: function (oErr) {
+                    console.error("Risk " + sSection + " read failed:", oErr);
+
+                    if (!this._bRiskErrShown) {
+                        this._bRiskErrShown = true;
+                        MessageToast.show(
+                            "Failed to load Risk Assessment data (HTTP " +
+                            (oErr?.statusCode || "?") + ")"
+                        );
+                    }
+
+                    this._riskDone();
+                }.bind(this)
+            });
+        },
+
+        _loadRisk: function () {
+            var oView = this.getView();
+            var oModel = this._getRiskModel();
+            var sPeriod = this._getRiskPeriod();
+            var sUser = this._getRiskUser();
+
+            this._bRiskLoaded = true;
+            this._bRiskErrShown = false;
+            this._iRiskBusy = RISK_SECTIONS;
+
+            this.byId("riskAssessmentContent")?.setBusy(true);
+
+            // 1. KPI tiles (Text3 with ~1100 risk ids is not requested)
+            this._readRisk(oModel, "TILES", sPeriod, sUser, function (aRows) {
+                var oTiles = riskTileData(aRows);
+
+                // "Last Refresh" = time of the backend evaluation (TILES Text1, "yyyy-MM-dd HH:mm:ss")
+                var sTs = pick((aRows || [])[0] || {}, ["Text1"]);
+                var oTs = sTs ? new Date(String(sTs).replace(" ", "T")) : null;
+                var oWhen = oTs && !Number.isNaN(oTs.getTime()) ? oTs : new Date();
+
+                oTiles.lastRefresh = DateFormat.getDateTimeInstance({
+                    pattern: "dd MMM yyyy, hh:mm a"
+                }).format(oWhen);
+
+                oView.getModel("riskTilesModel").setData(oTiles);
+            }, { "$select": RISK_TILE_SELECT });
+
+            // 2. Risk by SAP Module (donut) - biggest first
+            this._readRisk(oModel, "MODULE", sPeriod, sUser, function (aRows) {
+                var aMod = aRows.map(function (o) {
+                    return { module: o.Label, count: licToNum(o.Num1) };
+                }).sort(function (a, b) {
+                    return b.count - a.count;
+                });
+                // % is calculated here from the counts (single source of truth, always matches the filters)
+                var iSum = aMod.reduce(function (n, o) { return n + o.count; }, 0);
+                aMod.forEach(function (o, i) {
+                    o.pct = iSum ? (o.count * 100 / iSum) : 0;
+                    o.pctText = o.pct.toFixed(1) + "%";
+                    // legend text like the reference: "SD   199 (17.7%)"
+                    o.label = o.module + "   " + o.count + " (" + o.pctText + ")";
+                });
+                oView.getModel("riskModuleModel").setData({ items: aMod, total: iSum });
+            });
+
+            // 3. Risk Trend (line)
+            this._readRisk(oModel, "TREND", sPeriod, sUser, function (aRows) {
+                var aItems = aRows.map(function (o) {
+                    return { month: o.Label, open: licToNum(o.Num1), outside: licToNum(o.Num2) };
+                });
+
+                oView.getModel("riskTrendModel").setData({ items: aItems });
+                this._updateRiskTrendAxis(aItems);
+            });
+
+            // 4. Risk by Domain (bar) - Top 5, biggest first
+            this._readRisk(oModel, "DOMAIN", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskDomainModel").setData({
+                    items: aRows.map(function (o) {
+                        return { domain: o.Label, count: licToNum(o.Num1) };
+                    }).sort(function (a, b) {
+                        return b.count - a.count;
+                    }).slice(0, RISK_DOMAIN_ROWS)
+                });
+            });
+
+            // 5. Risk Treatment Status (donut)
+            this._readRisk(oModel, "TREATMENT", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskTreatModel").setData({
+                    items: aRows.map(function (o) {
+                        return { status: o.Label, count: licToNum(o.Num1) };
+                    })
+                });
+            });
+
+            // 6. Top 5 Priority Risks
+            this._readRisk(oModel, "TOP5", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskTopModel").setData({ items: riskTopRows(aRows) });
+            });
+
+            // 7. Risk Register (the service returns a limited number of rows;
+            //    the title / footer total comes from the TILES "Total Open Risks")
+            this._readRisk(oModel, "REGISTER", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskRegModel").setData({
+                    items: riskRegRows(aRows),
+                    total: aRows.length
+                });
+            });
+
+            // 8. AI Risk Intelligence
+            this._readRisk(oModel, "AI", sPeriod, sUser, function (aRows) {
+                oView.getModel("riskAiModel").setData({
+                    items: aRows.map(function (o) {
+                        return {
+                            seq: String(o.Seq === undefined || o.Seq === null ? "" : o.Seq),
+                            text: pick(o, ["Text1"]),
+// color: riskIconColor(riskState(o.State, "None"))
+                            color: "#0A6ED1"
+                        };
+                    })
+                });
+            });
+
+            // 9. Risk Lifecycle (step name + description)
+            this._readRisk(oModel, "LIFECYCLE", sPeriod, sUser, function (aRows) {
+                if (aRows.length) {
+                    oView.getModel("riskLifeModel").setData({ items: riskLifeRows(aRows) });
+                }
+            });
+        },
+
+        // Head-room on the trend axis (replaces the old fixed 0-80 range)
+        _updateRiskTrendAxis: function (aItems) {
+            var fMax = riskMaxValue(aItems, ["open", "outside"]);
+
+            this.byId("riskTrendChart")?.setVizProperties({
+                valueAxis: {
+                    scale: { fixedRange: true, minValue: 0, maxValue: Math.max(Math.ceil(fMax * 1.2), 10) }
                 }
             });
         },
@@ -2099,6 +2580,11 @@ sap.ui.define([
 
             if (sKey === "licenses" && !this._bLicLoaded) {
                 this._loadLicenses();
+            }
+
+            // Risk Assessment: load once on first open (Go reloads)
+            if (sKey === "risk" && !this._bRiskLoaded) {
+                this._loadRisk();
             }
 
             // Backend calls happen only when Go is pressed.

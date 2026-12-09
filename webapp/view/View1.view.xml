@@ -488,7 +488,12 @@
 
                 </VBox>
 
-                <!-- RISK ASSESSMENT -->
+                <!-- ============================================================ -->
+                <!-- RISK ASSESSMENT                                               -->
+                <!-- Data comes from OData service ZNAX_AUDIT_SRV                  -->
+                <!-- (RISKASSESSMENTTILESet) through the risk*Model JSON models    -->
+                <!-- filled in _loadRisk() of View1.controller.js                  -->
+                <!-- ============================================================ -->
                 <VBox id="riskAssessmentContent" visible="false" width="auto"
                       class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
 
@@ -503,18 +508,19 @@
                                   text="SAP Risk Identification, Evaluation, Treatment &amp; Governance"/>
                         </VBox>
 
+                        <!-- CHANGED: "ILLUSTRATIVE DEMO DATA" label removed (data is live now);
+                             Last Refresh is set from the service load time -->
                         <HBox id="riskHeaderRight" alignItems="Center" wrap="Wrap">
-                            <ObjectStatus id="riskDemoStatus" text="ILLUSTRATIVE DEMO DATA"
-                                          state="Information" class="sapUiTinyMarginEnd"/>
                             <ObjectStatus id="riskLastRefresh"
-                                          text="Last Refresh: 15 Nov 2026, 10:24 AM" state="Success"/>
+                                          text="{= 'Last Refresh: ' + (${riskTilesModel>/lastRefresh} || '-') }"
+                                          state="Success"/>
                         </HBox>
                     </FlexBox>
 
-                    <!-- RISK FILTER BAR -->
+                    <!-- RISK FILTER BAR (CHANGED: Go now calls onRiskSearch which reloads the OData data) -->
                     <fb:FilterBar id="riskFilterBar" useToolbar="false" showGoOnFB="true"
                                   showFilterConfiguration="false" showClearOnFB="false"
-                                  search="onFilterSearch">
+                                  search="onRiskSearch">
                         <fb:filterGroupItems>
 
                             <fb:FilterGroupItem id="riskFiSystem" groupName="G1" name="system"
@@ -553,6 +559,7 @@
                                 </fb:control>
                             </fb:FilterGroupItem>
 
+                            <!-- Risk Owner -> "User" filter of the service ("All" is sent as ALL) -->
                             <fb:FilterGroupItem id="riskFiOwner" groupName="G1" name="riskOwner"
                                                 label="Risk Owner" visibleInFilterBar="true">
                                 <fb:control>
@@ -562,6 +569,7 @@
                                 </fb:control>
                             </fb:FilterGroupItem>
 
+                            <!-- Assessment Period -> "Period" filter of the service (item TEXT is sent, e.g. "Q4 2026") -->
                             <fb:FilterGroupItem id="riskFiPeriod" groupName="G1" name="assessmentPeriod"
                                                 label="Assessment Period" visibleInFilterBar="true">
                                 <fb:control>
@@ -574,7 +582,7 @@
                         </fb:filterGroupItems>
                     </fb:FilterBar>
 
-                    <!-- RISK KPI TILES -->
+                    <!-- RISK KPI TILES (Level 1 OData unchanged; Level 2 opens separate RiskDetail page) -->
                     <FlexBox
                         id="riskKpiTiles"
                         width="100%"
@@ -586,91 +594,128 @@
 
                         <!-- 1. Total Open Risks -->
                         <GenericTile id="riskTileTotal" header="Total Open Risks"
-                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="TOTAL"/>
+                            </customData>
                             <TileContent id="riskTcTotal">
                                 <HBox id="riskBoxTotal" alignItems="Center">
                                     <ObjectStatus id="riskIconTotal" icon="sap-icon://layer"
-                                                  state="Information" class="sapUiTinyMarginEnd"/>
-                                    <NumericContent id="riskNcTotal" value="54"
-                                                    valueColor="Neutral" withMargin="false"/>
+                                                  state="{riskTilesModel>/totalState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcTotal" value="{riskTilesModel>/total}"
+                                                    valueColor="{riskTilesModel>/totalColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- 2. Critical Risks -->
                         <GenericTile id="riskTileCritical" header="Critical Risks"
-                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="CRITICAL"/>
+                            </customData>
                             <TileContent id="riskTcCritical">
                                 <HBox id="riskBoxCritical" alignItems="Center">
                                     <ObjectStatus id="riskIconCritical" icon="sap-icon://alert"
-                                                  state="Error" class="sapUiTinyMarginEnd"/>
-                                    <NumericContent id="riskNcCritical" value="6"
-                                                    valueColor="Error" withMargin="false"/>
+                                                  state="{riskTilesModel>/criticalState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcCritical" value="{riskTilesModel>/critical}"
+                                                    valueColor="{riskTilesModel>/criticalColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- 3. High Risks -->
                         <GenericTile id="riskTileHigh" header="High Risks"
-                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="HIGH"/>
+                            </customData>
                             <TileContent id="riskTcHigh">
                                 <HBox id="riskBoxHigh" alignItems="Center">
                                     <ObjectStatus id="riskIconHigh" icon="sap-icon://alert"
-                                                  state="Warning" class="sapUiTinyMarginEnd"/>
-                                    <NumericContent id="riskNcHigh" value="14"
-                                                    valueColor="Critical" withMargin="false"/>
+                                                  state="{riskTilesModel>/highState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcHigh" value="{riskTilesModel>/high}"
+                                                    valueColor="{riskTilesModel>/highColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- 4. Medium Risks -->
                         <GenericTile id="riskTileMedium" header="Medium Risks"
-                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="MEDIUM"/>
+                            </customData>
                             <TileContent id="riskTcMedium">
                                 <HBox id="riskBoxMedium" alignItems="Center">
                                     <ObjectStatus id="riskIconMedium" icon="sap-icon://alert"
-                                                  state="Warning" class="sapUiTinyMarginEnd"/>
-                                    <NumericContent id="riskNcMedium" value="21"
-                                                    valueColor="Critical" withMargin="false"/>
+                                                  state="{riskTilesModel>/mediumState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcMedium" value="{riskTilesModel>/medium}"
+                                                    valueColor="{riskTilesModel>/mediumColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- 5. Low Risks -->
                         <GenericTile id="riskTileLow" header="Low Risks"
-                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="LOW"/>
+                            </customData>
                             <TileContent id="riskTcLow">
                                 <HBox id="riskBoxLow" alignItems="Center">
                                     <ObjectStatus id="riskIconLow" icon="sap-icon://alert"
-                                                  state="Success" class="sapUiTinyMarginEnd"/>
-                                    <NumericContent id="riskNcLow" value="13"
-                                                    valueColor="Good" withMargin="false"/>
+                                                  state="{riskTilesModel>/lowState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcLow" value="{riskTilesModel>/low}"
+                                                    valueColor="{riskTilesModel>/lowColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <!-- 6. Risk Acceptances Due -->
+                        <!-- 5b. Outside Risk Appetite -->
+                        <GenericTile id="riskTileOutside" header="Outside Risk Appetite"
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="OUTSIDE"/>
+                            </customData>
+                            <TileContent id="riskTcOutside">
+                                <HBox id="riskBoxOutside" alignItems="Center">
+                                    <ObjectStatus id="riskIconOutside" icon="sap-icon://goal"
+                                                  state="{riskTilesModel>/outsideState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcOutside" value="{riskTilesModel>/outside}"
+                                                    valueColor="{riskTilesModel>/outsideColor}" withMargin="false"/>
+                                </HBox>
+                            </TileContent>
+                        </GenericTile>
+
+                        <!-- 6. Risk Acceptances Due (service currently returns 0) -->
                         <GenericTile id="riskTileAcceptDue" header="Risk Acceptances Due"
-                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="ACCEPT"/>
+                            </customData>
                             <TileContent id="riskTcAcceptDue">
                                 <HBox id="riskBoxAcceptDue" alignItems="Center">
                                     <ObjectStatus id="riskIconAcceptDue" icon="sap-icon://calendar"
-                                                  state="Warning" class="sapUiTinyMarginEnd"/>
-                                    <NumericContent id="riskNcAcceptDue" value="3"
-                                                    valueColor="Critical" withMargin="false"/>
+                                                  state="{riskTilesModel>/acceptState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcAcceptDue" value="{riskTilesModel>/accept}"
+                                                    valueColor="{riskTilesModel>/acceptColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
-                        <!-- 7. Overdue Treatments -->
+                        <!-- 7. Overdue Treatments (service currently returns 0) -->
                         <GenericTile id="riskTileOverdue" header="Overdue Treatments"
-                                     frameType="OneByHalf" class="sapUiTinyMargin">
+                                     frameType="OneByHalf" class="sapUiTinyMargin" press="onRiskTilePress">
+                            <customData>
+                                <core:CustomData key="tileKey" value="OVERDUE"/>
+                            </customData>
                             <TileContent id="riskTcOverdue">
                                 <HBox id="riskBoxOverdue" alignItems="Center">
                                     <ObjectStatus id="riskIconOverdue" icon="sap-icon://fob-watch"
-                                                  state="Error" class="sapUiTinyMarginEnd"/>
-                                    <NumericContent id="riskNcOverdue" value="8"
-                                                    valueColor="Error" withMargin="false"/>
+                                                  state="{riskTilesModel>/overdueState}" class="sapUiTinyMarginEnd"/>
+                                    <NumericContent id="riskNcOverdue" value="{riskTilesModel>/overdue}"
+                                                    valueColor="{riskTilesModel>/overdueColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
@@ -688,13 +733,13 @@
                             <VBox id="riskModuleChartBox" renderType="Bare" class="cmChartBox">
                                 <viz:VizFrame id="riskModuleChart" vizType="donut"
                                               width="100%" height="280px"
-                                              uiConfig="{applicationSet:'fiori'}">
+                                              uiConfig="{applicationSet:'fiori'}" selectData="onRiskModuleSelect">
                                     <viz:dataset>
                                         <viz.data:FlattenedDataset id="riskModuleDataset"
                                             data="{riskModuleModel>/items}">
                                             <viz.data:dimensions>
                                                 <viz.data:DimensionDefinition id="riskModuleDim"
-                                                    name="Module" value="{riskModuleModel>module}"/>
+                                                    name="Module" value="{riskModuleModel>label}"/>
                                             </viz.data:dimensions>
                                             <viz.data:measures>
                                                 <viz.data:MeasureDefinition id="riskModuleMeas"
@@ -719,7 +764,7 @@
                             <VBox id="riskTrendChartBox" renderType="Bare" class="cmChartBox">
                                 <viz:VizFrame id="riskTrendChart" vizType="line"
                                               width="100%" height="280px"
-                                              uiConfig="{applicationSet:'fiori'}">
+                                              uiConfig="{applicationSet:'fiori'}" selectData="onRiskTrendSelect">
                                     <viz:dataset>
                                         <viz.data:FlattenedDataset id="riskTrendDataset"
                                             data="{riskTrendModel>/items}">
@@ -756,7 +801,7 @@
                             <VBox id="riskDomainChartBox" renderType="Bare" class="cmChartBox">
                                 <viz:VizFrame id="riskDomainChart" vizType="bar"
                                               width="100%" height="280px"
-                                              uiConfig="{applicationSet:'fiori'}">
+                                              uiConfig="{applicationSet:'fiori'}" selectData="onRiskDomainSelect">
                                     <viz:dataset>
                                         <viz.data:FlattenedDataset id="riskDomainDataset"
                                             data="{riskDomainModel>/items}">
@@ -787,7 +832,7 @@
                             <VBox id="riskTreatChartBox" renderType="Bare" class="cmChartBox">
                                 <viz:VizFrame id="riskTreatChart" vizType="donut"
                                               width="100%" height="280px"
-                                              uiConfig="{applicationSet:'fiori'}">
+                                              uiConfig="{applicationSet:'fiori'}" selectData="onRiskTreatSelect">
                                     <viz:dataset>
                                         <viz.data:FlattenedDataset id="riskTreatDataset"
                                             data="{riskTreatModel>/items}">
@@ -821,7 +866,8 @@
 
                             <Table id="riskTopTable" width="100%"
                                    items="{riskTopModel>/items}"
-                                   class="sapUiSizeCompact">
+                                   class="sapUiSizeCompact"
+                                   noDataText="No data available">
                                 <columns>
                                     <Column id="rtColNo" width="5%"><Text id="rtHNo" text="#"/></Column>
                                     <Column id="rtColRisk" width="31%"><Text id="rtHRisk" text="Risk"/></Column>
@@ -831,7 +877,7 @@
                                     <Column id="rtColDue" width="19%"><Text id="rtHDue" text="Due Date"/></Column>
                                 </columns>
                                 <items>
-                                    <ColumnListItem id="rtItem">
+                                    <ColumnListItem id="rtItem" type="Active" press="onRiskTopPress">
                                         <cells>
                                             <Text id="rtCNo" text="{riskTopModel>no}"/>
                                             <Text id="rtCRisk" text="{riskTopModel>risk}"/>
@@ -846,6 +892,7 @@
                             </Table>
                         </VBox>
 
+                        <!-- CHANGED: the 5 hardcoded list items are now ONE template bound to riskAiModel (AI section) -->
                         <VBox id="riskAiContainer" renderType="Bare" class="cmCard cmRight">
                             <HBox id="riskAiTitleBox" alignItems="Center" class="cmCardTitle">
                                 <core:Icon id="riskAiTitleIcon"
@@ -859,93 +906,52 @@
                             </HBox>
 
                             <List id="riskAiList" showSeparators="None"
-                                  class="sapUiSizeCompact">
-
-                                <CustomListItem id="riskAiItem1">
-                                    <HBox id="_IDGenHBox1" alignItems="Center"
+                                  class="sapUiSizeCompact"
+                                  items="{riskAiModel>/items}"
+                                  noDataText="No AI insights available">
+                                <CustomListItem id="riskAiItem" type="Active" press="onRiskAiPress">
+                                    <HBox id="riskAiItemBox" alignItems="Center"
                                           class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
-                                        <core:Icon id="_IDGenIcon" src="sap-icon://circle-task-2"
-                                                   size="0.75rem" color="Neutral"/>
-                                        <Text id="_IDGenText"
-                                              text="6 risks (11%) are outside the defined risk appetite."
+                                        <core:Icon id="riskAiItemIcon" src="sap-icon://circle-task-2"
+                                                   size="0.75rem" color="{riskAiModel>color}"/>
+                                        <Text id="riskAiItemText"
+                                              text="{riskAiModel>text}"
                                               wrapping="true" class="sapUiTinyMarginBegin"/>
                                     </HBox>
                                 </CustomListItem>
-
-                                <CustomListItem id="riskAiItem2">
-                                    <HBox id="_IDGenHBox2" alignItems="Center"
-                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
-                                        <core:Icon id="_IDGenIcon1" src="sap-icon://circle-task-2"
-                                                   size="0.75rem" color="Neutral"/>
-                                        <Text id="_IDGenText1"
-                                              text="14 high risks should be treated within 30 days."
-                                              wrapping="true" class="sapUiTinyMarginBegin"/>
-                                    </HBox>
-                                </CustomListItem>
-
-                                <CustomListItem id="riskAiItem3">
-                                    <HBox id="_IDGenHBox3" alignItems="Center"
-                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
-                                        <core:Icon id="_IDGenIcon2" src="sap-icon://circle-task-2"
-                                                   size="0.75rem" color="Neutral"/>
-                                        <Text id="_IDGenText2"
-                                              text="3 risk acceptances are due for renewal (≤ 30 days)."
-                                              wrapping="true" class="sapUiTinyMarginBegin"/>
-                                    </HBox>
-                                </CustomListItem>
-
-                                <CustomListItem id="riskAiItem4">
-                                    <HBox id="_IDGenHBox4" alignItems="Center"
-                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
-                                        <core:Icon id="_IDGenIcon3" src="sap-icon://circle-task-2"
-                                                   size="0.75rem" color="Neutral"/>
-                                        <Text id="_IDGenText3"
-                                              text="8 treatments are overdue; escalate to risk owners."
-                                              wrapping="true" class="sapUiTinyMarginBegin"/>
-                                    </HBox>
-                                </CustomListItem>
-
-                                <CustomListItem id="riskAiItem5">
-                                    <HBox id="_IDGenHBox5" alignItems="Center"
-                                          class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
-                                        <core:Icon id="_IDGenIcon4" src="sap-icon://circle-task-2"
-                                                   size="0.75rem" color="Neutral"/>
-                                        <Text id="_IDGenText4"
-                                              text="Focus on privileged access, change control and SoD for maximum risk reduction."
-                                              wrapping="true" class="sapUiTinyMarginBegin"/>
-                                    </HBox>
-                                </CustomListItem>
-
                             </List>
                         </VBox>
                     </FlexBox>
 
-                    <!-- RISK ROW 5 : RISK REGISTER -->
+                    <!-- RISK ROW 5 : RISK REGISTER (CHANGED: title and footer counts come from the service) -->
                     <FlexBox id="riskRow5" renderType="Bare" class="cmRow">
 
                         <VBox id="riskRegContainer" renderType="Bare" width="100%" class="cmCard">
-                            <Title id="riskRegTitle" text="Risk Register (54 Risks)"
+                            <Title id="riskRegTitle"
+                                   text="{= 'Risk Register (' + ${riskTilesModel>/total} + ' Risks)' }"
                                    level="H4" class="cmCardTitle"/>
 
                             <Table id="riskRegTable" width="100%"
                                    mode="MultiSelect"
                                    items="{riskRegModel>/items}"
-                                   class="sapUiSizeCompact">
+                                   class="sapUiSizeCompact"
+                                   noDataText="No data available">
                                 <columns>
                                     <Column id="rgColId" width="7%"><Text id="rgHId" text="Risk ID"/></Column>
-                                    <Column id="rgColTitle" width="17%"><Text id="rgHTitle" text="Risk Title"/></Column>
+                                    <Column id="rgColTitle" width="15%"><Text id="rgHTitle" text="Risk Title"/></Column>
                                     <Column id="rgColModule" width="6%"><Text id="rgHModule" text="Module"/></Column>
                                     <Column id="rgColDomain" width="7%"><Text id="rgHDomain" text="Domain"/></Column>
-                                    <Column id="rgColInherent" width="7%" hAlign="Center"><Text id="rgHInherent" text="Inherent"/></Column>
-                                    <Column id="rgColResidual" width="7%" hAlign="Center"><Text id="rgHResidual" text="Residual"/></Column>
+                                    <Column id="rgColInherent" width="6%" hAlign="Center"><Text id="rgHInherent" text="Inherent"/></Column>
+                                    <Column id="rgColResidual" width="6%" hAlign="Center"><Text id="rgHResidual" text="Residual"/></Column>
                                     <Column id="rgColLevel" width="8%"><Text id="rgHLevel" text="Risk Level"/></Column>
-                                    <Column id="rgColTreat" width="17%"><Text id="rgHTreat" text="Treatment"/></Column>
-                                    <Column id="rgColStatus" width="8%"><Text id="rgHStatus" text="Status"/></Column>
-                                    <Column id="rgColOwner" width="8%"><Text id="rgHOwner" text="Owner"/></Column>
-                                    <Column id="rgColDue" width="8%"><Text id="rgHDue" text="Due Date"/></Column>
+                                    <Column id="rgColStatus" width="7%"><Text id="rgHStatus" text="Status"/></Column>
+                                    <Column id="rgColTreat" width="14%"><Text id="rgHTreat" text="Treatment"/></Column>
+                                    <Column id="rgColTCodes" width="10%"><Text id="rgHTCodes" text="Conflicting T-codes"/></Column>
+                                    <Column id="rgColOwner" width="7%"><Text id="rgHOwner" text="Owner"/></Column>
+                                    <Column id="rgColDue" width="7%"><Text id="rgHDue" text="Due Date"/></Column>
                                 </columns>
                                 <items>
-                                    <ColumnListItem id="rgItem">
+                                    <ColumnListItem id="rgItem" type="Active" press="onRiskRegisterPress">
                                         <cells>
                                             <Link id="rgCId" text="{riskRegModel>id}"/>
                                             <Text id="rgCTitle" text="{riskRegModel>title}"/>
@@ -955,9 +961,9 @@
                                             <Text id="rgCResidual" text="{riskRegModel>residual}"/>
                                             <ObjectStatus id="rgCLevel" text="{riskRegModel>level}"
                                                           state="{riskRegModel>levelState}"/>
+                                            <Text id="rgCStatus" text="{riskRegModel>status}"/>
                                             <Text id="rgCTreat" text="{riskRegModel>treatment}"/>
-                                            <ObjectStatus id="rgCStatus" text="{riskRegModel>status}"
-                                                          state="{riskRegModel>statusState}"/>
+                                            <Text id="rgCTCodes" text="{riskRegModel>tcodes}"/>
                                             <Text id="rgCOwner" text="{riskRegModel>owner}"/>
                                             <Text id="rgCDue" text="{riskRegModel>due}"/>
                                         </cells>
@@ -966,62 +972,32 @@
                             </Table>
 
                             <HBox id="riskRegFooter" justifyContent="Start" class="cmCardFooter">
-                                <Link id="viewAllRisks" text="View All Risks (54) →"/>
+                                <Link id="viewAllRisks"
+                                      text="{= 'View All Risks (' + ${riskTilesModel>/total} + ') →' }" press="onRiskRegisterPress"/>
                             </HBox>
                         </VBox>
                     </FlexBox>
 
-                    <!-- RISK ROW 6 : RISK LIFECYCLE -->
+                    <!-- RISK ROW 6 : RISK LIFECYCLE (bound to LIFECYCLE section) -->
                     <FlexBox id="riskRow6" renderType="Bare" class="cmRow cmRowLast">
 
                         <VBox id="riskLifecycleContainer" renderType="Bare" width="100%" class="cmCard">
                             <Title id="riskLifecycleTitle" text="Risk Lifecycle"
                                    level="H4" class="cmCardTitle"/>
 
-                            <HBox id="riskLifecycleSteps" justifyContent="SpaceAround"
-                                  alignItems="Center" wrap="Wrap"
+                            <HBox id="riskLifecycleSteps" items="{riskLifeModel>/items}"
+                                  justifyContent="SpaceAround" alignItems="Start" wrap="Wrap"
                                   class="sapUiSmallMarginTop sapUiSmallMarginBottom">
-
-                                <VBox id="rlStepIdentify" alignItems="Center">
-                                    <core:Icon id="rlIconIdentify" src="sap-icon://search" size="1.75rem"/>
-                                    <Text id="rlTextIdentify" text="Identify" class="sapUiTinyMarginTop"/>
-                                </VBox>
-                                <core:Icon id="rlArrow1" src="sap-icon://navigation-right-arrow"
-                                           size="1rem" color="NonInteractive"/>
-
-                                <VBox id="rlStepAssess" alignItems="Center">
-                                    <core:Icon id="rlIconAssess" src="sap-icon://survey" size="1.75rem"/>
-                                    <Text id="rlTextAssess" text="Assess" class="sapUiTinyMarginTop"/>
-                                </VBox>
-                                <core:Icon id="rlArrow2" src="sap-icon://navigation-right-arrow"
-                                           size="1rem" color="NonInteractive"/>
-
-                                <VBox id="rlStepTreat" alignItems="Center">
-                                    <core:Icon id="rlIconTreat" src="sap-icon://goal" size="1.75rem"/>
-                                    <Text id="rlTextTreat" text="Treat" class="sapUiTinyMarginTop"/>
-                                </VBox>
-                                <core:Icon id="rlArrow3" src="sap-icon://navigation-right-arrow"
-                                           size="1rem" color="NonInteractive"/>
-
-                                <VBox id="rlStepAccept" alignItems="Center">
-                                    <core:Icon id="rlIconAccept" src="sap-icon://shield" size="1.75rem"/>
-                                    <Text id="rlTextAccept" text="Accept" class="sapUiTinyMarginTop"/>
-                                </VBox>
-                                <core:Icon id="rlArrow4" src="sap-icon://navigation-right-arrow"
-                                           size="1rem" color="NonInteractive"/>
-
-                                <VBox id="rlStepRetest" alignItems="Center">
-                                    <core:Icon id="rlIconRetest" src="sap-icon://synchronize" size="1.75rem"/>
-                                    <Text id="rlTextRetest" text="Retest" class="sapUiTinyMarginTop"/>
-                                </VBox>
-                                <core:Icon id="rlArrow5" src="sap-icon://navigation-right-arrow"
-                                           size="1rem" color="NonInteractive"/>
-
-                                <VBox id="rlStepClose" alignItems="Center">
-                                    <core:Icon id="rlIconClose" src="sap-icon://complete"
-                                               size="1.75rem" color="Positive"/>
-                                    <Text id="rlTextClose" text="Close" class="sapUiTinyMarginTop"/>
-                                </VBox>
+                                <HBox id="rlStep" alignItems="Center">
+                                    <VBox id="rlStepBox" alignItems="Center" width="9rem">
+                                        <core:Icon id="rlStepIcon" src="{riskLifeModel>icon}" size="1.75rem" color="{riskLifeModel>color}"/>
+                                        <Link id="rlStepLabel" text="{riskLifeModel>label}" press="onRiskLifePress" class="sapUiTinyMarginTop"/>
+                                        <Text id="rlStepText" text="{riskLifeModel>text}" textAlign="Center" class="sapUiTinyMarginTop"/>
+                                    </VBox>
+                                    <core:Icon id="rlStepArrow" src="sap-icon://navigation-right-arrow"
+                                               size="1rem" color="NonInteractive"
+                                               visible="{= !${riskLifeModel>last} }"/>
+                                </HBox>
                             </HBox>
 
                             <MessageStrip id="riskGovernanceStrip"
@@ -1419,8 +1395,7 @@
                       class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
 
                     <FlexBox id="nuHeader" alignItems="Center" class="sapUiSmallMarginBottom">
-                        <Button id="nuBackBtn" icon="sap-icon://nav-back" type="Transparent"
-                                tooltip="Back" press="onNewUsersBack"/>
+                        
                         <VBox id="nuHeadingBox" class="sapUiSmallMarginBegin">
                             <Title id="nuTitle" level="H3" class="customHeading"
                                    text="{= 'New Users (' + ${newUsersModel>/count} + ')' }"/>
@@ -2062,117 +2037,132 @@
                     </HBox>
 
 
-                    <!-- LICENSES KPI TILES
-                         Each tile = standard core:Icon + standard NumericContent (no NumericContent icon,
-                         so the icon is never hidden for long / decimal values). -->
-                    <FlexBox id="licKpiTiles" width="100%" direction="Row" wrap="Wrap"
-                             justifyContent="Start" alignItems="Stretch" class="licKpiRow">
+                    <!-- LICENSES KPI TILES (same look & size as the Audit Management tiles:
+                         "auditBoldTiles" class + ObjectStatus icon; "licKpiGrid" = 8 tiles in one row) -->
+                    <FlexBox
+                        id="licKpiTiles"
+                        width="100%"
+                        direction="Row"
+                        wrap="Wrap"
+                        justifyContent="Start"
+                        alignItems="Start"
+                        class="auditBoldTiles licKpiGrid">
 
                         <!-- SERVICE: "Total Users" -->
-                        <GenericTile id="licTileTotal" header="Total Users" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileTotal" header="Total Users"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcTotal">
                                 <HBox id="licKpiBoxTotal" alignItems="Center">
-                                    <core:Icon id="licKpiIcTotal" src="sap-icon://group"
-                                               size="1.75rem" color="Default" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcTotal" icon="sap-icon://group"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcTotal"
-                                        value="{licModel>/kpi/totalUsers}" truncateValueTo="8"
-                                        valueColor="Neutral" withMargin="false"/>
+                                                    value="{licModel>/kpi/totalUsers}" truncateValueTo="8"
+                                                    valueColor="Neutral" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- SERVICE: "Active Users" (value + percentage) -->
-                        <GenericTile id="licTileActive" header="Active Users" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileActive" header="Active Users"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcActive">
                                 <HBox id="licKpiBoxActive" alignItems="Center">
-                                    <core:Icon id="licKpiIcActive" src="sap-icon://employee-approvals"
-                                               size="1.75rem" color="Positive" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcActive" icon="sap-icon://employee-approvals"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcActive"
-                                        value="{licModel>/kpi/activeUsers}" scale="{licModel>/kpi/activePct}"
-                                        truncateValueTo="8"
-                                        valueColor="Good" withMargin="false"/>
+                                                    value="{licModel>/kpi/activeUsers}" scale="{licModel>/kpi/activePct}"
+                                                    truncateValueTo="8"
+                                                    valueColor="Good" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- SERVICE: "Total FUE Count" -->
-                        <GenericTile id="licTileFue" header="Total FUE Count" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileFue" header="Total FUE Count"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcFue">
                                 <HBox id="licKpiBoxFue" alignItems="Center">
-                                    <core:Icon id="licKpiIcFue" src="sap-icon://layer"
-                                               size="1.75rem" color="Default" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcFue" icon="sap-icon://layer"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcFue"
-                                        value="{licModel>/kpi/totalFue}" truncateValueTo="8"
-                                        valueColor="Neutral" withMargin="false"/>
+                                                    value="{licModel>/kpi/totalFue}" truncateValueTo="8"
+                                                    valueColor="Neutral" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- SERVICE: "Licensed FUE ( Entitled )" -->
-                        <GenericTile id="licTileLicensed" header="Licensed FUE (Entitled)" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileLicensed" header="Licensed FUE (Entitled)"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcLicensed">
                                 <HBox id="licKpiBoxLicensed" alignItems="Center">
-                                    <core:Icon id="licKpiIcLicensed" src="sap-icon://document-text"
-                                               size="1.75rem" color="Default" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcLicensed" icon="sap-icon://document-text"
+                                                  state="Information" class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcLicensed"
-                                        value="{licModel>/kpi/licensedFue}" truncateValueTo="8"
-                                        valueColor="Neutral" withMargin="false"/>
+                                                    value="{licModel>/kpi/licensedFue}" truncateValueTo="8"
+                                                    valueColor="Neutral" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- SERVICE: "FUE Utilization" (Percentage) -->
-                        <GenericTile id="licTileUtil" header="FUE Utilization" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileUtil" header="FUE Utilization"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcUtil">
                                 <HBox id="licKpiBoxUtil" alignItems="Center">
-                                    <core:Icon id="licKpiIcUtil" src="sap-icon://performance"
-                                               size="1.75rem" color="{licModel>/kpi/utilIcon}" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcUtil" icon="sap-icon://performance"
+                                                  state="{= ${licModel>/kpi/utilIcon} === 'Negative' ? 'Error' : 'Success' }"
+                                                  class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcUtil"
-                                        value="{licModel>/kpi/utilization}" scale="%"
-                                        valueColor="{licModel>/kpi/utilColor}" withMargin="false"/>
+                                                    value="{licModel>/kpi/utilization}" scale="%"
+                                                    valueColor="{licModel>/kpi/utilColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- SERVICE: "FUE Overuse" (value + percentage) -->
-                        <GenericTile id="licTileOveruse" header="FUE Overuse" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileOveruse" header="FUE Overuse"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcOveruse">
                                 <HBox id="licKpiBoxOveruse" alignItems="Center">
-                                    <core:Icon id="licKpiIcOveruse" src="sap-icon://alert"
-                                               size="1.75rem" color="{licModel>/kpi/overuseIcon}" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcOveruse" icon="sap-icon://alert"
+                                                  state="{= ${licModel>/kpi/overuseIcon} === 'Negative' ? 'Error' : 'Success' }"
+                                                  class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcOveruse"
-                                        value="{licModel>/kpi/overuse}" scale="{licModel>/kpi/overusePct}"
-                                        truncateValueTo="8"
-                                        valueColor="{licModel>/kpi/overuseColor}" withMargin="false"/>
+                                                    value="{licModel>/kpi/overuse}" scale="{licModel>/kpi/overusePct}"
+                                                    truncateValueTo="8"
+                                                    valueColor="{licModel>/kpi/overuseColor}" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- HARDCODED: calculated from the hardcoded compliance split + live Total Users.
                              See LIC_HARDCODED / licBuildData() in View1.controller.js -->
-                        <GenericTile id="licTileCompliance" header="Compliance" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileCompliance" header="Compliance"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcCompliance">
                                 <HBox id="licKpiBoxCompliance" alignItems="Center">
-                                    <core:Icon id="licKpiIcCompliance" src="sap-icon://accept"
-                                               size="1.75rem" color="Positive" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcCompliance" icon="sap-icon://accept"
+                                                  state="Success" class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcCompliance"
-                                        value="{licModel>/kpi/compliance}" scale="%"
-                                        valueColor="Good" withMargin="false"/>
+                                                    value="{licModel>/kpi/compliance}" scale="%"
+                                                    valueColor="Good" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
 
                         <!-- HARDCODED: calculated from the hardcoded FUE reduction list.
                              See LIC_HARDCODED / licBuildData() in View1.controller.js -->
-                        <GenericTile id="licTileOptimization" header="Optimization Potential" frameType="OneByHalf" class="licKpiTile">
+                        <GenericTile id="licTileOptimization" header="Optimization Potential"
+                                     frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="licTcOptimization">
                                 <HBox id="licKpiBoxOptimization" alignItems="Center">
-                                    <core:Icon id="licKpiIcOptimization" src="sap-icon://target-group"
-                                               size="1.75rem" color="Negative" class="sapUiTinyMarginEnd"/>
+                                    <ObjectStatus id="licKpiIcOptimization" icon="sap-icon://target-group"
+                                                  state="Error" class="sapUiTinyMarginEnd"/>
                                     <NumericContent id="licNcOptimization"
-                                        value="{licModel>/kpi/optimization}" scale="{licModel>/kpi/optimizationPct}"
-                                        truncateValueTo="8"
-                                        valueColor="Error" withMargin="false"/>
+                                                    value="{licModel>/kpi/optimization}" scale="{licModel>/kpi/optimizationPct}"
+                                                    truncateValueTo="8"
+                                                    valueColor="Error" withMargin="false"/>
                                 </HBox>
                             </TileContent>
                         </GenericTile>
@@ -2386,44 +2376,47 @@
                     <!-- LIC ROW 4 : OPTIMIZATION CANDIDATES | HOW TO REDUCE FUE -->
                     <FlexBox id="licRow4" renderType="Bare" class="cmRow cmRowLast">
 
-                        <!-- ODATA-PENDING: optimization candidates -->
+                        <!-- ODATA-PENDING: optimization candidates
+                             (table sits in a horizontal ScrollContainer so no text is ever cut) -->
                         <VBox id="licCandContainer" renderType="Bare" class="cmCard licCol2">
                             <Title id="licCandTitle" text="User Classification &amp; Optimization Candidates (Sample)"
                                    level="H4" class="cmCardTitle"/>
 
-                            <Table id="licCandTable" width="100%"
-                                   items="{licModel>/candidates}"
-                                   class="sapUiSizeCompact">
-                                <columns>
-                                    <Column id="lcColNo" width="4%"><Text id="lcHNo" text="#"/></Column>
-                                    <Column id="lcColUser" width="9%"><Text id="lcHUser" text="User ID"/></Column>
-                                    <Column id="lcColName" width="12%"><Text id="lcHName" text="User Name"/></Column>
-                                    <Column id="lcColCur" width="10%"><Text id="lcHCur" text="Current Type"/></Column>
-                                    <Column id="lcColNew" width="11%"><Text id="lcHNew" text="Proposed Type"/></Column>
-                                    <Column id="lcColCurFue" width="8%" hAlign="End"><Text id="lcHCurFue" text="Current FUE"/></Column>
-                                    <Column id="lcColNewFue" width="9%" hAlign="End"><Text id="lcHNewFue" text="Proposed FUE"/></Column>
-                                    <Column id="lcColSave" width="8%" hAlign="End"><Text id="lcHSave" text="FUE Saving"/></Column>
-                                    <Column id="lcColReason" width="19%"><Text id="lcHReason" text="Reason"/></Column>
-                                    <Column id="lcColStatus" width="10%" hAlign="Center"><Text id="lcHStatus" text="Status"/></Column>
-                                </columns>
-                                <items>
-                                    <ColumnListItem id="lcItem">
-                                        <cells>
-                                            <Text id="lcCNo" text="{licModel>no}"/>
-                                            <Text id="lcCUser" text="{licModel>userId}"/>
-                                            <Text id="lcCName" text="{licModel>name}"/>
-                                            <Text id="lcCCur" text="{licModel>curType}"/>
-                                            <Text id="lcCNew" text="{licModel>newType}"/>
-                                            <Text id="lcCCurFue" text="{licModel>curFue}"/>
-                                            <Text id="lcCNewFue" text="{licModel>newFue}"/>
-                                            <Text id="lcCSave" text="{licModel>saving}"/>
-                                            <Text id="lcCReason" text="{licModel>reason}"/>
-                                            <ObjectStatus id="lcCStatus" text="{licModel>status}"
-                                                          state="{licModel>state}" inverted="true"/>
-                                        </cells>
-                                    </ColumnListItem>
-                                </items>
-                            </Table>
+                            <ScrollContainer id="licCandScroll" horizontal="true" vertical="false" width="100%">
+                                <Table id="licCandTable" width="100%"
+                                       items="{licModel>/candidates}"
+                                       class="sapUiSizeCompact licCandTable">
+                                    <columns>
+                                        <Column id="lcColNo" width="4%"><Text id="lcHNo" text="#"/></Column>
+                                        <Column id="lcColUser" width="10%"><Text id="lcHUser" text="User ID"/></Column>
+                                        <Column id="lcColName" width="12%"><Text id="lcHName" text="User Name"/></Column>
+                                        <Column id="lcColCur" width="9%"><Text id="lcHCur" text="Current Type"/></Column>
+                                        <Column id="lcColNew" width="10%"><Text id="lcHNew" text="Proposed Type"/></Column>
+                                        <Column id="lcColCurFue" width="8%" hAlign="End"><Text id="lcHCurFue" text="Current FUE"/></Column>
+                                        <Column id="lcColNewFue" width="8%" hAlign="End"><Text id="lcHNewFue" text="Proposed FUE"/></Column>
+                                        <Column id="lcColSave" width="8%" hAlign="End"><Text id="lcHSave" text="FUE Saving"/></Column>
+                                        <Column id="lcColReason" width="17%"><Text id="lcHReason" text="Reason"/></Column>
+                                        <Column id="lcColStatus" width="14%" hAlign="Center"><Text id="lcHStatus" text="Status"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem id="lcItem">
+                                            <cells>
+                                                <Text id="lcCNo" text="{licModel>no}"/>
+                                                <Text id="lcCUser" text="{licModel>userId}"/>
+                                                <Text id="lcCName" text="{licModel>name}"/>
+                                                <Text id="lcCCur" text="{licModel>curType}"/>
+                                                <Text id="lcCNew" text="{licModel>newType}"/>
+                                                <Text id="lcCCurFue" text="{licModel>curFue}"/>
+                                                <Text id="lcCNewFue" text="{licModel>newFue}"/>
+                                                <Text id="lcCSave" text="{licModel>saving}"/>
+                                                <Text id="lcCReason" text="{licModel>reason}"/>
+                                                <ObjectStatus id="lcCStatus" text="{licModel>status}"
+                                                              state="{licModel>state}" inverted="true"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </ScrollContainer>
 
                             <HBox id="licCandFooter" justifyContent="Center" class="cmCardFooter">
                                 <Link id="licCandViewAll"
@@ -2484,13 +2477,15 @@
                         </VBox>
                     </FlexBox>
 
-                    <!-- NAX AI BUTTON : click highlights the "How to Reduce FUE Count" card -->
-                     <FlexBox
-                        width="100%"
-                        justifyContent="End"
-                        alignItems="End">
-                    
-                    </FlexBox>
+                    <!-- NAX AI BUTTON : floats at the bottom-right corner of the screen (see .licNaxAiBtn in style.css);
+                         click highlights the "How to Reduce FUE Count" card (onLicNaxAi in the controller) -->
+                    <Button id="licNaxAiBtn"
+                            text="Nax AI"
+                            icon="sap-icon://lightbulb"
+                            type="Emphasized"
+                            class="licNaxAiBtn"
+                            tooltip="Nax AI"
+                            press="onLicNaxAi"/>
 
                 </VBox>
 

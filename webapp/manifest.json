@@ -53,7 +53,6 @@
         "sap.ui.layout": {},
         "sap.viz": {},
         "sap.ui.comp": {}
-        
       }
     },
     "contentDensities": {
@@ -92,6 +91,20 @@
       },
       "routes": [
         {
+          "name": "RouteRiskDetail",
+          "pattern": "riskDetail:?query:",
+          "target": [
+            "TargetRiskDetail"
+          ]
+        },
+        {
+          "name": "RiskAssessmentDetail",
+          "pattern": "riskAssessmentDetail:?query:",
+          "target": [
+            "TargetRiskAssessmentDetail"
+          ]
+        },
+        {
           "name": "RouteView1",
           "pattern": ":?query:",
           "target": [
@@ -106,6 +119,20 @@
           "clearControlAggregation": false,
           "viewId": "View1",
           "viewName": "View1"
+        },
+        "TargetRiskAssessmentDetail": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "RiskAssessmentDetail",
+          "viewName": "RiskAssessmentDetail"
+        },
+        "TargetRiskDetail": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "RiskDetail",
+          "viewName": "RiskDetail"
         }
       }
     },
