@@ -1,3 +1,4 @@
+
 {
   "_version": "1.53.0",
   "sap.app": {
@@ -60,14 +61,9 @@
         "sap.ui.core": {},
         "sap.ui.layout": {},
         "sap.viz": {},
-<<<<<<< HEAD
-        "sap.ui.comp": {}
-=======
         "sap.ui.comp": {},
         "sap.ui.table": {},
         "sap.suite.ui.microchart": {}
-        
->>>>>>> e49f9cc (Updated dashboard1)
       }
     },
     "contentDensities": {
@@ -87,9 +83,9 @@
         "settings": {}
       },
       "userRoleModel": {
-    "dataSource": "userRoleService",
-    "preload": true
-}
+        "dataSource": "userRoleService",
+        "preload": true
+      }
     },
     "resources": {
       "css": [
@@ -131,15 +127,19 @@
           ]
         },
         {
-    "name": "RouteView2",
-    "pattern": "view2/{type}",
-    "target": ["TargetView2"]
-},
-{
-    "name": "RouteView3",
-    "pattern": "view3/{system}/{userId}",
-    "target": ["TargetView3"]
-}
+          "name": "RouteView2",
+          "pattern": "view2/{type}",
+          "target": [
+            "TargetView2"
+          ]
+        },
+        {
+          "name": "RouteView3",
+          "pattern": "view3/{system}/{userId}",
+          "target": [
+            "TargetView3"
+          ]
+        }
       ],
       "targets": {
         "TargetView1": {
@@ -149,7 +149,6 @@
           "viewId": "View1",
           "viewName": "View1"
         },
-<<<<<<< HEAD
         "TargetRiskAssessmentDetail": {
           "viewType": "XML",
           "transition": "slide",
@@ -163,7 +162,7 @@
           "clearControlAggregation": false,
           "viewId": "RiskDetail",
           "viewName": "RiskDetail"
-=======
+        },
         "TargetView2": {
           "viewType": "XML",
           "transition": "slide",
@@ -177,7 +176,6 @@
           "clearControlAggregation": false,
           "viewId": "View3",
           "viewName": "View3"
->>>>>>> e49f9cc (Updated dashboard1)
         }
       }
     },
