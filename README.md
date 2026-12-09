@@ -8,15 +8,15 @@
 |**Template Used**<br>Basic V2|
 |**Service Type**<br>SAP System (ABAP On-Premise)|
 |**Service URL**<br>http://shd:8011/sap/opu/odata/sap/ZAPI_NAX_AUDIT_SRV|
-|**Module Name**<br>project1|
-|**Application Title**<br>App Title|
+|**Module Name**<br>naxverity|
+|**Application Title**<br>NaxVerity|
 |**Namespace**<br>|
 |**UI5 Theme**<br>sap_horizon|
 |**UI5 Version**<br>1.114.0|
 |**Enable TypeScript**<br>False|
 |**Add Eslint configuration**<br>True, see https://www.npmjs.com/package/@sap-ux/eslint-plugin-fiori-tools#rules for the eslint rules.|
 
-## project1
+## naxverity
 
 An SAP Fiori application.
 

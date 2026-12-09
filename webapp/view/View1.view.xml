@@ -1,5 +1,5 @@
 <mvc:View
-    controllerName="project1.controller.View1"
+    controllerName="naxverity.controller.View1"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
     xmlns:fb="sap.ui.comp.filterbar"
@@ -7,7 +7,10 @@
     xmlns:viz.data="sap.viz.ui5.data"
     xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
     xmlns:layout="sap.ui.layout"
-    xmlns="sap.m">
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt"
+    xmlns:table="sap.ui.table"
+    height="100%">
 
     <Page id="mainPage" title="Assurance Command Center">
         <content>
@@ -1962,10 +1965,304 @@
                     </FlexBox>
 
                 </VBox>
+                <!-- SOC by Pravallika -->
+                <!-- ========Reports========= -->
 
+                <VBox id="ReportsContent" visible="false" width="auto"
+                    class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                    <!-- HEADING -->
+                    <FlexBox id="ReportsHeader" justifyContent="SpaceBetween"
+                            alignItems="Center" width="100%" wrap="Wrap"
+                            class="sapUiSmallMarginBottom">
+                        <VBox id="ReportsHeadingBox">
+                            <Title id="ReportsTitle" text="Reports" level="H3" class="customHeading"/>
+                            <Text id="ReportsSubtitle"
+                                text="Standard, Regulatory, Compliance and Management Reports"/>
+                        </VBox>
+                    </FlexBox>
+
+                    <!-- LAYOUT : STICKY SIDE NAV | CONTENT -->
+                    <FlexBox id="rptLayout" renderType="Bare" class="rptLayout">
+
+                        <!-- ================= SIDE NAVIGATION (sticky) ================= -->
+                        <VBox id="rptSideWrap" renderType="Bare" class="rptSideWrap">
+                            <tnt:SideNavigation id="rptSideNav" selectedKey="AllReports"
+                                                expanded="true" itemSelect="onNavReportItemSelected">
+                                <tnt:NavigationList>
+                                    <tnt:NavigationListItem key="AllReports" text="All Reports"
+                                                            icon="sap-icon://list"/>
+                                    <tnt:NavigationListItem key="ReportsTypes" text="Report Types"
+                                                            icon="sap-icon://folder-blank" expanded="true">
+                                        <tnt:NavigationListItem key="ExecutiveReports" text="Executive Reports"/>
+                                        <tnt:NavigationListItem key="ITGCCompliance" text="ITGC / Compliance"/>
+                                        <tnt:NavigationListItem key="AccessSOD" text="Access &amp; SoD"/>
+                                        <tnt:NavigationListItem key="LicenseFUE" text="License &amp; FUE"/>
+                                        <tnt:NavigationListItem key="Remediation" text="Remediation"/>
+                                        <tnt:NavigationListItem key="AuditReports" text="Audit Reports"/>
+                                        <tnt:NavigationListItem key="RiskReports" text="Risk Reports"/>
+                                        <tnt:NavigationListItem key="OperationsUsage" text="Operations &amp; Usage"/>
+                                        <tnt:NavigationListItem key="CustomReports" text="Custom Reports"/>
+                                    </tnt:NavigationListItem>
+                                </tnt:NavigationList>
+                            </tnt:SideNavigation>
+                        </VBox>
+
+                        <!-- ======================= MAIN CONTENT ======================= -->
+                        <VBox id="rptMain" renderType="Bare" class="rptMain">
+
+                            <!-- Page title for the selected nav item + actions -->
+                            <FlexBox id="rptTitleRow" justifyContent="SpaceBetween" alignItems="Center"
+                                    wrap="Wrap" class="sapUiTinyMarginBottom">
+                                <VBox id="rptTitleBox">
+                                    <Title id="rptSectionTitle" level="H4" titleStyle="H4"
+                                        text="{rptViewModel>/title}"/>
+                                    <Text id="rptSectionDesc" text="{rptViewModel>/description}"/>
+                                </VBox>
+                                <HBox id="rptActions" alignItems="Center">
+                                    <Button icon="sap-icon://download" type="Transparent" tooltip="Download"
+                                            press="onDownloadReport"/>
+                                    <Button icon="sap-icon://appointment-2" type="Transparent" tooltip="Schedule"/>
+                                    <Button icon="sap-icon://favorite" type="Transparent" tooltip="Favorites"/>
+                                    <Button icon="sap-icon://action-settings" type="Transparent" tooltip="Settings"/>
+                                </HBox>
+                            </FlexBox>
+
+                            <!-- FILTER BAR -->
+                            <VBox id="rptFilterCard" renderType="Bare" class="rptCard rptFilterCard">
+                                <fb:FilterBar id="rptFilterBar" useToolbar="false" showGoOnFB="true"
+                                            showFilterConfiguration="false" showClearOnFB="false"
+                                            search="onReportFilterSearch">
+                                    <fb:filterGroupItems>
+                                        <fb:FilterGroupItem id="rptFiSystem" groupName="G1" name="rptSystem"
+                                                            label="System" visibleInFilterBar="true">
+                                            <fb:control>
+                                                <Select id="rptSelSystem" selectedKey="shd">
+                                                    <core:Item key="shd" text="SHD"/>
+                                                </Select>
+                                            </fb:control>
+                                        </fb:FilterGroupItem>
+
+                                        <fb:FilterGroupItem id="rptFiDomain" groupName="G1" name="rptDomain"
+                                                            label="Domain" visibleInFilterBar="true">
+                                            <fb:control>
+                                                <Select id="rptSelDomain" selectedKey="All">
+                                                    <core:Item key="All" text="All"/>
+                                                    <core:Item key="Access Management" text="Access Management"/>
+                                                    <core:Item key="Change Management" text="Change Management"/>
+                                                    <core:Item key="Segregation of Duties" text="Segregation of Duties"/>
+                                                    <core:Item key="IT Operations" text="IT Operations"/>
+                                                    <core:Item key="System Configuration" text="System Configuration"/>
+                                                    <core:Item key="Licensing" text="Licensing"/>
+                                                    <core:Item key="Audit &amp; Risk" text="Audit &amp; Risk"/>
+                                                </Select>
+                                            </fb:control>
+                                        </fb:FilterGroupItem>
+
+                                        <fb:FilterGroupItem id="rptFiFormat" groupName="G1" name="rptFormat"
+                                                            label="Format" visibleInFilterBar="true">
+                                            <fb:control>
+                                                <Select id="rptSelFormat" selectedKey="All">
+                                                    <core:Item key="All" text="All"/>
+                                                    <core:Item key="PDF" text="PDF"/>
+                                                    <core:Item key="Excel" text="Excel"/>
+                                                    <core:Item key="CSV" text="CSV"/>
+                                                </Select>
+                                            </fb:control>
+                                        </fb:FilterGroupItem>
+                                    </fb:filterGroupItems>
+                                </fb:FilterBar>
+                            </VBox>
+
+                            <!-- KPI TILES (follow the selected nav item) -->
+                            <FlexBox id="rptKpiTiles" width="100%" direction="Row" wrap="Wrap"
+                                    justifyContent="Start" alignItems="Start" class="auditBoldTiles rptTiles">
+
+                                <GenericTile id="rptTileTotal" header="Total Reports"
+                                            frameType="OneByHalf" class="sapUiTinyMargin">
+                                    <TileContent>
+                                        <HBox alignItems="Center">
+                                            <ObjectStatus icon="sap-icon://document-text" state="Information"
+                                                        class="sapUiTinyMarginEnd"/>
+                                            <!-- <NumericContent value="{rptViewModel>/total}" valueColor="Neutral"
+                                                            withMargin="false"/> -->
+                                                <NumericContent value="2" valueColor="Neutral"
+                                                            withMargin="false"/>
+                                        </HBox>
+                                    </TileContent>
+                                </GenericTile>
+
+                                <GenericTile id="rptTileScheduled" header="Scheduled Reports"
+                                            frameType="OneByHalf" class="sapUiTinyMargin">
+                                    <TileContent>
+                                        <HBox alignItems="Center">
+                                            <ObjectStatus icon="sap-icon://accept" state="Success"
+                                                        class="sapUiTinyMarginEnd"/>
+                                            <NumericContent value="{rptViewModel>/scheduled}" valueColor="Good"
+                                                            withMargin="false"/>
+                                        </HBox>
+                                    </TileContent>
+                                </GenericTile>
+                            </FlexBox>
+
+                            <!-- CHARTS (only on "All Reports") -->
+                            <FlexBox id="rptChartsRow" renderType="Bare" class="rptChartsRow"
+                                    visible="{rptViewModel>/isAll}">
+
+                                <VBox id="rptCatCard" renderType="Bare" class="rptCard rptChartCard">
+                                    <Title text="Reports by Category" level="H5" titleStyle="H6"
+                                        class="cmCardTitle"/>
+                                    <viz:VizFrame id="rptCategoryChart" vizType="donut"
+                                                width="100%" height="260px" >
+                                        <viz:dataset>
+                                            <viz.data:FlattenedDataset data="{reportCategoryModel>/items}">
+                                                <viz.data:dimensions>
+                                                    <viz.data:DimensionDefinition name="Category"
+                                                        value="{reportCategoryModel>category}"/>
+                                                </viz.data:dimensions>
+                                                <viz.data:measures>
+                                                    <viz.data:MeasureDefinition name="Reports"
+                                                        value="{reportCategoryModel>value}"/>
+                                                </viz.data:measures>
+                                            </viz.data:FlattenedDataset>
+                                        </viz:dataset>
+                                        <viz:feeds>
+                                            <viz.feeds:FeedItem uid="size" type="Measure" values="Reports"/>
+                                            <viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/>
+                                        </viz:feeds>
+                                    </viz:VizFrame>
+                                </VBox>
+
+                                <VBox id="rptTrendCard" renderType="Bare" class="rptCard rptChartCard">
+                                    <Title text="Report Trend (Last 6 Months)" level="H5" titleStyle="H6"
+                                        class="cmCardTitle"/>
+                                    <viz:VizFrame id="rptTrendChart" vizType="line"
+                                                width="100%" height="260px" uiConfig="{applicationSet:'fiori'}">
+                                        <viz:dataset>
+                                            <viz.data:FlattenedDataset data="{reportTrendModel>/items}">
+                                                <viz.data:dimensions>
+                                                    <viz.data:DimensionDefinition name="Month"
+                                                        value="{reportTrendModel>month}"/>
+                                                </viz.data:dimensions>
+                                                <viz.data:measures>
+                                                    <viz.data:MeasureDefinition name="Reports Generated"
+                                                        value="{reportTrendModel>value}"/>
+                                                </viz.data:measures>
+                                            </viz.data:FlattenedDataset>
+                                        </viz:dataset>
+                                        <viz:feeds>
+                                            <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Reports Generated"/>
+                                            <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Month"/>
+                                        </viz:feeds>
+                                    </viz:VizFrame>
+                                </VBox>
+
+                                <VBox id="rptCompCard" renderType="Bare" class="rptCard rptChartCard">
+                                    <Title text="Compliance Coverage by Domain" level="H5" titleStyle="H6"
+                                        class="cmCardTitle"/>
+                                    <viz:VizFrame id="rptComplianceChart" vizType="bar"
+                                                width="100%" height="260px" uiConfig="{applicationSet:'fiori'}">
+                                        <viz:dataset>
+                                            <viz.data:FlattenedDataset data="{reportComplianceModel>/items}">
+                                                <viz.data:dimensions>
+                                                    <viz.data:DimensionDefinition name="Domain"
+                                                        value="{reportComplianceModel>domain}"/>
+                                                </viz.data:dimensions>
+                                                <viz.data:measures>
+                                                    <viz.data:MeasureDefinition name="Coverage"
+                                                        value="{reportComplianceModel>value}"/>
+                                                </viz.data:measures>
+                                            </viz.data:FlattenedDataset>
+                                        </viz:dataset>
+                                        <viz:feeds>
+                                            <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Coverage"/>
+                                            <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Domain"/>
+                                        </viz:feeds>
+                                    </viz:VizFrame>
+                                </VBox>
+                            </FlexBox>                            
+                            <!-- REPORT LIST (changes with every nav item) -->
+                            <VBox
+                                id="rptTableCard"
+                                renderType="Bare"
+                                class="rptCard rptTableCard">
+                                <table:Table
+                                    id="rptTable"
+                                    width="100%"
+                                    visibleRowCount="{= ${reportsModel>/items}.length === 0 ? 5 : Math.min(${reportsModel>/items}.length, 10) }"                                
+                                    rowHeight="40"
+                                    selectionMode="None"
+                                    enableColumnReordering="false"
+                                    alternateRowColors="false"
+                                    rows="{reportsModel>/items}"
+                                    class="sapUiSizeCompact">
+
+                                    <!-- HEADER TOOLBAR -->
+                                    <table:extension>
+                                        <OverflowToolbar>
+                                            <Title
+                                                id="rptTableTitle"
+                                                text="{= 'Available Reports (' + ${reportsModel>/count} + ')' }"
+                                                level="H4"/>
+
+                                        <ToolbarSpacer/>
+
+
+                                            <ToolbarSpacer/>
+
+                                            <SearchField
+                                                id="rptSearch"
+                                                width="16rem"
+                                                placeholder="Search reports"
+                                                liveChange="onReportLiveSearch"
+                                                search="onReportLiveSearch"/>
+
+                                        </OverflowToolbar>
+                                    </table:extension>
+
+                                    <!-- TABLE COLUMNS -->
+                                    <table:columns>
+
+                                        <!-- REPORT NAME -->
+                                        <table:Column width="19rem">
+                                            <Label text="Report Name"/>
+                                            <table:template>
+                                                <Link
+                                                    text="{reportsModel>name}"
+                                                    press="onReportOpen"/>
+                                            </table:template>
+                                        </table:Column>
+
+                                        <!-- CATEGORY -->
+                                        <table:Column width="11rem">
+                                            <Label text="Category"/>
+                                            <table:template>
+                                                <Text text="{reportsModel>categoryText}"/>
+                                            </table:template>
+                                        </table:Column>
+
+                                        <!-- DESCRIPTION -->
+                                        <table:Column width="10rem">
+                                            <Label text="Description"/>
+                                            <table:template>
+                                                <Text text="{reportsModel>description}"/>
+                                            </table:template>
+                                        </table:Column>
+                                    </table:columns>
+
+                                    <!-- NO DATA -->
+                                    <table:noData>
+                                        <IllustratedMessage
+                                            title="No Reports Found"
+                                            description="No reports found for the selected filters."/>
+                                    </table:noData>
+                                </table:Table>
+                            </VBox>
+                        </VBox>
+                    </FlexBox>
+                </VBox>
+                <!-- End of Content -->
             </VBox>
-
         </content>
     </Page>
-
 </mvc:View>

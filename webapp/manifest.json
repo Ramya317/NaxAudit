@@ -1,7 +1,7 @@
 {
   "_version": "1.53.0",
   "sap.app": {
-    "id": "project1",
+    "id": "naxverity",
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "applicationVersion": {
@@ -51,8 +51,10 @@
         "sap.m": {},
         "sap.ui.core": {},
         "sap.ui.layout": {},
+        "sap.ui.table": {},
         "sap.viz": {},
-        "sap.ui.comp": {}
+        "sap.ui.comp": {},
+        "sap.tnt":{}
         
       }
     },
@@ -64,7 +66,7 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "project1.i18n.i18n"
+          "bundleName": "naxverity.i18n.i18n"
         }
       },
       "sodModel": {
@@ -85,7 +87,7 @@
         "routerClass": "sap.m.routing.Router",
         "viewType": "XML",
         "async": true,
-        "viewPath": "project1.view",
+        "viewPath": "naxverity.view",
         "controlAggregation": "pages",
         "controlId": "app",
         "clearControlAggregation": false
@@ -97,6 +99,20 @@
           "target": [
             "TargetView1"
           ]
+        },
+        {
+          "name": "usrdebaccsrep",
+          "pattern": "usrdebaccsrep",
+          "target": [
+            "usrdebaccsrep"
+          ]
+        },
+        {
+          "name": "threwaymatchrep",
+          "pattern": "threwaymatchrep",
+          "target": [
+            "threwaymatchrep"
+          ]
         }
       ],
       "targets": {
@@ -106,11 +122,25 @@
           "clearControlAggregation": false,
           "viewId": "View1",
           "viewName": "View1"
+        },
+         "usrdebaccsrep": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "usrdebaccsrep",
+          "viewName": "usrdebaccsrep"
+        },
+         "threwaymatchrep": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "threwaymatchrep",
+          "viewName": "threwaymatchrep"
         }
       }
     },
     "rootView": {
-      "viewName": "project1.view.App",
+      "viewName": "naxverity.view.App",
       "type": "XML",
       "async": true,
       "id": "App"

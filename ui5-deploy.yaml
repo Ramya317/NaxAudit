@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+
+specVersion: "4.0"
+
+metadata:
+  name: naxverity
+
+type: application
+
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:
+          url: http://183.82.103.80:8011
+          client: "100"
+          auth: basic 
+        app:  
+          name: ZNAX_VERITY
+          description: Deployment For Nax Verity
+          package: ZAUDIT_AI
+          transport: SHDK901109
+        exclude:
+          - /test/
+          - /localService/

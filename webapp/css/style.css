@@ -196,6 +196,11 @@
     box-sizing: border-box;
 }
 
+/* REPORTS - fixed-width tiles */
+.auditBoldTiles.rptTiles {
+    grid-template-columns: repeat(auto-fill, 14rem) !important;
+}
+
 /* DESKTOP - ALL 9 TILES IN SINGLE ROW */
 
 @media screen and (min-width: 1200px) {
@@ -203,3 +208,98 @@
         grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
     }
 }
+
+
+/* =====================================================
+   REPORTS TAB – two-column layout with sticky side navigation
+   ===================================================== */
+
+/* two-column layout */
+.rptLayout {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;      /* needed so the nav keeps its own height */
+    gap: 1rem;
+    width: 100%;
+}
+
+/* STICKY SIDE NAVIGATION – stays on screen while the content scrolls */
+.rptSideWrap {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0.5rem;
+    align-self: flex-start;
+    flex: 0 0 15rem;
+    width: 15rem;
+    max-height: calc(100vh - 8rem);   /* never taller than the viewport */
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 0.125rem rgba(85, 107, 130, 0.16), 0 0.125rem 0.5rem rgba(85, 107, 130, 0.16);
+    z-index: 2;
+}
+
+.rptSideWrap .sapTntSideNavigation {
+    height: auto;
+    width: 100%;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* content column */
+.rptMain {
+    flex: 1 1 0;
+    min-width: 0;                 /* lets charts/tables shrink instead of overflow */
+}
+
+/* white cards */
+.rptCard {
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 0.125rem rgba(85, 107, 130, 0.16), 0 0.125rem 0.5rem rgba(85, 107, 130, 0.16);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    box-sizing: border-box;
+}
+
+.rptFilterCard { padding: 0.25rem 0.5rem; }
+.rptFilterCard .sapUiCompFilterBar { background: transparent; }
+
+.rptTiles { margin-bottom: 0.5rem; }
+
+/* three charts in a row, wrap on small screens */
+.rptChartsRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: 100%;
+}
+.rptChartCard {
+    flex: 1 1 18rem;
+    min-width: 0;
+    margin-bottom: 0;
+}
+.rptChartsRow { margin-bottom: 1rem; }
+
+.rptTableCard { padding: 0.5rem 0.75rem; }
+
+/* collapse nav to a top strip on narrow screens */
+@media (max-width: 900px) {
+    .rptLayout { flex-direction: column; }
+    .rptSideWrap {
+        position: static;
+        width: 100%;
+        flex-basis: auto;
+        max-height: none;
+    }
+}
+
+/* Three-way match card: size to its content, don't stretch */
+.poMatchCard {
+    flex: 0 0 auto !important;
+}
+
+
+
+
+

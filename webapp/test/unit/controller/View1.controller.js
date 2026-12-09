@@ -1,7 +1,7 @@
 /*global QUnit*/
 
 sap.ui.define([
-	"project1/controller/View1.controller"
+	"naxverity/controller/View1.controller"
 ], function (Controller) {
 	"use strict";
 

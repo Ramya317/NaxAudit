@@ -1,0 +1,501 @@
+
+<mvc:View
+    controllerName="naxverity.controller.threwaymatchrep"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns="sap.m"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table"
+    height="100%">
+
+    <Page title="3-Way Match Report">
+        <content>
+
+            <fb:FilterBar
+                useToolbar="false"
+                showGoOnFB="true"
+                showFilterConfiguration="false"
+                showClearOnFB="false"
+                search="onFilterSearch">
+
+                <fb:filterGroupItems>
+
+                    <!-- Company Code -->
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="CompanyCode"
+                        label="Company Code"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input
+                                placeholder="Select Company Code"
+                                showValueHelp="true"
+                                valueHelpRequest="onCompanyCodeVH"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <!-- System -->
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="System"
+                        label="System"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select selectedKey="SHD">
+                                <core:Item
+                                    key="SHD"
+                                    text="SHD"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <!-- PO Number -->
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="PONumber"
+                        label="PO Number"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input
+                                placeholder="Select PO Number"
+                                showValueHelp="true"
+                                valueHelpRequest="onPOValueHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <!-- Material -->
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="Material"
+                        label="Material"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input
+                                placeholder="Select Material"
+                                showValueHelp="true"
+                                valueHelpRequest="onMaterialValueHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <!-- Supplier -->
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="Supplier"
+                        label="Supplier"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input
+                                placeholder="Select Supplier"
+                                showValueHelp="true"
+                                valueHelpRequest="onSupplierValueHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+            <!-- 3-WAY MATCH KPI TILES -->
+            <FlexBox
+                width="100%"
+                direction="Row"
+                wrap="Wrap"
+                justifyContent="Start"
+                alignItems="Start"
+                class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
+
+                <!-- 1. Total PO Items -->
+                <GenericTile id="totalPOItemsTile"
+                    header="Total PO Items"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://list"
+                                state="Information"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="totalPOItemsValue"
+                                value="{kpiModel>/TotalItems}"
+                                valueColor="Neutral"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <!-- 2. Fully Matched -->
+                <GenericTile id="fullyMatchedTile"
+                    header="Fully Matched"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://accept"
+                                state="Success"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="fullyMatchedValue"
+                                value="{kpiModel>/MatchedItems}"
+                                valueColor="Good"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+                <!-- 3. Pending Match -->
+                <GenericTile id="pendingMatchTile"
+                    header="Pending Match"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://pending"
+                                state="Warning"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="pendingMatchValue"
+                                value="{kpiModel>/PendingItems}"
+                                valueColor="Critical"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+                <!-- 4. Exceptions -->
+                <GenericTile id="exceptionsTile"
+                    header="Exceptions"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://alert"
+                                state="Error"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="exceptionsValue"
+                                value="{kpiModel>/ExceptionItems}"
+                                valueColor="Error"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+                <!-- 5. Blocked Invoices -->
+                <GenericTile id="blockedInvoicesTile"
+                    header="Blocked Invoices"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://status-negative"
+                                state="Error"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="blockedInvoicesValue"
+                                value="{kpiModel>/BlockedValue}"
+                                valueColor="Error"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+            </FlexBox>
+            <!-- THREE-WAY MATCH CHARTS ROW -->
+            <FlexBox id="poMatchChartsRow" renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
+
+                <VBox id="poMatchContainer" renderType="Bare" class="auditChartCard poMatchCard" width="600px">
+                    <Title id="poMatchTitle" text="Three-Way Match Distribution"
+                        level="H4" class="auditChartTitle" width="400px"/>
+
+                    <viz:VizFrame id="poMatchChart" vizType="donut"
+                               width="570px" height="220px">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset id="poMatchDataset"
+                                data="{poMatchModel>/items}">
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition id="poMatchDim"
+                                        name="Status" value="{poMatchModel>label}"/>
+                                </viz.data:dimensions>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition id="poMatchMeas"
+                                        name="PO Items" value="{poMatchModel>count}"/>
+                                </viz.data:measures>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem id="poMatchFeedSize" uid="size"
+                                type="Measure" values="PO Items"/>
+                            <viz.feeds:FeedItem id="poMatchFeedColor" uid="color"
+                                type="Dimension" values="Status"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                </VBox>
+                <VBox renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+                    <Title text="Exception Value by Reason (USD)"
+                        level="H4" class="auditChartTitle"/>
+
+                    <viz:VizFrame id="ThreeWayExceptionChart" vizType="bar"
+                                width="100%" height="220px"
+                                uiConfig="{applicationSet:'fiori'}">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset
+                                data="{exceptionReasonModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition
+                                        name="Reason"
+                                        value="{exceptionReasonModel>reason}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition
+                                        name="Exception Value (USD)"
+                                        value="{exceptionReasonModel>value}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem uid="valueAxis"
+                                                type="Measure"
+                                                values="Exception Value (USD)"/>
+                            <viz.feeds:FeedItem uid="categoryAxis"
+                                                type="Dimension"
+                                                values="Reason"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                </VBox>
+            </FlexBox>
+            <!--  -->
+            <!-- THREE-WAY MATCH DETAILS TABLE -->
+            <FlexBox
+                id="poMatchTableRow"
+                renderType="Bare"
+                class="sapUiTinyMargin auditChartRow"
+                width="100%">
+
+                <VBox
+                    renderType="Bare"
+                    width="100%"
+                    class="auditChartCard">
+
+                    <OverflowToolbar>
+                        <Title
+                        text="{= 'PO – GR – Invoice Details (' + ${matchModel>/total} + ')' }"
+                        level="H4"
+                        class="auditChartTitle"/>
+                        <ToolbarSpacer/>
+
+                        <Button
+                            text="View PO"
+                            type="Transparent"
+                            press="onViewPO"/>
+
+                        <Button
+                            text="View GR"
+                            type="Transparent"
+                            press="onViewGR"/>
+
+                        <Button
+                            text="View Invoice"
+                            type="Transparent"
+                            press="onViewInvoice"/>
+
+                        <Button
+                            text="Release Block"
+                            type="Emphasized"
+                            press="onReleaseBlock"/>
+                        <Button
+                           icon="sap-icon://download"
+                            text="Download"
+                            type="Transparent"
+                            press="onExportToExcel"/>
+                    </OverflowToolbar>                    
+                    <table:Table
+                        id="matchTable"
+                        rows="{matchModel>/items}"
+                        selectionMode="Multi"
+                        selectionBehavior="Row"
+                        visibleRowCount="8"
+                        visibleRowCountMode="Fixed"
+                        width="100%"
+                        rowHeight="36"
+                        enableColumnReordering="true"
+                        alternateRowColors="false"
+                        rowSelectionChange="onMatchRowSelectionChange"
+                        firstVisibleRowChanged="onFirstVisibleRowChanged"
+                        sort="onMatchSort">
+                        <table:columns>
+                            <table:Column width="120px" sortProperty="PoNumber" filterProperty="PoNumber">
+                                <Label text="PO Number"/>
+                                <table:template>
+                                    <Link text="{matchModel>PoNumber}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="70px" sortProperty="Item" filterProperty="Item">
+                                <Label text="Item"/>
+                                <table:template>
+                                    <Text text="{matchModel>Item}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="100px" sortProperty="CompanyCode" filterProperty="CompanyCode">
+                                <Label text="Company Code"/>
+                                <table:template>
+                                    <Text text="{matchModel>CompanyCode}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="90px" sortProperty="Plant" filterProperty="Plant">
+                                <Label text="Plant"/>
+                                <table:template>
+                                    <Text text="{matchModel>Plant}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" sortProperty="Vendor" filterProperty="Vendor">
+                                <Label text="Supplier"/>
+                                <table:template>
+                                    <Text text="{matchModel>Vendor}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="160px" sortProperty="VendorName" filterProperty="VendorName">
+                                <Label text="Supplier Name"/>
+                                <table:template>
+                                    <Text text="{matchModel>VendorName}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" sortProperty="Material" filterProperty="Material">
+                                <Label text="Material"/>
+                                <table:template>
+                                    <Text text="{matchModel>Material}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="160px" sortProperty="MaterialText" filterProperty="MaterialText">
+                                <Label text="Material Description"/>
+                                <table:template>
+                                    <Text text="{matchModel>MaterialText}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="70px" sortProperty="Unit" filterProperty="Unit">
+                                <Label text="Unit"/>
+                                <table:template>
+                                    <Text text="{matchModel>Unit}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="80px" sortProperty="Currency" filterProperty="Currency">
+                                <Label text="Currency"/>
+                                <table:template>
+                                    <Text text="{matchModel>Currency}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" sortProperty="PoDate" filterProperty="PoDate">
+                                <Label text="PO Date"/>
+                                <table:template>
+                                    <Text text="{matchModel>PoDate}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="100px" sortProperty="PoQty" filterProperty="PoQty" hAlign="End">
+                                <Label text="PO Quantity"/>
+                                <table:template>
+                                    <Text text="{matchModel>PoQty}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="100px" sortProperty="GrQty" filterProperty="GrQty" hAlign="End">
+                                <Label text="GR Quantity"/>
+                                <table:template>
+                                    <Text text="{matchModel>GrQty}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="100px" sortProperty="IrQty" filterProperty="IrQty" hAlign="End">
+                                <Label text="IR Quantity"/>
+                                <table:template>
+                                    <Text text="{matchModel>IrQty}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" sortProperty="QtyVariance" filterProperty="QtyVariance" hAlign="End">
+                                <Label text="Quantity Variance"/>
+                                <table:template>
+                                    <Text text="{matchModel>QtyVariance}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="100px" sortProperty="PoPrice" filterProperty="PoPrice" hAlign="End">
+                                <Label text="PO Price"/>
+                                <table:template>
+                                    <Text text="{matchModel>PoPrice}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="100px" sortProperty="IrPrice" filterProperty="IrPrice" hAlign="End">
+                                <Label text="Invoice Price"/>
+                                <table:template>
+                                    <Text text="{matchModel>IrPrice}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" sortProperty="PriceVariance" filterProperty="PriceVariance" hAlign="End">
+                                <Label text="Price Variance"/>
+                                <table:template>
+                                    <Text text="{matchModel>PriceVariance}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" hAlign="End" sortProperty="PoValue" filterProperty="PoValue">
+                                <Label text="PO Value"/>
+                                <table:template>
+                                    <Text text="{matchModel>PoValue}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" hAlign="End" sortProperty="GrValue" filterProperty="GrValue">
+                                <Label text="GR Value"/>
+                                <table:template>
+                                    <Text text="{matchModel>GrValue}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="110px" hAlign="End" sortProperty="IrValue" filterProperty="IrValue">
+                                <Label text="Invoice Value"/>
+                                <table:template>
+                                    <Text text="{matchModel>IrValue}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="120px" hAlign="End" sortProperty="BlockedValue" filterProperty="BlockedValue">
+                                <Label text="Blocked Value"/>
+                                <table:template>
+                                    <Text text="{matchModel>BlockedValue}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="120px" hAlign="End" sortProperty="ExceptionValue" filterProperty="ExceptionValue">
+                                <Label text="Exception Value"/>
+                                <table:template>
+                                    <Text text="{matchModel>ExceptionValue}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                            <table:Column width="130px" sortProperty="MatchStatus" filterProperty="MatchStatus">
+                                <Label text="Match Status"/>
+                                <table:template>
+                                    <ObjectStatus
+                                        text="{matchModel>MatchStatus}"
+                                        state="{= ${matchModel>MatchStatus} === 'Matched' ? 'Success' : 'Warning' }"/>
+                                </table:template>
+                            </table:Column>
+
+                            <table:Column width="110px" sortProperty="StatusGroup" filterProperty="StatusGroup">
+                                <Label text="Status Group"/>
+                                <table:template>
+                                    <Text text="{matchModel>StatusGroup}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+
+                            <table:Column width="110px" sortProperty="PaymentBlock" filterProperty="PaymentBlock">
+                                <Label text="Payment Block"/>
+                                <table:template>
+                                    <Text text="{matchModel>PaymentBlock}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+
+                            <table:Column width="100px" hAlign="End" sortProperty="AgingDays" filterProperty="AgingDays">
+                                <Label text="Aging Days"/>
+                                <table:template>
+                                    <Text text="{matchModel>AgingDays}" wrapping="false"/>
+                                </table:template>
+                            </table:Column>
+                        </table:columns>
+                    </table:Table>
+                </VBox>
+            </FlexBox>
+        </content>
+    </Page>
+</mvc:View>
