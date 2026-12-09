@@ -246,6 +246,39 @@ sap.ui.define([
 
     var HIGHRISK_USERS_TOP = 5;
 
+    // SoD Conflicts count: ZAPI_NAX_AUDIT_SRV / SodConflictdataSet
+    // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System filter value>'
+    // The System value (SHD) comes from the System select (sodSelSystem), not hardcoded.
+    var SODCONFLICT = {
+        entitySet: "/SodConflictdataSet",
+
+        // Backend property names (details table)
+        fields: {
+            system: "Sysid",
+            riskId: "RiskId",
+            riskDesc: "RiskDesc",
+            module: "ModuleName",
+            leftTcode: "LeftTcode",
+            leftDesc: "LeftTcodeDesc",
+            rightTcode: "RightTcode",
+            rightDesc: "RightTcodeDesc",
+            criticality: "Criticality",
+            area: "ProcessingArea"
+        },
+
+        // Backend criticality code -> display text + ObjectStatus state
+        criticality: {
+            "C": { text: "Critical", state: "Error" },
+            "H": { text: "High", state: "Warning" },
+            "M": { text: "Medium", state: "Warning" },
+            "L": { text: "Low", state: "Success" }
+        },
+
+        filters: [
+            { id: "sodSelSystem", path: "Sysid" }
+        ]
+    };
+
     var HRU_FIELDS = {
         userId: ["UserId", "UserID", "Bname", "User", "Uname"],
         name: ["UserName", "FullName", "Name", "NameText", "UserFullName"],
@@ -1044,6 +1077,28 @@ sap.ui.define([
         onSodSearch: function () {
             this._loadSodData();
         },
+         // Total / Active / Dormant / Terminated tile -> View2
+        onUserTilePress: function (oEvent) {
+            var sId = oEvent.getSource().getId();
+            var sType = "total";
+
+            if (/sodTileActive$/.test(sId)) {
+                sType = "active";
+            } else if (/sodTileDormant$/.test(sId)) {
+                sType = "dormant";
+            } else if (/sodTileTerminated$/.test(sId)) {
+                sType = "terminated";
+            }
+
+            this.getOwnerComponent().setModel(new JSONModel({
+                company: this._sodVal("sodSelCompany"),
+                userType: this._sodVal("sodSelUserType")
+            }), "userNav");
+
+            this.getOwnerComponent().getRouter().navTo("RouteView2", {
+                type: sType
+            });
+        },
 
         _sodVal: function (sId) {
             var oControl = this.byId(sId);
@@ -1101,8 +1156,8 @@ sap.ui.define([
             var aOptDate = this._getUserDateFilters();
             var aDateFilters = this._getSodDateFilters();
 
-            // Seven OData calls
-            this._iSodBusy = 7;
+            // Eight OData calls
+            this._iSodBusy = 8;
 
             if (oBox) {
                 oBox.setBusy(true);
@@ -1114,6 +1169,7 @@ sap.ui.define([
             this._readHighRiskUsers(oModel, oBox);
             this._readNewUsers(oModel, oBox, aOptDate);
             this._readRoleChanges(oModel, oBox, aOptDate);
+            this._readSodConflicts(oModel, oBox);
 
             // Important: pass the same OData model
             this._readExceptions(oBox, oModel);
@@ -1179,6 +1235,7 @@ sap.ui.define([
                             Math.round(n * 100 / iTotal) + "%" : "";
                     };
 
+                    // sodConflicts is NOT set here: it is loaded by _readSodConflicts
                     this.getView().getModel("sodTilesModel").setData({
                         totalUsers: iTotal,
                         activeUsers: iAct,
@@ -1187,7 +1244,6 @@ sap.ui.define([
                         dormantPct: fnPct(iDor, o.DormantUsersPercentage),
                         terminatedUsers: iTer,
                         terminatedPct: fnPct(iTer, o.DeletedUsersPercentage),
-                        sodConflicts: 0,
                         accessReviewsDue: 0
                     }, true);
 
@@ -1270,6 +1326,156 @@ sap.ui.define([
                     );
                 }.bind(this)
             });
+        },
+
+        // SOD CONFLICTS (COUNT)
+        // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System>'
+        _readSodConflicts: function (oModel, oBox) {
+            var aFilters = SODCONFLICT.filters.map(function (f) {
+                return new Filter(
+                    f.path,
+                    FilterOperator.EQ,
+                    this._sodVal(f.id)
+                );
+            }.bind(this));
+
+            oModel.read(SODCONFLICT.entitySet + "/$count", {
+                filters: aFilters,
+
+                success: function (oData, oResponse) {
+                    this._sodDone(oBox);
+
+                    // $count returns plain text, e.g. "12"
+                    var vCount = (oResponse && oResponse.body !== undefined)
+                        ? oResponse.body
+                        : oData;
+
+                    console.log("SodConflicts $count:", vCount);
+
+                    this.getView().getModel("sodTilesModel")
+                        .setProperty(
+                            "/sodConflicts",
+                            parseInt(vCount, 10) || 0
+                        );
+
+                }.bind(this),
+
+                error: function (oErr) {
+                    this._sodDone(oBox);
+
+                    console.error("SodConflicts read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load SoD Conflicts (HTTP " +
+                        ((oErr && oErr.statusCode) || "?") + ")"
+                    );
+                }.bind(this)
+            });
+        },
+
+        // ------------------------------------------------------------
+        // SOD CONFLICTS DETAILS (navigate from "SoD Conflicts" tile)
+        // GET /SodConflictdataSet?$filter=Sysid eq '<System>'
+        // ------------------------------------------------------------
+        _getConflictsModel: function () {
+            var oCm = this.getView().getModel("conflictsModel");
+
+            if (!oCm) {
+                oCm = new JSONModel({
+                    items: [],
+                    count: 0,
+                    subtitle: ""
+                });
+
+                this.getView().setModel(oCm, "conflictsModel");
+            }
+
+            return oCm;
+        },
+
+        _mapConflict: function (o, i) {
+            var F = SODCONFLICT.fields;
+            var sCode = String(o[F.criticality] || "").trim();
+            var oCrit = SODCONFLICT.criticality[sCode.toUpperCase()] ||
+                { text: sCode, state: "None" };
+
+            return {
+                no: String(i + 1),
+                riskId: o[F.riskId] || "",
+                riskDesc: o[F.riskDesc] || "",
+                module: o[F.module] || "",
+                leftTcode: o[F.leftTcode] || "",
+                leftDesc: o[F.leftDesc] || "",
+                rightTcode: o[F.rightTcode] || "",
+                rightDesc: o[F.rightDesc] || "",
+                criticality: oCrit.text,
+                state: oCrit.state,
+                area: o[F.area] || "",
+                system: o[F.system] || ""
+            };
+        },
+
+        onConflictsPress: function () {
+            var oModel = this.getOwnerComponent().getModel("sodModel") ||
+                this.getView().getModel("sodModel");
+
+            if (!oModel) {
+                MessageToast.show("sodModel not found in manifest.json");
+                return;
+            }
+
+            var aFilters = SODCONFLICT.filters.map(function (f) {
+                return new Filter(
+                    f.path,
+                    FilterOperator.EQ,
+                    this._sodVal(f.id)
+                );
+            }.bind(this));
+
+            var oCm = this._getConflictsModel();
+            oCm.setData({
+                items: [],
+                count: 0,
+                subtitle: "System: " + this._sodVal("sodSelSystem")
+            });
+
+            // navigate: hide SoD main, show Conflicts details
+            this.byId("sodContent").setVisible(false);
+            var oDetail = this.byId("sodConflictsContent");
+            oDetail.setVisible(true);
+            oDetail.setBusy(true);
+
+            oModel.read(SODCONFLICT.entitySet, {
+                filters: aFilters,
+
+                success: function (oData) {
+                    oDetail.setBusy(false);
+
+                    var aRes = (oData && oData.results) || [];
+                    console.log("SodConflicts details response:", aRes);
+
+                    var aRows = aRes.map(this._mapConflict.bind(this));
+
+                    oCm.setProperty("/items", aRows);
+                    oCm.setProperty("/count", aRows.length);
+                }.bind(this),
+
+                error: function (oErr) {
+                    oDetail.setBusy(false);
+
+                    console.error("SodConflicts details read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load SoD Conflicts (HTTP " +
+                        ((oErr && oErr.statusCode) || "?") + ")"
+                    );
+                }
+            });
+        },
+
+        onConflictsBack: function () {
+            this.byId("sodConflictsContent").setVisible(false);
+            this.byId("sodContent").setVisible(true);
         },
 
         // HIGH RISK ACCESS COUNT
@@ -2062,6 +2268,28 @@ sap.ui.define([
                     { status: "Not Applicable", count: 18 }
                 ]
             }), "auditEvidenceModel");
+
+            // ITGC AUDIT REGISTER
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { no: "1", id: "AUD-008", title: "User Access Review", framework: "SOX / ICFR", scope: "FI, MM, SD", owner: "SAP Security", start: "01 Oct 2026", end: "10 Oct 2026", status: "Completed", state: "Success", findings: 4 },
+                    { no: "2", id: "AUD-009", title: "Privileged Access Review", framework: "SOX / ICFR", scope: "Basis, Security", owner: "GRC Team", start: "06 Oct 2026", end: "15 Oct 2026", status: "Completed", state: "Success", findings: 2 },
+                    { no: "3", id: "AUD-010", title: "Change Management Audit", framework: "SOX / ICFR", scope: "CTS, Transport", owner: "IT Operations", start: "10 Oct 2026", end: "20 Oct 2026", status: "In Progress", state: "Information", findings: 5 },
+                    { no: "4", id: "AUD-011", title: "IT Operations Audit", framework: "SOX / ICFR", scope: "Basis, Job, Backup", owner: "Infrastructure", start: "15 Oct 2026", end: "25 Oct 2026", status: "In Progress", state: "Information", findings: 6 },
+                    { no: "5", id: "AUD-012", title: "Interface Controls Review", framework: "SOX / ICFR", scope: "IDoc, API, EDI", owner: "IT Compliance", start: "20 Oct 2026", end: "30 Oct 2026", status: "Planned", state: "Information", findings: 3 }
+                ]
+            }), "auditRegModel");
+
+            // TOP OPEN FINDINGS & ACTIONS
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { no: "1", id: "FN-1025", issue: "Privileged access not reviewed for critical roles", severity: "Critical", sevState: "Error", owner: "SAP Security", due: "27 Oct 2026", status: "Open", statusState: "Information" },
+                    { no: "2", id: "FN-1038", issue: "Missing change approval for prod transport", severity: "High", sevState: "Warning", owner: "IT Operations", due: "29 Oct 2026", status: "Overdue", statusState: "Error" },
+                    { no: "3", id: "FN-1041", issue: "Emergency access logs not reviewed", severity: "High", sevState: "Warning", owner: "GRC Team", due: "29 Oct 2026", status: "In Progress", statusState: "Information" },
+                    { no: "4", id: "FN-1043", issue: "Failed backup evidence for production system", severity: "Medium", sevState: "Warning", owner: "Infrastructure", due: "30 Oct 2026", status: "In Review", statusState: "Information" },
+                    { no: "5", id: "FN-1046", issue: "Interface monitoring gap (IDoc/API not tracked)", severity: "Medium", sevState: "Warning", owner: "Basis Team", due: "01 Nov 2026", status: "Open", statusState: "Information" }
+                ]
+            }), "auditTopModel");
         },
 
         _setupAuditCharts: function () {
@@ -2570,6 +2798,10 @@ sap.ui.define([
             this._show("riskAssessmentContent", sKey === "risk");
             this._show("sodContent", sKey === "security");
 
+            // SoD Conflicts details view always closes when tab changes
+            this.byId("sodConflictsContent")
+                .setVisible(false);
+
             // New Users details view always closes when tab changes
             this._show("sodNewUsersContent", false);
 
@@ -2618,6 +2850,7 @@ sap.ui.define([
             this._sSignature = "";
             this._layoutTabs();
         }
+        
 
     });
 });

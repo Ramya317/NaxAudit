@@ -17,7 +17,7 @@ server:
           url: https://ui5.sap.com
         backend:
           - path: /sap
-            url: http://shd:8011
+            url: http://183.82.103.80:8011
             destination: SHD
     - name: fiori-tools-appreload
       afterMiddleware: compression

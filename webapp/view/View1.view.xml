@@ -1038,11 +1038,12 @@
                                   search="onSodSearch">
                         <fb:filterGroupItems>
 
+                            <!-- System key = backend Sysid value (SHD) -->
                             <fb:FilterGroupItem id="sodFiSystem" groupName="G1" name="sodSystem"
                                                 label="System" visibleInFilterBar="true">
                                 <fb:control>
-                                    <Select id="sodSelSystem" selectedKey="*">
-                                        <core:Item id="sodSystemAll" key="*" text="S/4HANA PRD"/>
+                                    <Select id="sodSelSystem" selectedKey="SHD">
+                                        <core:Item id="sodSystemAll" key="SHD" text="SHD"/>
                                     </Select>
                                 </fb:control>
                             </fb:FilterGroupItem>
@@ -1114,7 +1115,7 @@
                         class="auditBoldTiles">
 
                         <!-- 1. Total Users -->
-                        <GenericTile id="sodTileTotal" header="Total Users"
+                        <GenericTile id="sodTileTotal" header="Total Users" press="onUserTilePress"
                                      frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcTotal">
                                 <HBox id="sodBoxTotal" alignItems="Center">
@@ -1127,7 +1128,7 @@
                         </GenericTile>
 
                         <!-- 2. Active Users -->
-                        <GenericTile id="sodTileActive" header="Active Users"
+                        <GenericTile id="sodTileActive" header="Active Users" press="onUserTilePress"
                                      frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcActive">
                                 <HBox id="sodBoxActive" alignItems="Center">
@@ -1141,7 +1142,7 @@
                         </GenericTile>
 
                         <!-- 3. Dormant Users -->
-                        <GenericTile id="sodTileDormant" header="Dormant Users"
+                        <GenericTile id="sodTileDormant" header="Dormant Users" press="onUserTilePress"
                                      frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcDormant">
                                 <HBox id="sodBoxDormant" alignItems="Center">
@@ -1155,7 +1156,7 @@
                         </GenericTile>
 
                         <!-- 4. Terminated Users -->
-                        <GenericTile id="sodTileTerminated" header="Terminated (Not Disabled)"
+                        <GenericTile id="sodTileTerminated" header="Terminated (Not Disabled)" press="onUserTilePress"
                                      frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcTerminated">
                                 <HBox id="sodBoxTerminated" alignItems="Center">
@@ -1182,7 +1183,7 @@
                         </GenericTile>
 
                         <!-- 6. SoD Conflicts -->
-                        <GenericTile id="sodTileConflicts" header="SoD Conflicts"
+                        <GenericTile id="sodTileConflicts" header="SoD Conflicts" 
                                      frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcConflicts">
                                 <HBox id="sodBoxConflicts" alignItems="Center">
@@ -1437,6 +1438,61 @@
                                         <Text id="nuCFrom" text="{newUsersModel>validFrom}"/>
                                         <Text id="nuCTo" text="{newUsersModel>validTo}"/>
                                         <Text id="nuCSys" text="{newUsersModel>system}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+                    </Panel>
+                </VBox>
+
+                <!-- SOD : CONFLICTS DETAILS (navigated view) -->
+                <VBox id="sodConflictsContent" visible="false" width="auto"
+                      class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                    <FlexBox id="cfHeader" alignItems="Center" class="sapUiSmallMarginBottom">
+                        <Button id="cfBackBtn" icon="sap-icon://nav-back" type="Transparent"
+                                tooltip="Back" press="onConflictsBack"/>
+                        <VBox id="cfHeadingBox" class="sapUiSmallMarginBegin">
+                            <Title id="cfTitle" level="H3" class="customHeading"
+                                   text="{= 'SoD Conflicts (' + ${conflictsModel>/count} + ')' }"/>
+                            <Text id="cfSubtitle" text="{conflictsModel>/subtitle}"/>
+                        </VBox>
+                    </FlexBox>
+
+                    <Panel id="cfPanel" width="100%">
+                        <Table id="cfTable" width="100%"
+                               items="{conflictsModel>/items}"
+                               growing="true" growingThreshold="50"
+                               class="sapUiSizeCompact"
+                               noDataText="No SoD conflicts found for the selected system">
+                            <columns>
+                                <Column id="cfColNo" width="4%"><Text id="cfHNo" text="#"/></Column>
+                                <Column id="cfColRisk" width="8%"><Text id="cfHRisk" text="Risk ID"/></Column>
+                                <Column id="cfColDesc" width="20%"><Text id="cfHDesc" text="Risk Description"/></Column>
+                                <Column id="cfColModule" width="8%"><Text id="cfHModule" text="Module"/></Column>
+                                <Column id="cfColLeft" width="8%"><Text id="cfHLeft" text="Left T-Code"/></Column>
+                                <Column id="cfColLeftD" width="11%"><Text id="cfHLeftD" text="Left T-Code Description"/></Column>
+                                <Column id="cfColRight" width="8%"><Text id="cfHRight" text="Right T-Code"/></Column>
+                                <Column id="cfColRightD" width="11%"><Text id="cfHRightD" text="Right T-Code Description"/></Column>
+                                <Column id="cfColCrit" width="8%"><Text id="cfHCrit" text="Criticality"/></Column>
+                                <Column id="cfColArea" width="8%"><Text id="cfHArea" text="Processing Area"/></Column>
+                                <Column id="cfColSys" width="6%"><Text id="cfHSys" text="System"/></Column>
+                            </columns>
+                            <items>
+                                <ColumnListItem id="cfItem">
+                                    <cells>
+                                        <Text id="cfCNo" text="{conflictsModel>no}"/>
+                                        <Text id="cfCRisk" text="{conflictsModel>riskId}"/>
+                                        <Text id="cfCDesc" text="{conflictsModel>riskDesc}"/>
+                                        <Text id="cfCModule" text="{conflictsModel>module}"/>
+                                        <Text id="cfCLeft" text="{conflictsModel>leftTcode}"/>
+                                        <Text id="cfCLeftD" text="{conflictsModel>leftDesc}"/>
+                                        <Text id="cfCRight" text="{conflictsModel>rightTcode}"/>
+                                        <Text id="cfCRightD" text="{conflictsModel>rightDesc}"/>
+                                        <ObjectStatus id="cfCCrit" text="{conflictsModel>criticality}"
+                                                      state="{conflictsModel>state}" inverted="true"/>
+                                        <Text id="cfCArea" text="{conflictsModel>area}"/>
+                                        <Text id="cfCSys" text="{conflictsModel>system}"/>
                                     </cells>
                                 </ColumnListItem>
                             </items>
@@ -1932,6 +1988,94 @@
                                           class="sapUiTinyMarginBegin"/>
                                 </HBox>
                             </VBox>
+                        </VBox>
+
+                    </FlexBox>
+
+                    <!-- NEW ROW : ITGC AUDIT REGISTER | TOP OPEN FINDINGS & ACTIONS -->
+                    <FlexBox id="auditRegFindRow" renderType="Bare" class="auditChartRow">
+
+                        <!-- ITGC AUDIT REGISTER -->
+                        <VBox id="auditRegContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditRegTitle" text="ITGC Audit Register"
+                                   level="H4" class="auditChartTitle"/>
+
+                            <Table id="auditRegTable" width="100%"
+                                   items="{auditRegModel>/items}"
+                                   class="sapUiSizeCompact">
+                                <columns>
+                                    <Column id="arColNo" width="4%"><Text id="arHNo" text="#"/></Column>
+                                    <Column id="arColId" width="9%"><Text id="arHId" text="Audit ID"/></Column>
+                                    <Column id="arColTitle" width="19%"><Text id="arHTitle" text="Audit Title"/></Column>
+                                    <Column id="arColFw" width="10%"><Text id="arHFw" text="Framework"/></Column>
+                                    <Column id="arColScope" width="12%"><Text id="arHScope" text="Scope / Modules"/></Column>
+                                    <Column id="arColOwner" width="12%"><Text id="arHOwner" text="Owner"/></Column>
+                                    <Column id="arColStart" width="10%"><Text id="arHStart" text="Start Date"/></Column>
+                                    <Column id="arColEnd" width="10%"><Text id="arHEnd" text="End Date"/></Column>
+                                    <Column id="arColStatus" width="9%"><Text id="arHStatus" text="Status"/></Column>
+                                    <Column id="arColFind" width="5%" hAlign="Center"><Text id="arHFind" text="Findings"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem id="arItem">
+                                        <cells>
+                                            <Text id="arCNo" text="{auditRegModel>no}"/>
+                                            <Text id="arCId" text="{auditRegModel>id}"/>
+                                            <Text id="arCTitle" text="{auditRegModel>title}"/>
+                                            <Text id="arCFw" text="{auditRegModel>framework}"/>
+                                            <Text id="arCScope" text="{auditRegModel>scope}"/>
+                                            <Text id="arCOwner" text="{auditRegModel>owner}"/>
+                                            <Text id="arCStart" text="{auditRegModel>start}"/>
+                                            <Text id="arCEnd" text="{auditRegModel>end}"/>
+                                            <ObjectStatus id="arCStatus" text="{auditRegModel>status}"
+                                                          state="{auditRegModel>state}" inverted="true"/>
+                                            <Text id="arCFind" text="{auditRegModel>findings}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                            <HBox id="auditRegFooter" justifyContent="End" class="sapUiSmallMarginTop">
+                                <Link id="auditRegViewAll" text="View All ITGC Audits (12) →"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- TOP OPEN FINDINGS & ACTIONS -->
+                        <VBox id="auditTopContainer" renderType="Bare" class="auditChartCard">
+                            <Title id="auditTopTitle" text="Top Open Findings &amp; Actions"
+                                   level="H4" class="auditChartTitle"/>
+
+                            <Table id="auditTopTable" width="100%"
+                                   items="{auditTopModel>/items}"
+                                   class="sapUiSizeCompact">
+                                <columns>
+                                    <Column id="atColNo" width="4%"><Text id="atHNo" text="#"/></Column>
+                                    <Column id="atColId" width="11%"><Text id="atHId" text="Finding ID"/></Column>
+                                    <Column id="atColIssue" width="31%"><Text id="atHIssue" text="Finding / Issue"/></Column>
+                                    <Column id="atColSev" width="11%"><Text id="atHSev" text="Severity"/></Column>
+                                    <Column id="atColOwner" width="14%"><Text id="atHOwner" text="Owner"/></Column>
+                                    <Column id="atColDue" width="15%"><Text id="atHDue" text="Due Date"/></Column>
+                                    <Column id="atColStatus" width="14%"><Text id="atHStatus" text="Status"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem id="atItem">
+                                        <cells>
+                                            <Text id="atCNo" text="{auditTopModel>no}"/>
+                                            <Text id="atCId" text="{auditTopModel>id}"/>
+                                            <Text id="atCIssue" text="{auditTopModel>issue}"/>
+                                            <ObjectStatus id="atCSev" text="{auditTopModel>severity}"
+                                                          state="{auditTopModel>sevState}"/>
+                                            <Text id="atCOwner" text="{auditTopModel>owner}"/>
+                                            <Text id="atCDue" text="{auditTopModel>due}"/>
+                                            <ObjectStatus id="atCStatus" text="{auditTopModel>status}"
+                                                          state="{auditTopModel>statusState}" inverted="true"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+
+                            <HBox id="auditTopFooter" justifyContent="End" class="sapUiSmallMarginTop">
+                                <Link id="auditTopViewAll" text="View All Findings (24) →"/>
+                            </HBox>
                         </VBox>
 
                     </FlexBox>
