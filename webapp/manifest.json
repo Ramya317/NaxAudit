@@ -139,7 +139,14 @@
           "target": [
             "TargetView3"
           ]
-        }
+        },
+        {
+    "name": "RouteNewUsers",
+    "pattern": "NewUsers",
+    "target": [
+        "TargetNewUsers"
+    ]
+}
       ],
       "targets": {
         "TargetView1": {
@@ -176,7 +183,14 @@
           "clearControlAggregation": false,
           "viewId": "View3",
           "viewName": "View3"
-        }
+        },
+        "TargetNewUsers": {
+    "viewType": "XML",
+    "transition": "slide",
+    "clearControlAggregation": false,
+    "viewId": "NewUsers",
+    "viewName": "NewUsers"
+}
       }
     },
     "rootView": {

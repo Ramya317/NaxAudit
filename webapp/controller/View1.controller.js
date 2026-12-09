@@ -9,14 +9,6 @@ function pick(o, aNames) {
     return "";
 }
 
-// New-user status -> ObjectStatus state
-function newUserState(sStatus) {
-    if (sStatus === "Active") {
-        return "Success";
-    }
-    return sStatus === "Deleted" ? "Error" : "None";
-}
-
 // "1,210" / "1210" / 1210 -> 1210
 function licToNum(v) {
     var n = Number.parseFloat(
@@ -902,7 +894,6 @@ sap.ui.define([
             this.byId("monitoringContent").setVisible(false);
             this.byId("riskAssessmentContent").setVisible(false);
             this.byId("sodContent").setVisible(false);
-            this.byId("sodNewUsersContent").setVisible(false);
             this.byId("auditContent").setVisible(false);
 
             // Audit Management date range (01.10.2026 - 31.12.2026)
@@ -1019,12 +1010,6 @@ sap.ui.define([
                 total: 0
             }), "sodExcModel");
 
-            // NEW USERS DETAILS MODEL
-            this.getView().setModel(new JSONModel({
-                items: [],
-                count: 0,
-                rangeText: ""
-            }), "newUsersModel");
 
             this._setupCharts();
             this._setupRiskModels();
@@ -1152,6 +1137,9 @@ sap.ui.define([
                 console.error("sodModel is not available");
                 return;
             }
+
+            // Tab first-open load and the Go button both come through here
+            this._bSodLoaded = true;
 
             var aOptDate = this._getUserDateFilters();
             var aDateFilters = this._getSodDateFilters();
@@ -1764,91 +1752,18 @@ sap.ui.define([
         // NEW USERS DETAILS (navigate from "New User Requests" row)
         // ------------------------------------------------------------
         onNewUsersPress: function () {
-            var oModel = this.getOwnerComponent().getModel("sodModel") ||
-                this.getView().getModel("sodModel");
-
-            if (!oModel) {
-                MessageToast.show("sodModel not found in manifest.json");
-                return;
-            }
-
-            // Date range: user selected range, else default range
-            var aDateFilters = this._getSodDateFilters();
-
-            var aFilters = [
-                new Filter("System", FilterOperator.EQ, this._sodVal("sodSelSystem")),
-                new Filter("CompanyCode", FilterOperator.EQ, this._sodVal("sodSelCompany")),
-                new Filter("Usertype", FilterOperator.EQ, this._sodVal("sodSelUserType")),
-                new Filter("Userstatus", FilterOperator.EQ, this._sodVal("sodSelUserStatus"))
-            ].concat(aDateFilters);
-
+            this._getSodDateFilters();
             var oRange = this.byId("sodDateRange");
             var oFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy" });
-
-            var oNuModel = this.getView().getModel("newUsersModel");
-            oNuModel.setData({
-                items: [],
-                count: 0,
-                rangeText: "Date Range: " +
-                    oFmt.format(oRange.getDateValue()) + " – " +
-                    oFmt.format(oRange.getSecondDateValue())
-            });
-
-            // navigate: hide SoD main, show New Users details
-            this.byId("sodContent").setVisible(false);
-            var oDetail = this.byId("sodNewUsersContent");
-            oDetail.setVisible(true);
-            oDetail.setBusy(true);
-
-            oModel.read("/NewUsersDetailsSet", {
-                filters: aFilters,
-
-                success: function (oData) {
-                    oDetail.setBusy(false);
-
-                    var aRes = oData?.results || [];
-                    console.log("NewUsersDetails response:", aRes);
-
-                    var aRows = aRes.map(function (o, i) {
-                        var sName = ((o.Firstname || "") + " " + (o.Lastname || "")).trim();
-                        var sStatus = o.Userstatus || "";
-
-                        return {
-                            no: String(i + 1),
-                            userId: o.Userid || "",
-                            name: sName,
-                            email: o.Emailaddress || "",
-                            status: sStatus,
-                            state: newUserState(sStatus),
-                            userType: o.Usertype || "",
-                            department: o.Department || "",
-                            createdOn: o.Createdon || "",
-                            validFrom: o.Validfrom || "",
-                            validTo: o.Validto || "",
-                            system: o.System || ""
-                        };
-                    });
-
-                    oNuModel.setProperty("/items", aRows);
-                    oNuModel.setProperty("/count", aRows.length);
-                },
-
-                error: function (oErr) {
-                    oDetail.setBusy(false);
-
-                    console.error("NewUsersDetails read failed:", oErr);
-
-                    MessageToast.show(
-                        "Failed to load New Users (HTTP " +
-                        (oErr?.statusCode || "?") + ")"
-                    );
-                }
-            });
-        },
-
-        onNewUsersBack: function () {
-            this.byId("sodNewUsersContent").setVisible(false);
-            this.byId("sodContent").setVisible(true);
+            this.getOwnerComponent().setModel(new JSONModel({
+                System: this._sodVal("sodSelSystem"),
+                CompanyCode: this._sodVal("sodSelCompany"),
+                Usertype: this._sodVal("sodSelUserType"),
+                Userstatus: this._sodVal("sodSelUserStatus"),
+                DateFrom: oFmt.format(oRange.getDateValue()),
+                DateTo: oFmt.format(oRange.getSecondDateValue())
+            }), "newUsersNav");
+            this.getOwnerComponent().getRouter().navTo("RouteNewUsers");
         },
 
         // ============================================================
@@ -2802,8 +2717,6 @@ sap.ui.define([
             this.byId("sodConflictsContent")
                 .setVisible(false);
 
-            // New Users details view always closes when tab changes
-            this._show("sodNewUsersContent", false);
 
             this._show("auditContent", sKey === "audit");
 
@@ -2819,7 +2732,11 @@ sap.ui.define([
                 this._loadRisk();
             }
 
-            // Backend calls happen only when Go is pressed.
+            // SAP Security & SoD: load once on first open with the default filters.
+            // After that, Go reloads the data with the filters / date range chosen.
+            if (sKey === "security" && !this._bSodLoaded) {
+                this._loadSodData();
+            }
         },
 
         onMorePress: function (oEvent) {

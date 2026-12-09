@@ -1,0 +1,141 @@
+
+<mvc:View
+    controllerName="project1.controller.NewUsers"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <Page id="newUsersPage"
+          title="Assurance Command Center"
+          showNavButton="true"
+          navButtonPress="onNewUsersBack">
+
+        <content>
+
+            <VBox id="sodNewUsersContent"
+                  width="auto"
+                  class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                <FlexBox id="nuHeader"
+                         alignItems="Center"
+                         class="sapUiSmallMarginBottom">
+
+                    <VBox id="nuHeadingBox"
+                          class="sapUiSmallMarginBegin">
+
+                        <Title id="nuTitle"
+                               level="H3"
+                               class="customHeading"
+                               text="{= 'New Users (' + ${newUsersModel>/count} + ')' }"/>
+
+                        <Text id="nuSubtitle"
+                              text="{newUsersModel>/rangeText}"/>
+
+                    </VBox>
+
+                </FlexBox>
+
+                <Panel id="nuPanel" width="100%">
+
+                    <Table id="nuTable"
+                           width="100%"
+                           items="{newUsersModel>/items}"
+                           growing="true"
+                           growingThreshold="50"
+                           class="sapUiSizeCompact"
+                           noDataText="No users found for the selected filters">
+
+                        <columns>
+
+                            <Column id="nuColNo" width="4%">
+                                <Text text="#"/>
+                            </Column>
+
+                            <Column id="nuColId" width="10%">
+                                <Text text="User ID"/>
+                            </Column>
+
+                            <Column id="nuColName" width="14%">
+                                <Text text="User Name"/>
+                            </Column>
+
+                            <Column id="nuColMail" width="19%">
+                                <Text text="Email"/>
+                            </Column>
+
+                            <Column id="nuColStatus" width="8%">
+                                <Text text="Status"/>
+                            </Column>
+
+                            <Column id="nuColType" width="8%">
+                                <Text text="User Type"/>
+                            </Column>
+
+                            <Column id="nuColDept" width="8%">
+                                <Text text="Department"/>
+                            </Column>
+
+                            <Column id="nuColCreated" width="9%">
+                                <Text text="Created On"/>
+                            </Column>
+
+                            <Column id="nuColFrom" width="9%">
+                                <Text text="Valid From"/>
+                            </Column>
+
+                            <Column id="nuColTo" width="9%">
+                                <Text text="Valid To"/>
+                            </Column>
+
+                            <Column id="nuColSys" width="6%">
+                                <Text text="System"/>
+                            </Column>
+
+                        </columns>
+
+                        <items>
+
+                            <ColumnListItem id="nuItem">
+
+                                <cells>
+
+                                    <Text text="{newUsersModel>no}"/>
+
+                                    <Text text="{newUsersModel>userId}"/>
+
+                                    <Text text="{newUsersModel>name}"/>
+
+                                    <Text text="{newUsersModel>email}"/>
+
+                                    <ObjectStatus
+                                        text="{newUsersModel>status}"
+                                        state="{newUsersModel>state}"/>
+
+                                    <Text text="{newUsersModel>userType}"/>
+
+                                    <Text text="{newUsersModel>department}"/>
+
+                                    <Text text="{newUsersModel>createdOn}"/>
+
+                                    <Text text="{newUsersModel>validFrom}"/>
+
+                                    <Text text="{newUsersModel>validTo}"/>
+
+                                    <Text text="{newUsersModel>system}"/>
+
+                                </cells>
+
+                            </ColumnListItem>
+
+                        </items>
+
+                    </Table>
+
+                </Panel>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>
