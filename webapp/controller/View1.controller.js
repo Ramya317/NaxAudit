@@ -2728,12 +2728,9 @@ sap.ui.define([
             this.byId("sodConflictsContent")
                 .setVisible(false);
 
-<<<<<<< HEAD
             this.byId("auditContent")
                 .setVisible(sKey === "audit");
             this.byId("ReportsContent").setVisible(sKey === "reports");
-=======
->>>>>>> 67cdbe8bda7a3b4fd3e431f3900b9a4003640cec
 
             this._show("auditContent", sKey === "audit");
 
@@ -2779,17 +2776,12 @@ sap.ui.define([
         },
 
         _onMoreItem: function (sKey) {
-            this._selectTab(sKey);
+                this._selectTab(sKey);
 
-            this._sSignature = "";
-            this._layoutTabs();
-<<<<<<< HEAD
+                this._sSignature = "";
+                this._layoutTabs();
         },
-=======
-        }
-        
->>>>>>> 67cdbe8bda7a3b4fd3e431f3900b9a4003640cec
-
+    
         // SOC By Pravallika
         // ============================================================
         // REPORTS TAB – ROW 3 CHARTS

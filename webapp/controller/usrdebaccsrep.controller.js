@@ -1,31 +1,77 @@
+
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
-    "sap/ui/model/Sorter",
-    "sap/ui/core/format/DateFormat",
-    "sap/m/MessageBox",
-    "sap/ui/export/Spreadsheet",
-    "sap/ui/export/library"
-], function (Controller, JSONModel, Filter, FilterOperator, Sorter, DateFormat, MessageBox, Spreadsheet, exportLibrary) {
+    "sap/m/MessageBox"
+], function (Controller, JSONModel, Filter, FilterOperator, MessageBox) {
     "use strict";
 
     return Controller.extend("naxverity.controller.usrdebaccsrep", {
 
-        onInit: function () {
+        // Initialize
+       onInit: function () {
+
+            var oSodModel = this.getOwnerComponent().getModel("sodModel");
+
+            if (!oSodModel) {
+                MessageBox.error("SOD OData model not found.");
+                return;
+            }
+
+            // Set OData model as default model for the view
+            this.getView().setModel(oSodModel);
+
+            // Load chart and KPI data
             this._loadDebuggerUserTypeChart();
             this._loadDebuggerDistributionData();
             this._loadDebuggerKpiData();
-        },
-        _loadDebuggerUserTypeChart: function () {
 
+            // Bind SmartTable after metadata is loaded
+            oSodModel.metadataLoaded().then(function () {
+
+                var oSmartTable = this.byId("debuggerSmartTable");
+
+                if (oSmartTable) {
+                    console.log("SmartTable metadata loaded");
+                    oSmartTable.rebindTable();
+                }
+
+            }.bind(this));
+        },
+
+        // Set Busy State for Individual Controls
+        _setBusy: function (sControlId, bBusy) {
+            var oControl = this.byId(sControlId);
+
+            if (oControl) {
+                oControl.setBusy(bBusy);
+            }
+        },
+
+        // Get OData Model
+        _getSodModel: function () {
             var oModel = this.getOwnerComponent().getModel("sodModel");
 
             if (!oModel) {
                 MessageBox.error("OData model 'sodModel' not found.");
+                return null;
+            }
+
+            return oModel;
+        },
+
+        // Load User Type Chart Data
+        _loadDebuggerUserTypeChart: function () {
+
+            var oModel = this._getSodModel();
+
+            if (!oModel) {
                 return;
             }
+
+            this._setBusy("riskCategoryChart", true);
 
             var aFilters = [
                 new Filter("CompanyCode", FilterOperator.EQ, "*"),
@@ -47,23 +93,33 @@ sap.ui.define([
                         };
                     });
 
-                    // Create JSON model only after successful OData response
                     this.getView().setModel(
                         new JSONModel({
                             items: aItems
                         }),
                         "debuggerRiskModel"
                     );
+
                     this._configureUserTypeChart();
+
+                    this._setBusy("riskCategoryChart", false);
+
                 }.bind(this),
 
                 error: function (oError) {
+
                     console.error("Debugger User Type Error:", oError);
+
+                    this._setBusy("riskCategoryChart", false);
+
                     MessageBox.error("Unable to load debugger user type data.");
-                }
+
+                }.bind(this)
+
             });
         },
-        // Configure Users by User Type Chart
+
+        // Configure User Type Chart
         _configureUserTypeChart: function () {
 
             var oVizFrame = this.byId("riskCategoryChart");
@@ -80,22 +136,6 @@ sap.ui.define([
                     visible: false,
                     position: "right"
                 },
-                // valueAxis: {
-                //     title: {
-                //         visible: true,
-                //         text: "Users"
-                //     },
-                //     scale: {
-                //         fixedRange: true,
-                //         minValue: 0
-                //     }
-                // },
-                // categoryAxis: {
-                //     title: {
-                //         visible: true,
-                //         text: "Risk Category"
-                //     }
-                //},
                 plotArea: {
                     dataLabel: {
                         visible: true,
@@ -103,16 +143,18 @@ sap.ui.define([
                     }
                 }
             });
-
         },
+
+        // Load Debugger Distribution Data
         _loadDebuggerDistributionData: function () {
 
-            var oModel = this.getOwnerComponent().getModel("sodModel");
+            var oModel = this._getSodModel();
 
             if (!oModel) {
-                MessageBox.error("OData model 'sodModel' not found.");
                 return;
             }
+
+            this._setBusy("debuggerDistributionChart", true);
 
             oModel.read("/DebugUserSummarySet", {
 
@@ -134,18 +176,31 @@ sap.ui.define([
 
                     this._configureDebuggerDistributionChart();
 
+                    this._setBusy("debuggerDistributionChart", false);
+
                 }.bind(this),
 
                 error: function (oError) {
+
                     console.error("Debugger Distribution Error:", oError);
+
+                    this._setBusy("debuggerDistributionChart", false);
+
                     MessageBox.error("Unable to load debugger distribution data.");
-                }
+
+                }.bind(this)
+
             });
         },
+
+        // Configure Distribution Chart
         _configureDebuggerDistributionChart: function () {
+
             var oVizFrame = this.byId("debuggerDistributionChart");
 
-            if (!oVizFrame) return;
+            if (!oVizFrame) {
+                return;
+            }
 
             oVizFrame.setVizProperties({
                 title: {
@@ -163,14 +218,27 @@ sap.ui.define([
                 }
             });
         },
+
+        // Load KPI Data
         _loadDebuggerKpiData: function () {
 
-            var oModel = this.getOwnerComponent().getModel("sodModel");
+            var oModel = this._getSodModel();
 
             if (!oModel) {
-                MessageBox.error("OData model 'sodModel' not found.");
                 return;
             }
+
+            // Show individual busy indicators for all KPI tiles
+            var aKpiTileIds = [
+                "totalUsersTile",
+                "withDebugUsersTile",
+                "withoutDebugUsersTile",
+                "otherDebugUsersTile"
+            ];
+
+            aKpiTileIds.forEach(function (sId) {
+                this._setBusy(sId, true);
+            }.bind(this));
 
             oModel.read("/DebugUserSummarySet", {
 
@@ -189,10 +257,10 @@ sap.ui.define([
 
                         var iCount = Number(oItem.UserCount) || 0;
 
-                        // Total users - sum of all categories
+                        // Calculate total users
                         oKpiData.TotalUsers += iCount;
 
-                        // Category-wise counts
+                        // Calculate category-wise users
                         switch (oItem.Category) {
 
                             case "WITH_DEBUG":
@@ -215,13 +283,47 @@ sap.ui.define([
                         "debuggerKpiModel"
                     );
 
+                    // Hide individual KPI busy indicators
+                    aKpiTileIds.forEach(function (sId) {
+                        this._setBusy(sId, false);
+                    }.bind(this));
+
                 }.bind(this),
 
                 error: function (oError) {
+
                     console.error("Debugger KPI Error:", oError);
+
+                    // Hide individual KPI busy indicators
+                    aKpiTileIds.forEach(function (sId) {
+                        this._setBusy(sId, false);
+                    }.bind(this));
+
                     MessageBox.error("Unable to load debugger KPI data.");
-                }
+
+                }.bind(this)
+
             });
+        },
+        onSmartTableInit: function (oEvent) {
+
+            var oSmartTable = oEvent.getSource();
+
+            var oTable = oSmartTable.getTable();
+
+            if (oTable) {
+                oTable.setSelectionMode("Multi");
+            }
+
+        },
+
+        onBeforeRebindTable: function (oEvent) {
+
+            var oBindingParams = oEvent.getParameter("bindingParams");
+
+            console.log("SmartTable binding parameters:", oBindingParams);
+
         }
+
     });
 });
