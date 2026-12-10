@@ -3,80 +3,137 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
-    "sap/ui/model/Sorter",
     "sap/ui/core/format/DateFormat",
     "sap/m/MessageBox",
-    "sap/ui/export/Spreadsheet",
-    "sap/ui/export/library"
-], function (Controller, JSONModel, Filter, FilterOperator, Sorter, DateFormat, MessageBox, Spreadsheet, exportLibrary) {
+    "sap/m/MessageToast"
+], function (Controller, JSONModel, Filter, FilterOperator, DateFormat, MessageBox, MessageToast) {
     "use strict";
 
-    var PAGE_SIZE = 25;
     var ODATA_MODEL = "sodModel";   // model name from manifest.json
+
+    var KPI_TILE_IDS = [
+        "totalPOItemsTile",
+        "fullyMatchedTile",
+        "pendingMatchTile",
+        "exceptionsTile",
+        "blockedInvoicesTile"
+    ];
 
     return Controller.extend("naxverity.controller.threwaymatchrep", {
 
+        /* ================= LIFECYCLE ================= */
+
         onInit: function () {
-            // JSON model used by the table: rows="{matchModel>/items}"
-            this.getView().setModel(new JSONModel({ items: [], total: 0 }), "matchModel");
-
-            this._iSkip = 0;
-            this._iTotal = 0;
-            this._bLoading = false;
-            this._oSorter = new Sorter("AgingDays", true);   // $orderby=AgingDays desc
-
-            // service date format: dd.MM.yyyy
-            this._oDateFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy" });
-            this._oDisplayFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy", UTC: true });
-
-            // Load KPI tiles
-            this._loadThreeWayMatchKPIs();
-            // this._loadPoMatch();
-            this._loadExceptionReasonChart();
-
-            // load table data once the service metadata is ready
             var oModel = this._getODataModel();
-            if (oModel) {
-                oModel.metadataLoaded().then(function () {
-                    this._loadMatchItems(true);
-                }.bind(this));
-            } else {
-                MessageBox.error("OData model '" + ODATA_MODEL + "' not found. Check manifest.json.");
-            }
-        },
-
-        _loadThreeWayMatchKPIs: function () {
-
-            var oModel = this._getODataModel();
-            var oView = this.getView();
 
             if (!oModel) {
-                MessageBox.error(
-                    "OData model '" + ODATA_MODEL + "' not found."
-                );
+                MessageBox.error("OData model '" + ODATA_MODEL + "' not found. Check manifest.json.");
                 return;
             }
 
-            // Initialize KPI JSON Model
-            var oKpiModel = new JSONModel({
-                TotalItems: 0,
-                MatchedItems: 0,
-                PendingItems: 0,
-                ExceptionItems: 0,
-                BlockedValue: "0.00"
+            // SmartTable binds to the view's default model
+            this.getView().setModel(oModel);
+
+            // service date format: dd.MM.yyyy
+            this._oDateFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy" });
+
+            // Initial JSON models (so bindings don't fail before data arrives)
+            this.getView().setModel(new JSONModel({
+                TotalItems: 0, MatchedItems: 0, PendingItems: 0, ExceptionItems: 0, BlockedValue: "0.00"
+            }), "kpiModel");
+            this.getView().setModel(new JSONModel({ items: [] }), "poMatchModel");
+            this.getView().setModel(new JSONModel({ items: [] }), "exceptionReasonModel");
+
+            // KPI tiles + donut chart, and exception chart
+            this._loadThreeWayMatchKPIs();
+            this._loadExceptionReasonChart();
+
+            // NOTE: the SmartTable binds itself (enableAutoBinding="true"),
+            // so there is no manual rebindTable() call here.
+        },
+
+        /* ================= HELPERS ================= */
+
+        _getODataModel: function () {
+            return this.getOwnerComponent().getModel(ODATA_MODEL);
+        },
+
+        // Busy state for any control by id
+        _setBusy: function (sControlId, bBusy) {
+            var oControl = this.byId(sControlId);
+            if (oControl) {
+                oControl.setBusy(bBusy);
+            }
+        },
+
+        _setKpiBusy: function (bBusy) {
+            KPI_TILE_IDS.forEach(function (sId) {
+                this._setBusy(sId, bBusy);
+            }.bind(this));
+        },
+
+        _getFieldValue: function (sId) {
+            var oCtrl = this.byId(sId);
+            return oCtrl && oCtrl.getValue ? oCtrl.getValue().trim() : "";
+        },
+
+        // Builds the filter set. Every property is sent (even "") because the service expects them.
+        _getFilters: function () {
+            var mFilters = {
+                CompanyCode: this._getFieldValue("inpCompanyCode"),
+                Plant: "",
+                Vendor: this._getFieldValue("inpSupplier"),
+                PoNumber: this._getFieldValue("inpPoNumber"),
+                Material: this._getFieldValue("inpMaterial"),
+                MatchStatus: "",
+                DateFrom: "01.01.2026",
+                DateTo: "31.12.2026"
+            };
+
+            var aFilters = Object.keys(mFilters).map(function (sPath) {
+                return new Filter(sPath, FilterOperator.EQ, mFilters[sPath]);
             });
 
-            oView.setModel(oKpiModel, "kpiModel");
+            return [new Filter({ filters: aFilters, and: true })];
+        },
 
-            // Read KPI data from backend
+        // Selected rows of the grid table inside the SmartTable
+        _getSelectedRows: function () {
+            var oTable = this.byId("matchSmartTable").getTable();
+
+            return oTable.getSelectedIndices().map(function (iIndex) {
+                var oContext = oTable.getContextByIndex(iIndex);
+                return oContext ? oContext.getObject() : null;
+            }).filter(Boolean);
+        },
+
+        _requireSelection: function () {
+            var aRows = this._getSelectedRows();
+            if (!aRows.length) {
+                MessageBox.information("Please select at least one row.");
+            }
+            return aRows;
+        },
+
+        /* ================= KPI TILES + DONUT ================= */
+
+        _loadThreeWayMatchKPIs: function () {
+            var oModel = this._getODataModel();
+            var oKpiModel = this.getView().getModel("kpiModel");
+
+            if (!oModel) {
+                return;
+            }
+
+            // busy: all KPI tiles + donut chart (it is fed by the same call)
+            this._setKpiBusy(true);
+            this._setBusy("poMatchChart", true);
+
             oModel.read("/threewaymatchkpiSet", {
 
                 success: function (oData) {
+                    var oKpiData = (oData.results && oData.results.length > 0) ? oData.results[0] : {};
 
-                    var oKpiData = (oData.results && oData.results.length > 0) ?
-                        oData.results[0] : {};
-
-                    // Update all five KPI values
                     oKpiModel.setData({
                         TotalItems: Number(oKpiData.TotalItems) || 0,
                         MatchedItems: Number(oKpiData.MatchedItems) || 0,
@@ -84,29 +141,24 @@ sap.ui.define([
                         ExceptionItems: Number(oKpiData.ExceptionItems) || 0,
                         BlockedValue: oKpiData.BlockedValue || "0.00"
                     });
-                    // Update three-way match donut chart
+
                     this._loadPoMatch(oKpiData);
+
+                    this._setKpiBusy(false);
+                    this._setBusy("poMatchChart", false);
                 }.bind(this),
 
                 error: function (oError) {
-
                     console.error("Three-Way Match KPI Error:", oError);
 
-                    MessageBox.error(
-                        "Unable to load Three-Way Match KPI data."
-                    );
-                }
+                    this._setKpiBusy(false);
+                    this._setBusy("poMatchChart", false);
+
+                    MessageBox.error("Unable to load Three-Way Match KPI data.");
+                }.bind(this)
             });
         },
 
-
-        _getODataModel: function () {
-            return this.getOwnerComponent().getModel(ODATA_MODEL);
-        },
-
-        /* ---------------- CHARTS (static for now) ---------------- */
-        // Load the three-way match donut chart with KPI data
-        
         _loadPoMatch: function (oKpiData) {
             oKpiData = oKpiData || {};
 
@@ -132,66 +184,41 @@ sap.ui.define([
             ];
 
             aItems.forEach(function (oItem) {
-                oItem.label = oItem.status + " (" +
-                    oItem.count + " | " +
-                    oItem.percentage.toFixed(1) + "%)";
+                oItem.label = oItem.status + " (" + oItem.count + " | " + oItem.percentage.toFixed(1) + "%)";
             });
 
-            this.getView().setModel(
-                new JSONModel({ items: aItems }),
-                "poMatchModel"
-            );
+            this.getView().getModel("poMatchModel").setProperty("/items", aItems);
 
             var oChart = this.byId("poMatchChart");
-
             if (oChart) {
                 oChart.setVizProperties({
-                    title: {
-                        visible: false
-                    },
-                    legend: {
-                        visible: true
-                    },
-                    legendGroup: {
-                        layout: {
-                            position: "right"
-                        }
-                    },
+                    title: { visible: false },
+                    legend: { visible: true },
+                    legendGroup: { layout: { position: "right" } },
                     plotArea: {
-                        colorPalette: aItems.map(function (oItem) {
-                            return oItem.color;
-                        }),
-                        dataLabel: {
-                            visible: true,
-                            type: "percentage"
-                        }
+                        colorPalette: aItems.map(function (oItem) { return oItem.color; }),
+                        dataLabel: { visible: true, type: "percentage" }
                     }
                 });
             }
         },
-        
+
+        /* ================= EXCEPTION CHART ================= */
+
         _loadExceptionReasonChart: function () {
             var oModel = this._getODataModel();
-            var oView = this.getView();
-
-            // Initialize chart model
-            var oExceptionModel = new JSONModel({
-                items: []
-            });
-
-            oView.setModel(oExceptionModel, "exceptionReasonModel");
+            var oExceptionModel = this.getView().getModel("exceptionReasonModel");
 
             if (!oModel) {
-                MessageBox.error("OData model '" + ODATA_MODEL + "' not found.");
                 return;
             }
 
-            // Read exception and match status data
+            this._setBusy("ThreeWayExceptionChart", true);
+
             oModel.read("/MatchStatusCountSet", {
                 filters: this._getFilters(),
 
                 success: function (oData) {
-
                     var aItems = (oData.results || []).map(function (oItem) {
                         return {
                             reason: oItem.MatchStatus,
@@ -202,224 +229,159 @@ sap.ui.define([
                         };
                     });
 
-                    // Update chart model
                     oExceptionModel.setProperty("/items", aItems);
 
-                    // Configure chart
                     var oChart = this.byId("ThreeWayExceptionChart");
-
                     if (oChart) {
                         oChart.setVizProperties({
-                            title: {
-                                visible: false
-                            },
-                            legend: {
-                                visible: false
-                            },
+                            title: { visible: false },
+                            legend: { visible: false },
                             plotArea: {
                                 drawingEffect: "normal",
-                                dataLabel: {
-                                    visible: true,
-                                    formatString: "#,##0.00"
-                                }
+                                dataLabel: { visible: true, formatString: "#,##0.00" }
                             },
-                            valueAxis: {
-                                title: {
-                                    visible: true,
-                                    text: "Exception Value (INR)"
-                                }
-                            },
-                            categoryAxis: {
-                                title: {
-                                    visible: false
-                                }
-                            }
+                            valueAxis: { title: { visible: true, text: "Exception Value (INR)" } },
+                            categoryAxis: { title: { visible: false } }
                         });
                     }
 
+                    this._setBusy("ThreeWayExceptionChart", false);
                 }.bind(this),
 
                 error: function (oError) {
                     console.error("Match Status Count Error:", oError);
+                    this._setBusy("ThreeWayExceptionChart", false);
                     MessageBox.error("Unable to load exception chart data.");
-                }
+                }.bind(this)
             });
         },
 
+        /* ================= SMART TABLE ================= */
 
-        /* ---------------- DATA LOAD ---------------- */
+        // initialise: runs once when SmartTable has built its inner table
+        onSmartTableInit: function (oEvent) {
+            var oTable = oEvent.getSource().getTable();   // sap.ui.table.Table
 
-        _getFilters: function (bWithFilters) {
-            var oRange = this.byId("drDate");
-            var oFrom = (oRange && oRange.getDateValue()) || new Date(2026, 0, 1);
-            var oTo = (oRange && oRange.getSecondDateValue()) || new Date(2026, 11, 31);
+            if (oTable) {
+                oTable.setSelectionMode("MultiToggle");
+                oTable.setSelectionBehavior("RowSelector");
+                oTable.setEnableSelectAll(true);
+            }
+        },
 
-            var fnVal = function (sId) {
-                var oCtrl = this.byId(sId);
-                return oCtrl && oCtrl.getValue ? oCtrl.getValue().trim() : "";
-            }.bind(this);
+        // beforeRebindTable: add filter bar values + show busy
+        onBeforeRebindTable: function (oEvent) {
+            var oBindingParams = oEvent.getParameter("bindingParams");
 
-            // Without filters: everything empty + default full-year date range
-            var mFilters = bWithFilters === false ? {
-                CompanyCode: "", Plant: "", Vendor: "", PoNumber: "", Material: "", MatchStatus: "",
-                DateFrom: "01.01.2026", DateTo: "31.12.2026"
-            } : {
-                CompanyCode: fnVal("inpCompanyCode"),
-                Plant: fnVal("inpPlant"),              // returns "" if control doesn't exist
-                Vendor: fnVal("inpSupplier"),
-                PoNumber: fnVal("inpPoNumber"),
-                Material: fnVal("inpMaterial"),
-                MatchStatus: fnVal("inpMatchStatus"),  // returns "" if control doesn't exist
-                DateFrom: this._oDateFmt.format(oFrom),
-                DateTo: this._oDateFmt.format(oTo)
-            };
-
-            // Send every property (even '') because the service expects them
-            var aFilters = Object.keys(mFilters).map(function (sPath) {
-                return new Filter(sPath, FilterOperator.EQ, mFilters[sPath]);
+            this._getFilters().forEach(function (oFilter) {
+                oBindingParams.filters.push(oFilter);
             });
 
-            return [new Filter({ filters: aFilters, and: true })];
+            this._setBusy("matchSmartTable", true);
+            this._updateToolbarButtons(0);
         },
 
-        _loadMatchItems: function (bReset, bWithFilters) {
-            var that = this;
-            var oModel = this._getODataModel();
-            var oJson = this.getView().getModel("matchModel");
-            var oTable = this.byId("matchTable");
-
-            if (!oModel) {
-                MessageBox.error("OData model '" + ODATA_MODEL + "' not found. Check manifest.json.");
-                return;
-            }
-            if (this._bLoading) { return; }
-
-            if (bReset) {
-                this._iSkip = 0;
-                this._iTotal = 0;
-                oJson.setProperty("/items", []);
-            } else if (this._iSkip >= this._iTotal) {
-                return;   // nothing more to load
-            }
-
-            this._bLoading = true;
-            oTable.setBusy(true);
-
-            oModel.read("/MatchItemSet", {
-                // filters: this._getFilters(bWithFilters),
-                // sorters: [this._oSorter],
-                // urlParameters: {
-                //     "$top": PAGE_SIZE,
-                //     "$skip": this._iSkip,
-                //     "$inlinecount": "allpages"
-                // },
-                success: function (oData) {
-                    var aNew = (oData.results || []).map(that._formatRow.bind(that));
-                    var aAll = oJson.getProperty("/items").concat(aNew);
-
-                    that._iTotal = parseInt(oData.__count, 10) || aAll.length;
-                    that._iSkip += aNew.length;
-
-                    oJson.setProperty("/items", aAll);
-                    oJson.setProperty("/total", that._iTotal);
-
-                    that._bLoading = false;
-                    oTable.setBusy(false);
-                },
-                error: function (oError) {
-                    that._bLoading = false;
-                    oTable.setBusy(false);
-                    var sMsg = "Failed to load data";
-                    try { sMsg = JSON.parse(oError.responseText).error.message.value; } catch (e) { /* ignore */ }
-                    MessageBox.error(sMsg);
-                }
-            });
+        // dataReceived: hide busy
+        onDataReceived: function () {
+            this._setBusy("matchSmartTable", false);
         },
 
-        // converts Date values to text so the Text controls show them nicely
-        _formatRow: function (o) {
-            var oRow = Object.assign({}, o);
-            delete oRow.__metadata;
-            if (oRow.PoDate instanceof Date) {
-                oRow.PoDate = this._oDisplayFmt.format(oRow.PoDate);
-            }
-            return oRow;
-        },
-
-        /* ---------------- EVENTS ---------------- */
-
-        // Go / Search button of the filter bar
+        // Go button of the filter bar: reload table and exception chart
         onFilterSearch: function () {
-            this._loadMatchItems(true);              // with filters
-            // this._loadMatchItems(true, false);    // without filters
-        },
-
-        // view: firstVisibleRowChanged="onFirstVisibleRowChanged"
-        onFirstVisibleRowChanged: function (oEvent) {
-            var oTable = oEvent.getSource();
-            var iFirst = oEvent.getParameter("firstVisibleRow");
-            var iLoaded = this.getView().getModel("matchModel").getProperty("/items").length;
-
-            if (iFirst + oTable.getVisibleRowCount() >= iLoaded - 2) {
-                this._loadMatchItems(false);
-            }
-        },
-
-        // view: sort="onMatchSort"  -> server-side sorting ($orderby)
-        onMatchSort: function (oEvent) {
-            oEvent.preventDefault();
-            var oColumn = oEvent.getParameter("column");
-            var bDesc = oEvent.getParameter("sortOrder") === "Descending";
-
-            this.byId("matchTable").getColumns().forEach(function (c) { c.setSortOrder("None"); });
-            oColumn.setSortOrder(bDesc ? "Descending" : "Ascending");
-
-            this._oSorter = new Sorter(oColumn.getSortProperty(), bDesc);
-            this._loadMatchItems(true);
+            this.byId("matchSmartTable").rebindTable();
+            this._loadExceptionReasonChart();
         },
 
         onMatchRowSelectionChange: function (oEvent) {
-            var oTable = oEvent.getSource();
-            var iIdx = oTable.getSelectedIndex();
-            if (iIdx >= 0) {
-                var oRow = oTable.getContextByIndex(iIdx).getObject();
-                // do something with oRow
+            var iCount = oEvent.getSource().getSelectedIndices().length;
+            this._updateToolbarButtons(iCount);
+        },
+
+        _updateToolbarButtons: function (iSelected) {
+            ["btnViewPO", "btnViewGR", "btnViewInvoice", "btnReleaseBlock"].forEach(function (sId) {
+                var oBtn = this.byId(sId);
+                if (oBtn) {
+                    oBtn.setEnabled(iSelected > 0);
+                }
+            }.bind(this));
+        },
+
+        /* ================= TOOLBAR ACTIONS ================= */
+
+        onViewPO: function () {
+            var aRows = this._requireSelection();
+            if (aRows.length) {
+                // e.g. navigate to PO aRows[0].PoNumber
+                MessageToast.show("View PO: " + aRows[0].PoNumber);
             }
         },
-        onExportToExcel: function () {
-            var aData = this.getView()
-                .getModel("matchModel")
-                .getProperty("/items");
 
-            if (!aData || aData.length === 0) {
-                MessageBox.warning("No data available to download.");
+        onViewGR: function () {
+            var aRows = this._requireSelection();
+            if (aRows.length) {
+                MessageToast.show("View GR for PO: " + aRows[0].PoNumber);
+            }
+        },
+
+        onViewInvoice: function () {
+            var aRows = this._requireSelection();
+            if (aRows.length) {
+                MessageToast.show("View Invoice for PO: " + aRows[0].PoNumber);
+            }
+        },
+
+        onReleaseBlock: function () {
+            var aRows = this._requireSelection();
+            if (!aRows.length) {
                 return;
             }
 
-            // Get column names dynamically from OData response
-            var aProperties = Object.keys(aData[0]).filter(function (sKey) {
-                return sKey !== "__metadata";
+            MessageBox.confirm("Release payment block for " + aRows.length + " selected item(s)?", {
+                onClose: function (sAction) {
+                    if (sAction === MessageBox.Action.OK) {
+                        // TODO: call backend (create/function import) with aRows
+                        MessageToast.show("Release block requested for " + aRows.length + " item(s)");
+                    }
+                }
             });
+        },
+        
+        onPoNumberPress: function (oEvent) {
+            var sPoNumber = oEvent.getSource()
+                .getBindingContext()
+                .getProperty("PoNumber");
 
-            var aColumns = aProperties.map(function (sKey) {
-                return {
-                    label: sKey,
-                    property: sKey,
-                    type: "string"
-                };
-            });
+            if (!sap.ushell || !sap.ushell.Container) {
+                MessageBox.warning(
+                    "Navigation to ME23N is available only inside Fiori Launchpad."
+                );
+                return;
+            }
 
-            var oSpreadsheet = new Spreadsheet({
-                workbook: {
-                    columns: aColumns
-                },
-                dataSource: aData,
-                fileName: "Three_Way_Match_Report.xlsx"
-            });
+            sap.ushell.Container.getServiceAsync("CrossApplicationNavigation")
+                .then(function (oNavService) {
+                    oNavService.toExternal({
+                        target: {
+                            semanticObject: "PurchaseOrder",
+                            action: "display"
+                        },
+                        params: {
+                            PurchaseOrder: sPoNumber
+                        }
+                    });
+                })
+                .catch(function (oError) {
+                    console.error("ME23N navigation failed:", oError);
+                    MessageBox.error("Unable to navigate to Display Purchase Order.");
+                });
+        },
+        /* ================= VALUE HELP (placeholders) ================= */
 
-            oSpreadsheet.build().finally(function () {
-                oSpreadsheet.destroy();
-            });
-        }
+        onCompanyCodeVH: function () { MessageToast.show("Company Code value help not implemented yet"); },
+        onPOValueHelp: function () { MessageToast.show("PO Number value help not implemented yet"); },
+        onMaterialValueHelp: function () { MessageToast.show("Material value help not implemented yet"); },
+        onSupplierValueHelp: function () { MessageToast.show("Supplier value help not implemented yet"); },
+        
+
     });
 });

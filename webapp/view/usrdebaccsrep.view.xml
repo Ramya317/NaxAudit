@@ -153,7 +153,7 @@
                 class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
 
                 <!-- TOTAL USERS -->
-                <GenericTile
+                <GenericTile id="totalUsersTile"
                     header="Total Users with Debugger Access"
                     subheader="All Users"
                     frameType="OneByHalf"
@@ -173,7 +173,7 @@
                 </GenericTile>
 
                 <!-- WITH DEBUG USERS -->
-                <GenericTile
+                <GenericTile id="withDebugUsersTile"
                     header="With Debug Users"
                     frameType="OneByHalf"
                     class="sapUiTinyMargin">
@@ -192,7 +192,7 @@
                 </GenericTile>
 
                 <!-- WITHOUT DEBUG USERS -->
-                <GenericTile
+                <GenericTile id="withoutDebugUsersTile"
                     header="Without Debug Users"
                     frameType="OneByHalf"
                     class="sapUiTinyMargin">
@@ -211,7 +211,7 @@
                 </GenericTile>
 
                 <!-- INACTIVE / LOCKED USERS -->
-                <GenericTile
+                <GenericTile id="otherDebugUsersTile"
                     header="With Debug - Inactive, Locked"
                     subheader="Inactive, Locked"
                     frameType="OneByHalf"
@@ -365,7 +365,7 @@
                 renderType="Bare"
                 class="auditChartCard sapUiTinyMargin">
 
-                <OverflowToolbar>
+                <!-- <OverflowToolbar>
 
                     <Title
                         text="{= 'Debugger Access Details (' + ${debuggerModel>/total} + ')' }"
@@ -408,9 +408,9 @@
                         type="Transparent"
                         tooltip="More Actions"/>
 
-                </OverflowToolbar>
+                </OverflowToolbar> -->
 
-                <table:Table
+                <!-- <table:Table
                     rows="{debuggerModel>/items}"
                     selectionMode="MultiToggle"
                     selectionBehavior="Row"
@@ -540,7 +540,7 @@
 
                     </table:columns>
 
-                </table:Table>
+                </table:Table> -->
 
 
                 <smartTable:SmartTable
@@ -551,25 +551,24 @@
                     showRowCount="true"
                     useExportToExcel="true"
                     useTablePersonalisation="true"
-                    useVariantManagement="true"
-                    persistencyKey="NaxDebuggerAccessTable"
+                    useVariantManagement="false"
+                    persistencyKey="NaxDebuggerAccessTable_v3"
                     enableAutoBinding="true"
-                    initiallyVisibleFields="UserID,UserName,UserType,ValidFrom,ValidTo,CreatedOn,LastLogon,UserStatus,Category,AuthObject,ObjectType"
-                    ignoredFields="DateFrom,DateTo,CompanyCode"
+                    initiallyVisibleFields="UserId,UserName,UserType,ValidFrom,ValidTo,CreatedOn,LastLogon,UserStatus,Category,AuthObject,ObjectType"
+                    ignoredFields="DateFrom,DateTo,CompanyCode,Roles,HasDebug,Act01,Act02,Act03,Uflag"
                     initialise="onSmartTableInit"
-                    beforeRebindTable="onBeforeRebindTable">
+                    mode="Multi">
 
                     <smartTable:customToolbar>
                         <OverflowToolbar design="Transparent">
                             <ToolbarSpacer/>
-                            <Button text="View User"     type="Transparent" press="onViewUser"/>
-                            <Button text="View Role"     type="Transparent" press="onViewRole"/>
-                            <Button text="View Activity" type="Transparent" press="onViewActivity"/>
+                            <Button text="View User" press="onViewUser"/>
+                            <Button text="View Role" press="onViewRole"/>
+                            <Button text="View Activity" press="onViewActivity"/>
                         </OverflowToolbar>
                     </smartTable:customToolbar>
-
+                    
                 </smartTable:SmartTable>
-
 
                 <!-- FOOTNOTE
                 <HBox

@@ -11,7 +11,6 @@
     xmlns:tnt="sap.tnt"
     xmlns:table="sap.ui.table"
     height="100%">
-
     <Page id="mainPage" title="Assurance Command Center">
         <content>
 
