@@ -2776,12 +2776,12 @@ sap.ui.define([
         },
 
         _onMoreItem: function (sKey) {
-                this._selectTab(sKey);
+            this._selectTab(sKey);
 
-                this._sSignature = "";
-                this._layoutTabs();
+            this._sSignature = "";
+            this._layoutTabs();
         },
-    
+
         // SOC By Pravallika
         // ============================================================
         // REPORTS TAB – ROW 3 CHARTS
