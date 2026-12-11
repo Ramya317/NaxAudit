@@ -1,0 +1,42 @@
+[33mcommit 86f03a07991a89525cce7db3f2b491e040571aa0[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mpravallika[m[33m, [m[1;31morigin/pravallika[m[33m)[m
+Author: pravallikadesaboina <pravallikachinni2003@gmail.com>
+Date:   Thu Dec 10 16:40:49 2026 +0530
+
+    Removed unused app generation metadata
+
+ nax audit vs/.appGenInfo.json                      |   23 [31m-[m
+ nax audit vs/.gitignore                            |   10 [31m-[m
+ nax audit vs/README.md                             |   41 [31m-[m
+ nax audit vs/eslint.config.mjs                     |    5 [31m-[m
+ nax audit vs/package-lock.json                     | 8152 [31m--------------------[m
+ nax audit vs/package.json                          |   33 [31m-[m
+ nax audit vs/ui5-local.yaml                        |   50 [31m-[m
+ nax audit vs/ui5-mock.yaml                         |   55 [31m-[m
+ nax audit vs/ui5.yaml                              |   37 [31m-[m
+ nax audit vs/webapp/Component.js                   |   35 [31m-[m
+ nax audit vs/webapp/controller/App.controller.js   |   14 [31m-[m
+ nax audit vs/webapp/controller/View1.controller.js | 1301 [31m----[m
+ nax audit vs/webapp/css/style.css                  |  125 [31m-[m
+ nax audit vs/webapp/i18n/i18n.properties           |   11 [31m-[m
+ nax audit vs/webapp/index.html                     |   35 [31m-[m
+ .../webapp/localService/mainService/metadata.xml   |  182 [31m-[m
+ nax audit vs/webapp/manifest.json                  |  119 [31m-[m
+ nax audit vs/webapp/model/models.js                |   20 [31m-[m
+ .../webapp/test/integration/AllJourneys.js         |   13 [31m-[m
+ .../webapp/test/integration/NavigationJourney.js   |   23 [31m-[m
+ .../test/integration/arrangements/Startup.js       |   25 [31m-[m
+ nax audit vs/webapp/test/integration/pages/App.js  |   28 [31m-[m
+ .../webapp/test/integration/pages/View1.js         |   28 [31m-[m
+ nax audit vs/webapp/test/unit/AllTests.js          |    5 [31m-[m
+ .../test/unit/controller/View1.controller.js       |   16 [31m-[m
+ nax audit vs/webapp/view/App.view.xml              |    7 [31m-[m
+ nax audit vs/webapp/view/View1.view.xml            | 1352 [31m----[m
+ webapp/controller/View1.controller.js              |   16 [32m+[m[31m-[m
+ webapp/controller/threwaymatchrep.controller.js    |  490 [32m+[m[31m-[m
+ webapp/controller/usrdebaccsrep.controller.js      |  178 [32m+[m[31m-[m
+ webapp/css/style.css                               |  315 [32m+[m[31m-[m
+ webapp/manifest.json                               |   93 [31m-[m
+ webapp/view/View1.view.xml                         |    1 [31m-[m
+ webapp/view/threwaymatchrep.view.xml               |  486 [32m+[m[31m-[m
+ webapp/view/usrdebaccsrep.view.xml                 |   35 [32m+[m[31m-[m
+ 35 files changed, 531 insertions(+), 12828 deletions(-)

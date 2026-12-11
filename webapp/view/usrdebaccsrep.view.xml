@@ -1,0 +1,594 @@
+
+<mvc:View
+    controllerName="naxverity.controller.usrdebaccsrep"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns="sap.m"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:table="sap.ui.table"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    height="100%">
+
+    <Page
+        title="User Debugger Access Report"
+        enableScrolling="true">
+
+        <content>
+
+            <!-- FILTER BAR -->
+            <fb:FilterBar
+                useToolbar="false"
+                showGoOnFB="true"
+                showFilterConfiguration="false"
+                showClearOnFB="false"
+                search="onFilterSearch">
+
+                <fb:filterGroupItems>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="System"
+                        label="System"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input
+                                value="PRD"
+                                showValueHelp="true"
+                                placeholder="Select System"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="Client"
+                        label="Client"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select selectedKey="100" width="100%">
+                                <core:Item key="100" text="100"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="Department"
+                        label="Department"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select width="100%">
+                                <core:Item key="ALL" text="All"/>
+                                <!-- <core:Item key="IT" text="IT Development"/>
+                                <core:Item key="BASIS" text="IT Basis"/>
+                                <core:Item key="FI" text="Finance IT"/>
+                                <core:Item key="MM" text="Logistics IT"/>
+                                <core:Item key="SD" text="Sales IT"/>
+                                <core:Item key="AUDIT" text="Internal Audit"/> -->
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="UserID"
+                        label="User ID"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input
+                                placeholder="Select User ID"
+                                showValueHelp="true"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="AccessType"
+                        label="Access Type"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select width="100%">
+                                <core:Item key="ALL" text="All"/>
+                                <!-- <core:Item key="CHANGE" text="Change-Capable"/>
+                                <core:Item key="DISPLAY" text="Display-Only"/> -->
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="ApprovalStatus"
+                        label="Approval Status"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select width="100%">
+                                <core:Item key="ALL" text="All"/>
+                                <!-- <core:Item key="APPROVED" text="Approved"/>
+                                <core:Item key="PENDING" text="Pending"/>
+                                <core:Item key="NO_APPROVAL" text="No Approval Found"/> -->
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="AccessGrantedFrom"
+                        label="Access Granted From"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <DatePicker
+                                value="01.11.2026"
+                                valueFormat="dd.MM.yyyy"
+                                displayFormat="dd.MM.yyyy"
+                                width="100%"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem
+                        groupName="G1"
+                        name="AccessGrantedTo"
+                        label="Access Granted To"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <DatePicker
+                                value="08.12.2026"
+                                valueFormat="dd.MM.yyyy"
+                                displayFormat="dd.MM.yyyy"
+                                width="100%"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+
+            <!-- KPI TILES -->
+            <FlexBox
+                width="100%"
+                direction="Row"
+                wrap="Wrap"
+                justifyContent="SpaceBetween"
+                alignItems="Start"
+                class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
+
+                <!-- TOTAL USERS -->
+                <GenericTile id="totalUsersTile"
+                    header="Total Users with Debugger Access"
+                    subheader="All Users"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://group"
+                                state="Information"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent
+                                value="{debuggerKpiModel>/TotalUsers}"
+                                valueColor="Neutral"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <!-- WITH DEBUG USERS -->
+                <GenericTile id="withDebugUsersTile"
+                    header="With Debug Users"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://message-success"
+                                state="Success"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent
+                                value="{debuggerKpiModel>/WithDebugUsers}"
+                                valueColor="Good"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <!-- WITHOUT DEBUG USERS -->
+                <GenericTile id="withoutDebugUsersTile"
+                    header="Without Debug Users"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://history"
+                                state="Warning"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent
+                                value="{debuggerKpiModel>/WithoutDebugUsers}"
+                                valueColor="Critical"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <!-- INACTIVE / LOCKED USERS -->
+                <GenericTile id="otherDebugUsersTile"
+                    header="With Debug - Inactive, Locked"
+                    subheader="Inactive, Locked"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://bar-chart"
+                                state="Information"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent
+                                value="{debuggerKpiModel>/OtherDebugUsers}"
+                                valueColor="Neutral"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <!-- <GenericTile
+                    header="Critical Users Pending Approval"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus
+                                icon="sap-icon://message-warning"
+                                state="Error"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent
+                                value="{debuggerKpiModel>/CriticalPendingUsers}"
+                                valueColor="Error"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile> -->
+
+            </FlexBox>
+
+            <!-- CHARTS ROW -->
+            <FlexBox
+                direction="Row"
+                wrap="Wrap"
+                width="100%"
+                class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
+
+                <!-- DEBUGGER ACCESS DISTRIBUTION -->
+                <VBox
+                    width="48%"
+                    renderType="Bare"
+                    class="auditChartCard sapUiTinyMargin">
+
+                    <Title
+                        text="Debugger Access Distribution"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame
+                    id="debuggerDistributionChart"
+                    vizType="donut"
+                    width="100%"
+                    height="260px"
+                    >
+
+                    <viz:dataset>
+                        <viz.data:FlattenedDataset
+                            data="{debuggerDistributionModel>/items}">
+
+                            <viz.data:dimensions>
+                                <viz.data:DimensionDefinition
+                                    name="Category"
+                                    value="{debuggerDistributionModel>CategoryText}"/>
+                            </viz.data:dimensions>
+
+                            <viz.data:measures>
+                                <viz.data:MeasureDefinition
+                                    name="Users"
+                                    value="{debuggerDistributionModel>UserCount}"/>
+                            </viz.data:measures>
+
+                        </viz.data:FlattenedDataset>
+                    </viz:dataset>
+
+                    <viz:feeds>
+                        <viz.feeds:FeedItem
+                            uid="size"
+                            type="Measure"
+                            values="Users"/>
+                        <viz.feeds:FeedItem
+                            uid="color"
+                            type="Dimension"
+                            values="Category"/>
+                    </viz:feeds>
+
+                </viz:VizFrame>
+                </VBox>
+
+                <!-- USERS BY RISK CATEGORY -->
+                <VBox
+                    width="48%"
+                    renderType="Bare"
+                    class="auditChartCard sapUiTinyMargin">
+
+                    <Title
+                        text="Users by User Type"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame id="riskCategoryChart"
+                        vizType="bar"
+                        width="100%"
+                        height="260px">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset
+                                data="{debuggerRiskModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition
+                                        name="Category"
+                                        value="{debuggerRiskModel>RiskCategory}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition
+                                        name="Users Count"
+                                        value="{debuggerRiskModel>Users}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem
+                                uid="valueAxis"
+                                type="Measure"
+                                values="Users Count"/>
+                            <viz.feeds:FeedItem
+                                uid="categoryAxis"
+                                type="Dimension"
+                                values="Category"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+                </VBox>
+
+            </FlexBox>
+
+            <!-- DEBUGGER ACCESS DETAILS TABLE -->
+            <VBox
+                width="100%"
+                renderType="Bare"
+                class="auditChartCard sapUiTinyMargin">
+
+                <!-- <OverflowToolbar>
+
+                    <Title
+                        text="{= 'Debugger Access Details (' + ${debuggerModel>/total} + ')' }"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <ToolbarSpacer/>
+
+                    <Button
+                        text="View User"
+                        type="Transparent"
+                        press="onViewUser"/>
+
+                    <Button
+                        text="View Role"
+                        type="Transparent"
+                        press="onViewRole"/>
+
+                    <Button
+                        text="View Activity"
+                        type="Transparent"
+                        press="onViewActivity"/>
+
+                    <ToolbarSeparator/>
+
+                    <Button
+                        icon="sap-icon://table-view"
+                        type="Transparent"
+                        tooltip="Table Settings"
+                        press="onTableSettings"/>
+
+                    <Button
+                        icon="sap-icon://action-settings"
+                        type="Transparent"
+                        tooltip="Settings"
+                        press="onSettings"/>
+
+                    <Button
+                        icon="sap-icon://slim-arrow-down"
+                        type="Transparent"
+                        tooltip="More Actions"/>
+
+                </OverflowToolbar> -->
+
+                <!-- <table:Table
+                    rows="{debuggerModel>/items}"
+                    selectionMode="MultiToggle"
+                    selectionBehavior="Row"
+                    visibleRowCount="7"
+                    visibleRowCountMode="Fixed"
+                    width="100%"
+                    rowHeight="36"
+                    enableColumnReordering="true"
+                    alternateRowColors="false"
+                    rowSelectionChange="onDebuggerRowSelectionChange">
+
+                    <table:columns>
+
+                        <table:Column width="130px">
+                            <Label text="User ID"/>
+                            <table:template>
+                                <Link
+                                    text="{debuggerModel>UserID}"
+                                    wrapping="false"
+                                    press="onViewUser"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="140px">
+                            <Label text="Department"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>UserName}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="150px">
+                            <Label text="Role / Profile"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>UserType}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="190px">
+                            <Label text="Authorization"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>ValidFrom}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="140px">
+                            <Label text="Access Type"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>ValidTo}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="120px">
+                            <Label text="Access Since"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>CreatedOn}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="140px">
+                            <Label text="Last Debug Activity"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>LastLogon}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="140px">
+                            <Label text="Approval"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>UserStatus}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="150px" hAlign="End">
+                            <Label text="Days Since Last Activity"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>Category}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="150px" hAlign="End">
+                            <Label text="Days Since Last Activity"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>AuthObject}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="150px" hAlign="End">
+                            <Label text="Days Since Last Activity"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>ObjectType}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="150px" hAlign="End">
+                            <Label text="Days Since Last Activity"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>ObjectType}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="150px" hAlign="End">
+                            <Label text="Days Since Last Activity"/>
+                            <table:template>
+                                <Text
+                                    text="{debuggerModel>ObjectType}"
+                                    wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                    </table:columns>
+
+                </table:Table> -->
+
+
+                <smartTable:SmartTable
+                    id="debuggerSmartTable"
+                    entitySet="DebugUserDetailSet"
+                    tableType="Table"
+                    header="Debugger Access Details"
+                    showRowCount="true"
+                    useExportToExcel="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    persistencyKey="NaxDebuggerAccessTable_v3"
+                    enableAutoBinding="true"
+                    initiallyVisibleFields="UserId,UserName,UserType,ValidFrom,ValidTo,CreatedOn,LastLogon,UserStatus,Category,AuthObject,ObjectType"
+                    ignoredFields="DateFrom,DateTo,CompanyCode,Roles,HasDebug,Act01,Act02,Act03,Uflag"
+                    initialise="onSmartTableInit"
+                    mode="Multi">
+
+                    <smartTable:customToolbar>
+                        <OverflowToolbar design="Transparent">
+                            <ToolbarSpacer/>
+                            <Button text="View User" press="onViewUser"/>
+                            <Button text="View Role" press="onViewRole"/>
+                            <Button text="View Activity" press="onViewActivity"/>
+                        </OverflowToolbar>
+                    </smartTable:customToolbar>
+                    
+                </smartTable:SmartTable>
+
+                <!-- FOOTNOTE
+                <HBox
+                    alignItems="Center"
+                    class="sapUiTinyMarginTop sapUiTinyMarginBottom">
+
+                    <core:Icon
+                        src="sap-icon://message-information"
+                        color="Neutral"
+                        class="sapUiTinyMarginEnd"/>
+
+                    <Text
+                        text="Illustrative sample data. Recorded activity depends on audit log coverage."
+                        class="sapUiTinyMarginBegin"
+                        wrapping="true"/>
+
+                </HBox> -->
+
+            </VBox>
+
+        </content>
+    </Page>
+</mvc:View>

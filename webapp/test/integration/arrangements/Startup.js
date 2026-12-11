@@ -14,7 +14,7 @@ sap.ui.define([
 			// start the app UI component
 			this.iStartMyUIComponent({
 				componentConfig: {
-					name: "project1",
+					name: "naxverity",
 					async: true
 				},
 				hash: oOptions.hash,

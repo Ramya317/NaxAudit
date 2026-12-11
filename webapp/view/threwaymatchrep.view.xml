@@ -1,0 +1,247 @@
+<mvc:View
+    controllerName="naxverity.controller.threwaymatchrep"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns="sap.m"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table"
+    height="100%">
+
+    <Page title="3-Way Match Report" enableScrolling="true">
+        <content>
+
+            <!-- FILTER BAR -->
+            <fb:FilterBar
+                useToolbar="false"
+                showGoOnFB="true"
+                showFilterConfiguration="false"
+                showClearOnFB="false"
+                search="onFilterSearch">
+
+                <fb:filterGroupItems>
+
+                    <fb:FilterGroupItem groupName="G1" name="CompanyCode" label="Company Code" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="inpCompanyCode"
+                                placeholder="Select Company Code"
+                                showValueHelp="true"
+                                valueHelpRequest="onCompanyCodeVH"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem groupName="G1" name="System" label="System" visibleInFilterBar="true">
+                        <fb:control>
+                            <Select id="selSystem" selectedKey="SHD">
+                                <core:Item key="SHD" text="SHD"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem groupName="G1" name="PONumber" label="PO Number" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="inpPoNumber"
+                                placeholder="Select PO Number"
+                                showValueHelp="true"
+                                valueHelpRequest="onPOValueHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem groupName="G1" name="Material" label="Material" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="inpMaterial"
+                                placeholder="Select Material"
+                                showValueHelp="true"
+                                valueHelpRequest="onMaterialValueHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem groupName="G1" name="Supplier" label="Supplier" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="inpSupplier"
+                                placeholder="Select Supplier"
+                                showValueHelp="true"
+                                valueHelpRequest="onSupplierValueHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+
+            <!-- KPI TILES -->
+            <FlexBox
+                width="100%"
+                direction="Row"
+                wrap="Wrap"
+                justifyContent="Start"
+                alignItems="Start"
+                class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
+
+                <GenericTile id="totalPOItemsTile" header="Total PO Items" frameType="OneByHalf" class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus icon="sap-icon://list" state="Information" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="totalPOItemsValue" value="{kpiModel>/TotalItems}" valueColor="Neutral" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="fullyMatchedTile" header="Fully Matched" frameType="OneByHalf" class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus icon="sap-icon://accept" state="Success" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="fullyMatchedValue" value="{kpiModel>/MatchedItems}" valueColor="Good" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="pendingMatchTile" header="Pending Match" frameType="OneByHalf" class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus icon="sap-icon://pending" state="Warning" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="pendingMatchValue" value="{kpiModel>/PendingItems}" valueColor="Critical" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="exceptionsTile" header="Exceptions" frameType="OneByHalf" class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus icon="sap-icon://alert" state="Error" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="exceptionsValue" value="{kpiModel>/ExceptionItems}" valueColor="Error" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="blockedInvoicesTile" header="Blocked Invoices" frameType="OneByHalf" class="sapUiTinyMargin">
+                    <TileContent>
+                        <HBox alignItems="Center">
+                            <ObjectStatus icon="sap-icon://status-negative" state="Error" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="blockedInvoicesValue" value="{kpiModel>/BlockedValue}" valueColor="Error" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+            </FlexBox>
+
+            <!-- CHARTS ROW -->
+            <FlexBox id="poMatchChartsRow" renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
+
+                <VBox id="poMatchContainer" renderType="Bare" class="auditChartCard poMatchCard" width="600px">
+                    <Title id="poMatchTitle" text="Three-Way Match Distribution" level="H4" class="auditChartTitle"/>
+
+                    <viz:VizFrame id="poMatchChart" vizType="donut" width="570px" height="220px">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset data="{poMatchModel>/items}">
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition name="Status" value="{poMatchModel>label}"/>
+                                </viz.data:dimensions>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition name="PO Items" value="{poMatchModel>count}"/>
+                                </viz.data:measures>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem uid="size" type="Measure" values="PO Items"/>
+                            <viz.feeds:FeedItem uid="color" type="Dimension" values="Status"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                </VBox>
+
+                <VBox renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+                    <Title text="Exception Value by Reason" level="H4" class="auditChartTitle"/>
+
+                    <viz:VizFrame id="ThreeWayExceptionChart" vizType="bar"
+                        width="100%" height="220px"
+                        uiConfig="{applicationSet:'fiori'}">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset data="{exceptionReasonModel>/items}">
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition name="Reason" value="{exceptionReasonModel>reason}"/>
+                                </viz.data:dimensions>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition name="Exception Value" value="{exceptionReasonModel>value}"/>
+                                </viz.data:measures>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Exception Value"/>
+                            <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Reason"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                </VBox>
+
+            </FlexBox>
+
+            <!-- DETAILS TABLE (SmartTable + sap.ui.table.Table, multi-select) -->
+            <VBox width="100%" renderType="Bare" class="sapUiTinyMargin auditChartCard">
+
+                <smartTable:SmartTable
+                    id="matchSmartTable"
+                    entitySet="MatchItemSet"
+                    tableType="Table"
+                    header="PO – GR – Invoice Details"
+                    showRowCount="true"
+                    useExportToExcel="true"
+                    useTablePersonalisation="false"
+                    useVariantManagement="false"
+                    persistencyKey="NaxThreeWayMatchTable_v1"
+                    enableAutoBinding="true"
+                    initiallyVisibleFields="PoNumber,Item,CompanyCode,Plant,Vendor,VendorName,Material,MaterialText,Unit,Currency,PoDate,PoQty,GrQty,IrQty,QtyVariance,PoPrice,IrPrice,PriceVariance,PoValue,GrValue,IrValue,BlockedValue,ExceptionValue,MatchStatus,StatusGroup,PaymentBlock,AgingDays"
+                    ignoredFields="DateFrom,DateTo"
+                    initialise="onSmartTableInit"
+                    beforeRebindTable="onBeforeRebindTable"
+                    dataReceived="onDataReceived">
+
+                    <smartTable:customToolbar>
+                        <OverflowToolbar design="Transparent">
+                            <ToolbarSpacer/>
+                            <Button id="btnViewPO" text="View PO" type="Transparent" enabled="false" press="onViewPO"/>
+                            <Button id="btnViewGR" text="View GR" type="Transparent" enabled="false" press="onViewGR"/>
+                            <Button id="btnViewInvoice" text="View Invoice" type="Transparent" enabled="false" press="onViewInvoice"/>
+                            <Button id="btnReleaseBlock" text="Release Block" type="Emphasized" enabled="false" press="onReleaseBlock"/>
+                        </OverflowToolbar>
+                    </smartTable:customToolbar>
+
+                   <table:Table
+                        id="matchUiTable"
+                        selectionMode="MultiToggle"
+                        selectionBehavior="RowSelector"
+                        enableSelectAll="true"
+                        visibleRowCountMode="Fixed"
+                        visibleRowCount="10"
+                        rowSelectionChange="onMatchRowSelectionChange">
+
+                        <table:Column
+                            id="poNumberColumn"
+                            width="10rem"
+                            sortProperty="PoNumber"
+                            filterProperty="PoNumber">
+
+                            <table:customData>
+                                <core:CustomData
+                                    key="p13nData"
+                                    value='\{"columnKey":"PoNumber","leadingProperty":"PoNumber","sortProperty":"PoNumber","filterProperty":"PoNumber","columnIndex":"0"}'/>
+                            </table:customData>
+
+                            <table:label>
+                                <Label text="PO Number"/>
+                            </table:label>
+
+                            <table:template>
+                                <Link
+                                    text="{PoNumber}"
+                                    wrapping="false"
+                                    press="onPoNumberPress"/>
+                            </table:template>
+                        </table:Column>
+
+                    </table:Table>
+                </smartTable:SmartTable>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

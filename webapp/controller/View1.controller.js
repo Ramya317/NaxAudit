@@ -240,6 +240,19 @@ sap.ui.define([
 
     var HIGHRISK_USERS_TOP = 5;
 
+    // SoD Conflicts COUNT for the tile: ZAPI_NAX_AUDIT_SRV / SodConflictdataSet
+    // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System filter value>'
+    // The System value (SHD) comes from the System select (sodSelSystem), not hardcoded.
+    // CHANGED: the details table (fields / criticality mapping) now lives in
+    //          SodConflictsDetails.controller.js, only the count settings stay here.
+    var SODCONFLICT = {
+        entitySet: "/SodConflictdataSet",
+
+        filters: [
+            { id: "sodSelSystem", path: "Sysid" }
+        ]
+    };
+
     var HRU_FIELDS = {
         userId: ["UserId", "UserID", "Bname", "User", "Uname"],
         name: ["UserName", "FullName", "Name", "NameText", "UserFullName"],
@@ -827,7 +840,7 @@ sap.ui.define([
         };
     }
 
-    return Controller.extend("project1.controller.View1", {
+    return Controller.extend("naxverity.controller.View1", {
 
         onInit: function () {
 
@@ -846,8 +859,8 @@ sap.ui.define([
             this.byId("monitoringContent").setVisible(false);
             this.byId("riskAssessmentContent").setVisible(false);
             this.byId("sodContent").setVisible(false);
-            this.byId("sodNewUsersContent").setVisible(false);
             this.byId("auditContent").setVisible(false);
+            this.byId("ReportsContent").setVisible(false);
 
             // Audit Management date range (01.10.2026 - 31.12.2026)
             var oAuditRange = this.byId("auditDateRange");
@@ -963,12 +976,6 @@ sap.ui.define([
                 total: 0
             }), "sodExcModel");
 
-            // NEW USERS DETAILS MODEL
-            this.getView().setModel(new JSONModel({
-                items: [],
-                count: 0,
-                rangeText: ""
-            }), "newUsersModel");
 
             this._setupCharts();
             this._setupRiskModels();
@@ -984,6 +991,16 @@ sap.ui.define([
             this.getView().addEventDelegate({
                 onAfterRendering: this._onViewRendered.bind(this)
             });
+            // Report tab row three methods
+            this._setReportCategoryData();
+            this._setReportTrendData();
+            this._setReportComplianceData();
+
+            this._configureReportCategoryChart();
+            this._configureReportTrendChart();
+            this._configureReportComplianceChart();
+            // Available Reports
+            this._setReportsData();
         },
 
         onExit: function () {
@@ -1020,6 +1037,29 @@ sap.ui.define([
 
         onSodSearch: function () {
             this._loadSodData();
+        },
+
+        // Total / Active / Dormant / Terminated tile -> View2
+        onUserTilePress: function (oEvent) {
+            var sId = oEvent.getSource().getId();
+            var sType = "total";
+
+            if (/sodTileActive$/.test(sId)) {
+                sType = "active";
+            } else if (/sodTileDormant$/.test(sId)) {
+                sType = "dormant";
+            } else if (/sodTileTerminated$/.test(sId)) {
+                sType = "terminated";
+            }
+
+            this.getOwnerComponent().setModel(new JSONModel({
+                company: this._sodVal("sodSelCompany"),
+                userType: this._sodVal("sodSelUserType")
+            }), "userNav");
+
+            this.getOwnerComponent().getRouter().navTo("RouteView2", {
+                type: sType
+            });
         },
 
         _sodVal: function (sId) {
@@ -1075,11 +1115,14 @@ sap.ui.define([
                 return;
             }
 
+            // Tab first-open load and the Go button both come through here
+            this._bSodLoaded = true;
+
             var aOptDate = this._getUserDateFilters();
             var aDateFilters = this._getSodDateFilters();
 
-            // Seven OData calls
-            this._iSodBusy = 7;
+            // Eight OData calls
+            this._iSodBusy = 8;
 
             if (oBox) {
                 oBox.setBusy(true);
@@ -1091,6 +1134,7 @@ sap.ui.define([
             this._readHighRiskUsers(oModel, oBox);
             this._readNewUsers(oModel, oBox, aOptDate);
             this._readRoleChanges(oModel, oBox, aOptDate);
+            this._readSodConflicts(oModel, oBox);
 
             // Important: pass the same OData model
             this._readExceptions(oBox, oModel);
@@ -1156,6 +1200,7 @@ sap.ui.define([
                             Math.round(n * 100 / iTotal) + "%" : "";
                     };
 
+                    // sodConflicts is NOT set here: it is loaded by _readSodConflicts
                     this.getView().getModel("sodTilesModel").setData({
                         totalUsers: iTotal,
                         activeUsers: iAct,
@@ -1164,7 +1209,6 @@ sap.ui.define([
                         dormantPct: fnPct(iDor, o.DormantUsersPercentage),
                         terminatedUsers: iTer,
                         terminatedPct: fnPct(iTer, o.DeletedUsersPercentage),
-                        sodConflicts: 0,
                         accessReviewsDue: 0
                     }, true);
 
@@ -1247,6 +1291,68 @@ sap.ui.define([
                     );
                 }.bind(this)
             });
+        },
+
+        // SOD CONFLICTS (COUNT)
+        // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System>'
+        _readSodConflicts: function (oModel, oBox) {
+            var aFilters = SODCONFLICT.filters.map(function (f) {
+                return new Filter(
+                    f.path,
+                    FilterOperator.EQ,
+                    this._sodVal(f.id)
+                );
+            }.bind(this));
+
+            oModel.read(SODCONFLICT.entitySet + "/$count", {
+                filters: aFilters,
+
+                success: function (oData, oResponse) {
+                    this._sodDone(oBox);
+
+                    // $count returns plain text, e.g. "12"
+                    var vCount = (oResponse && oResponse.body !== undefined)
+                        ? oResponse.body
+                        : oData;
+
+                    console.log("SodConflicts $count:", vCount);
+
+                    this.getView().getModel("sodTilesModel")
+                        .setProperty(
+                            "/sodConflicts",
+                            parseInt(vCount, 10) || 0
+                        );
+
+                }.bind(this),
+
+                error: function (oErr) {
+                    this._sodDone(oBox);
+
+                    console.error("SodConflicts read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load SoD Conflicts (HTTP " +
+                        ((oErr && oErr.statusCode) || "?") + ")"
+                    );
+                }.bind(this)
+            });
+        },
+
+        // ------------------------------------------------------------
+        // SOD CONFLICTS DETAILS  (CHANGED)
+        // "SoD Conflicts" tile -> separate page SodConflictsDetails
+        // (view: SodConflictsDetails.view.xml, controller: SodConflictsDetails.controller.js,
+        //  route: RouteSodConflictsDetails). The details service call
+        //  GET /SodConflictdataSet?$filter=Sysid eq '<System>' is done in that controller.
+        //  The selected System is passed through the "conflictsNav" model.
+        // ------------------------------------------------------------
+        onConflictsPress: function () {
+
+            this.getOwnerComponent().setModel(new JSONModel({
+                System: this._sodVal("sodSelSystem")
+            }), "conflictsNav");
+
+            this.getOwnerComponent().getRouter().navTo("RouteSodConflictsDetails");
         },
 
         // HIGH RISK ACCESS COUNT
@@ -1535,91 +1641,18 @@ sap.ui.define([
         // NEW USERS DETAILS (navigate from "New User Requests" row)
         // ------------------------------------------------------------
         onNewUsersPress: function () {
-            var oModel = this.getOwnerComponent().getModel("sodModel") ||
-                this.getView().getModel("sodModel");
-
-            if (!oModel) {
-                MessageToast.show("sodModel not found in manifest.json");
-                return;
-            }
-
-            // Date range: user selected range, else default range
-            var aDateFilters = this._getSodDateFilters();
-
-            var aFilters = [
-                new Filter("System", FilterOperator.EQ, this._sodVal("sodSelSystem")),
-                new Filter("CompanyCode", FilterOperator.EQ, this._sodVal("sodSelCompany")),
-                new Filter("Usertype", FilterOperator.EQ, this._sodVal("sodSelUserType")),
-                new Filter("Userstatus", FilterOperator.EQ, this._sodVal("sodSelUserStatus"))
-            ].concat(aDateFilters);
-
+            this._getSodDateFilters();
             var oRange = this.byId("sodDateRange");
             var oFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy" });
-
-            var oNuModel = this.getView().getModel("newUsersModel");
-            oNuModel.setData({
-                items: [],
-                count: 0,
-                rangeText: "Date Range: " +
-                    oFmt.format(oRange.getDateValue()) + " – " +
-                    oFmt.format(oRange.getSecondDateValue())
-            });
-
-            // navigate: hide SoD main, show New Users details
-            this.byId("sodContent").setVisible(false);
-            var oDetail = this.byId("sodNewUsersContent");
-            oDetail.setVisible(true);
-            oDetail.setBusy(true);
-
-            oModel.read("/NewUsersDetailsSet", {
-                filters: aFilters,
-
-                success: function (oData) {
-                    oDetail.setBusy(false);
-
-                    var aRes = oData?.results || [];
-                    console.log("NewUsersDetails response:", aRes);
-
-                    var aRows = aRes.map(function (o, i) {
-                        var sName = ((o.Firstname || "") + " " + (o.Lastname || "")).trim();
-                        var sStatus = o.Userstatus || "";
-
-                        return {
-                            no: String(i + 1),
-                            userId: o.Userid || "",
-                            name: sName,
-                            email: o.Emailaddress || "",
-                            status: sStatus,
-                            state: newUserState(sStatus),
-                            userType: o.Usertype || "",
-                            department: o.Department || "",
-                            createdOn: o.Createdon || "",
-                            validFrom: o.Validfrom || "",
-                            validTo: o.Validto || "",
-                            system: o.System || ""
-                        };
-                    });
-
-                    oNuModel.setProperty("/items", aRows);
-                    oNuModel.setProperty("/count", aRows.length);
-                },
-
-                error: function (oErr) {
-                    oDetail.setBusy(false);
-
-                    console.error("NewUsersDetails read failed:", oErr);
-
-                    MessageToast.show(
-                        "Failed to load New Users (HTTP " +
-                        (oErr?.statusCode || "?") + ")"
-                    );
-                }
-            });
-        },
-
-        onNewUsersBack: function () {
-            this.byId("sodNewUsersContent").setVisible(false);
-            this.byId("sodContent").setVisible(true);
+            this.getOwnerComponent().setModel(new JSONModel({
+                System: this._sodVal("sodSelSystem"),
+                CompanyCode: this._sodVal("sodSelCompany"),
+                Usertype: this._sodVal("sodSelUserType"),
+                Userstatus: this._sodVal("sodSelUserStatus"),
+                DateFrom: oFmt.format(oRange.getDateValue()),
+                DateTo: oFmt.format(oRange.getSecondDateValue())
+            }), "newUsersNav");
+            this.getOwnerComponent().getRouter().navTo("RouteNewUsers");
         },
 
         // ============================================================
@@ -2039,6 +2072,28 @@ sap.ui.define([
                     { status: "Not Applicable", count: 18 }
                 ]
             }), "auditEvidenceModel");
+
+            // ITGC AUDIT REGISTER
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { no: "1", id: "AUD-008", title: "User Access Review", framework: "SOX / ICFR", scope: "FI, MM, SD", owner: "SAP Security", start: "01 Oct 2026", end: "10 Oct 2026", status: "Completed", state: "Success", findings: 4 },
+                    { no: "2", id: "AUD-009", title: "Privileged Access Review", framework: "SOX / ICFR", scope: "Basis, Security", owner: "GRC Team", start: "06 Oct 2026", end: "15 Oct 2026", status: "Completed", state: "Success", findings: 2 },
+                    { no: "3", id: "AUD-010", title: "Change Management Audit", framework: "SOX / ICFR", scope: "CTS, Transport", owner: "IT Operations", start: "10 Oct 2026", end: "20 Oct 2026", status: "In Progress", state: "Information", findings: 5 },
+                    { no: "4", id: "AUD-011", title: "IT Operations Audit", framework: "SOX / ICFR", scope: "Basis, Job, Backup", owner: "Infrastructure", start: "15 Oct 2026", end: "25 Oct 2026", status: "In Progress", state: "Information", findings: 6 },
+                    { no: "5", id: "AUD-012", title: "Interface Controls Review", framework: "SOX / ICFR", scope: "IDoc, API, EDI", owner: "IT Compliance", start: "20 Oct 2026", end: "30 Oct 2026", status: "Planned", state: "Information", findings: 3 }
+                ]
+            }), "auditRegModel");
+
+            // TOP OPEN FINDINGS & ACTIONS
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { no: "1", id: "FN-1025", issue: "Privileged access not reviewed for critical roles", severity: "Critical", sevState: "Error", owner: "SAP Security", due: "27 Oct 2026", status: "Open", statusState: "Information" },
+                    { no: "2", id: "FN-1038", issue: "Missing change approval for prod transport", severity: "High", sevState: "Warning", owner: "IT Operations", due: "29 Oct 2026", status: "Overdue", statusState: "Error" },
+                    { no: "3", id: "FN-1041", issue: "Emergency access logs not reviewed", severity: "High", sevState: "Warning", owner: "GRC Team", due: "29 Oct 2026", status: "In Progress", statusState: "Information" },
+                    { no: "4", id: "FN-1043", issue: "Failed backup evidence for production system", severity: "Medium", sevState: "Warning", owner: "Infrastructure", due: "30 Oct 2026", status: "In Review", statusState: "Information" },
+                    { no: "5", id: "FN-1046", issue: "Interface monitoring gap (IDoc/API not tracked)", severity: "Medium", sevState: "Warning", owner: "Basis Team", due: "01 Nov 2026", status: "Open", statusState: "Information" }
+                ]
+            }), "auditTopModel");
         },
 
         _setupAuditCharts: function () {
@@ -2546,9 +2601,10 @@ sap.ui.define([
             this._show("monitoringContent", sKey === "monitoring");
             this._show("riskAssessmentContent", sKey === "risk");
             this._show("sodContent", sKey === "security");
+            this._show("ReportsContent", sKey === "reports");
 
-            // New Users details view always closes when tab changes
-            this._show("sodNewUsersContent", false);
+            // CHANGED: the "hide sodConflictsContent" lines were REMOVED here -
+            // SoD Conflicts details is now a separate page, not a block of this view.
 
             this._show("auditContent", sKey === "audit");
 
@@ -2564,7 +2620,11 @@ sap.ui.define([
                 this._loadRisk();
             }
 
-            // Backend calls happen only when Go is pressed.
+            // SAP Security & SoD: load once on first open with the default filters.
+            // After that, Go reloads the data with the filters / date range chosen.
+            if (sKey === "security" && !this._bSodLoaded) {
+                this._loadSodData();
+            }
         },
 
         onMorePress: function (oEvent) {
@@ -2594,6 +2654,219 @@ sap.ui.define([
 
             this._sSignature = "";
             this._layoutTabs();
+        },
+
+        // SOC By Pravallika
+        // ============================================================
+        // REPORTS TAB – ROW 3 CHARTS
+        // ============================================================
+
+        // Reports by Category (donut)
+        _setReportCategoryData: function () {
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { category: "ITGC / Compliance", value: 17 },
+                    { category: "Access & SoD",      value: 7  },
+                    { category: "License & FUE",     value: 6  },
+                    { category: "Remediation",       value: 5  },
+                    { category: "Audit",             value: 5  },
+                    { category: "Others",            value: 8  }
+                ]
+            }), "reportCategoryModel");
+        },
+
+        _configureReportCategoryChart: function () {
+            var oChart = this.byId("rptCategoryChart");
+            if (!oChart) { return; }
+
+            oChart.setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                legendGroup: { layout: { position: "bottom" },labelStyle: {fontSize: "5px"}},
+                plotArea: {
+                    drawingEffect: "normal",
+                    colorPalette: ["#0a6ed1", "#4fc3f7", "#2e7d32", "#f9a825", "#8e24aa", "#9aa5b1"],
+                    dataLabel: {
+                        visible: true,
+                        type: "value",
+                        showTotal: true      // total (48) in the donut centre
+                    }
+                }
+            });
+        },
+
+        // Report Trend (line)
+        _setReportTrendData: function () {
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { month: "Jun", value: 28 },
+                    { month: "Jul", value: 30 },
+                    { month: "Aug", value: 32 },
+                    { month: "Sep", value: 34 },
+                    { month: "Oct", value: 36 },
+                    { month: "Nov", value: 36 }
+                ]
+            }), "reportTrendModel");
+        },
+
+        _configureReportTrendChart: function () {
+            var oChart = this.byId("rptTrendChart");
+            if (!oChart) { return; }
+
+            oChart.setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "bottom", alignment: "center" } },
+                plotArea: {
+                    drawingEffect: "normal",
+                    colorPalette: ["#0a6ed1"],
+                    dataLabel: { visible: true },
+                    marker: { visible: true, size: 6 }
+                },
+                valueAxis: {
+                    title: { visible: false },
+                    scale: { fixedRange: true, minValue: 0, maxValue: 50 }
+                },
+                categoryAxis: { title: { visible: false } }
+            });
+        },
+
+        // Compliance Coverage by Domain (bar)
+        _setReportComplianceData: function () {
+            // stored as fractions so "0%" format works
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { domain: "Access Management",     value: 0.98 },
+                    { domain: "Change Management",     value: 0.96 },
+                    { domain: "Segregation of Duties", value: 0.94 },
+                    { domain: "IT Operations",         value: 0.97 },
+                    { domain: "System Configuration",  value: 0.95 },
+                    { domain: "Interfaces & Data",     value: 0.93 }
+                ]
+            }), "reportComplianceModel");
+        },
+
+        _configureReportComplianceChart: function () {
+            var oChart = this.byId("rptComplianceChart");
+            if (!oChart) { return; }
+
+            oChart.setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: {
+                    drawingEffect: "normal",
+                    colorPalette: ["#0a6ed1"],
+                    dataLabel: { visible: true, formatString: "0%" },
+                    gap: { groupSpacing: 1.5 }          // thinner bars
+                },
+                valueAxis: {
+                    visible: false,                      // % is already on the labels
+                    title: { visible: false },
+                    scale: { fixedRange: true, minValue: 0, maxValue: 1 }
+                },
+                categoryAxis: { title: { visible: false } }
+            });
+        },
+        // Available reports 
+        _setReportsData: function () {
+            var aReports = [
+                {
+                    id: "RPT001",
+                    name: "User with Debugger Access Reports",
+                    categoryText: "Access Management",
+                    description: "Identifies users having debugger access in SAP systems.",
+                    route: "usrdebaccsrep"
+
+                },
+                {
+                    id: "RPT002",
+                    name: "3-Way Match Report",
+                    categoryText: "P2P",
+                    description: "Displays purchase order, goods receipt and invoice matching details.",
+                    route: "threwaymatchrep"
+                }
+            ];
+
+            var oReportsModel = new sap.ui.model.json.JSONModel({
+                items: aReports,
+                count: aReports.length
+            });
+
+            this.getView().setModel(oReportsModel, "reportsModel");
+        },
+        // Available reports live search
+        onReportLiveSearch: function (oEvent) {
+
+            var sQuery = oEvent.getParameter("newValue");
+
+            if (sQuery === undefined) {
+                sQuery = oEvent.getParameter("query");
+            }
+
+            sQuery = (sQuery || "").trim();
+
+            var oTable = this.byId("rptTable");
+            var oBinding = oTable.getBinding("rows");
+            var oModel = this.getView().getModel("reportsModel");
+
+            // Clear existing filters
+            if (!sQuery) {
+                oBinding.filter([]);
+
+                var aAllReports = oModel.getProperty("/items");
+                oModel.setProperty("/count", aAllReports.length);
+
+                return;
+            }
+
+            // Search across report name, category and description
+            var Filter = sap.ui.model.Filter;
+            var FilterOperator = sap.ui.model.FilterOperator;
+
+            var aFilters = [
+                new Filter("name", FilterOperator.Contains, sQuery),
+                new Filter("categoryText", FilterOperator.Contains, sQuery),
+                new Filter("description", FilterOperator.Contains, sQuery)
+            ];
+
+            var oSearchFilter = new Filter({
+                filters: aFilters,
+                and: false
+            });
+
+            // Apply search filter
+            oBinding.filter([oSearchFilter]);
+
+            // Update filtered record count
+            var iFilteredCount = oBinding.getLength();
+
+            oModel.setProperty("/count", iFilteredCount);
+
+        },
+        // Navigate to selected report
+        onReportOpen: function (oEvent) {
+
+            var oContext = oEvent.getSource().getBindingContext("reportsModel");
+
+            if (!oContext) {
+                sap.m.MessageToast.show("Report details not found");
+                return;
+            }
+
+            var oReport = oContext.getObject();
+
+            var sRoute = oReport.route;
+
+            if (!sRoute) {
+                sap.m.MessageToast.show("Navigation route not configured");
+                return;
+            }
+
+            // Get application router
+            var oRouter = this.getOwnerComponent().getRouter();
+
+            // Navigate to the selected report
+            oRouter.navTo(sRoute);
         }
 
     });

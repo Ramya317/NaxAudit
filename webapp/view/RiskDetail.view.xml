@@ -1,5 +1,5 @@
 <mvc:View
-    controllerName="project1.controller.RiskDetail"
+    controllerName="naxverity.controller.RiskDetail"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m">
     <Page id="riskDetailPage" title="Risk Assessment Details" showNavButton="false">

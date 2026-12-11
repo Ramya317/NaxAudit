@@ -1,7 +1,7 @@
 {
   "_version": "1.53.0",
   "sap.app": {
-    "id": "project1",
+    "id": "naxverity",
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "applicationVersion": {
@@ -24,7 +24,14 @@
           "localUri": "localService/mainService/metadata.xml",
           "odataVersion": "2.0"
         }
-      }
+      },
+      "userRoleService": {
+    "uri": "/sap/opu/odata/SAP/ZNAX_VERITY_USER_SRV/",
+    "type": "OData",
+    "settings": {
+        "odataVersion": "2.0"
+    }
+}
     }
   },
   "sap.ui": {
@@ -51,8 +58,11 @@
         "sap.m": {},
         "sap.ui.core": {},
         "sap.ui.layout": {},
+        "sap.ui.table": {},
         "sap.viz": {},
-        "sap.ui.comp": {}
+        "sap.ui.comp": {},
+        "sap.tnt":{}
+        
       }
     },
     "contentDensities": {
@@ -63,14 +73,19 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "project1.i18n.i18n"
+          "bundleName": "naxverity.i18n.i18n"
         }
       },
       "sodModel": {
         "dataSource": "mainService",
         "preload": true,
         "settings": {}
-      }
+      },
+      "userRoleModel": {
+    "dataSource": "userRoleService",
+    "preload": true,
+    "settings": {}
+}
     },
     "resources": {
       "css": [
@@ -84,33 +99,56 @@
         "routerClass": "sap.m.routing.Router",
         "viewType": "XML",
         "async": true,
-        "viewPath": "project1.view",
+        "viewPath": "naxverity.view",
         "controlAggregation": "pages",
         "controlId": "app",
         "clearControlAggregation": false
       },
       "routes": [
         {
-          "name": "RouteRiskDetail",
-          "pattern": "riskDetail:?query:",
-          "target": [
-            "TargetRiskDetail"
-          ]
-        },
-        {
-          "name": "RiskAssessmentDetail",
-          "pattern": "riskAssessmentDetail:?query:",
-          "target": [
-            "TargetRiskAssessmentDetail"
-          ]
-        },
-        {
           "name": "RouteView1",
           "pattern": ":?query:",
           "target": [
             "TargetView1"
           ]
-        }
+        },
+        {
+          "name": "usrdebaccsrep",
+          "pattern": "usrdebaccsrep",
+          "target": [
+            "usrdebaccsrep"
+          ]
+        },
+        {
+          "name": "threwaymatchrep",
+          "pattern": "threwaymatchrep",
+          "target": [
+            "threwaymatchrep"
+          ]
+        },
+        {
+            "name": "RouteView2",
+            "pattern": "view2/{type}",
+            "target": ["TargetView2"]
+        },
+        {
+            "name": "RouteView3",
+            "pattern": "view3/{system}/{userId}",
+            "target": ["TargetView3"]
+        },
+        {
+            "name": "RouteNewUsers",
+            "pattern": "NewUsers",
+            "target": [
+                "TargetNewUsers"
+            ]
+        },
+        {
+            "name": "RouteSodConflictsDetails",
+            "pattern": "SodConflictsDetails",
+            "target": ["TargetSodConflictsDetails"]
+}
+
       ],
       "targets": {
         "TargetView1": {
@@ -120,24 +158,52 @@
           "viewId": "View1",
           "viewName": "View1"
         },
-        "TargetRiskAssessmentDetail": {
+         "usrdebaccsrep": {
           "viewType": "XML",
           "transition": "slide",
           "clearControlAggregation": false,
-          "viewId": "RiskAssessmentDetail",
-          "viewName": "RiskAssessmentDetail"
+          "viewId": "usrdebaccsrep",
+          "viewName": "usrdebaccsrep"
         },
-        "TargetRiskDetail": {
+         "threwaymatchrep": {
           "viewType": "XML",
           "transition": "slide",
           "clearControlAggregation": false,
-          "viewId": "RiskDetail",
-          "viewName": "RiskDetail"
-        }
+          "viewId": "threwaymatchrep",
+          "viewName": "threwaymatchrep"
+        },
+        "TargetView2": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "View2",
+          "viewName": "View2"
+        },
+        "TargetView3": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "View3",
+          "viewName": "View3"
+        },
+        "TargetNewUsers": {
+            "viewType": "XML",
+            "transition": "slide",
+            "clearControlAggregation": false,
+            "viewId": "NewUsers",
+            "viewName": "NewUsers"
+        },
+        "TargetSodConflictsDetails": {
+         "viewType": "XML",
+            "transition": "slide",
+            "clearControlAggregation": false,
+            "viewId": "SodConflictsDetails",
+            "viewName": "SodConflictsDetails"
+}
       }
     },
     "rootView": {
-      "viewName": "project1.view.App",
+      "viewName": "naxverity.view.App",
       "type": "XML",
       "async": true,
       "id": "App"

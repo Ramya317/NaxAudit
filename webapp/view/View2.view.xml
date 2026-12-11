@@ -1,0 +1,95 @@
+<mvc:View controllerName="naxverity.controller.View2"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:t="sap.ui.table"
+    xmlns="sap.m">
+    <Page id="usersPage" title="{usersModel>/title} ({usersModel>/count})"
+          showNavButton="true" navButtonPress="onNavBack">
+        <content>
+            <t:Table id="usersTable" class="sapUiSizeCompact sapUiSmallMargin" width="auto"
+                     rows="{usersModel>/items}" visibleRowCount="15"
+                     selectionMode="None" noData="No users found">
+                <t:columns>
+                <t:Column width="6rem" sortProperty="SystemName" filterProperty="SystemName">
+                    <Label text="System"/>
+                    <t:template>
+                        <Text text="{usersModel>SystemName}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="10rem" sortProperty="Bname" filterProperty="Bname">
+                    <Label text="User ID"/>
+                    <t:template>
+                        <Link text="{usersModel>Bname}" press="onUserPress" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="10rem" sortProperty="Firstname" filterProperty="Firstname">
+                    <Label text="First Name"/>
+                    <t:template>
+                        <Text text="{usersModel>Firstname}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="10rem" sortProperty="Lastname" filterProperty="Lastname">
+                    <Label text="Last Name"/>
+                    <t:template>
+                        <Text text="{usersModel>Lastname}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="18rem" sortProperty="Emailaddress" filterProperty="Emailaddress">
+                    <Label text="Email"/>
+                    <t:template>
+                        <Text text="{usersModel>Emailaddress}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="9rem" sortProperty="Usertype" filterProperty="Usertype">
+                    <Label text="User Type"/>
+                    <t:template>
+                        <Text text="{usersModel>Usertype}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="8rem" sortProperty="Department" filterProperty="Department">
+                    <Label text="Department"/>
+                    <t:template>
+                        <Text text="{usersModel>Department}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="7rem" sortProperty="UserStatus" filterProperty="UserStatus">
+                    <Label text="Status"/>
+                    <t:template>
+                        <ObjectStatus text="{usersModel>UserStatus}"
+                                      state="{= ${usersModel>UserStatus} === 'Active' ? 'Success' : 'Warning' }"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="7rem">
+                    <Label text="Valid From"/>
+                    <t:template>
+                        <Text text="{usersModel>Validfrom}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="7rem">
+                    <Label text="Valid To"/>
+                    <t:template>
+                        <Text text="{usersModel>Validto}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="7rem">
+                    <Label text="Last Logon"/>
+                    <t:template>
+                        <Text text="{usersModel>LastLogon}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="7rem">
+                    <Label text="Created On"/>
+                    <t:template>
+                        <Text text="{usersModel>Createdon}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                <t:Column width="8rem">
+                    <Label text="Deleted Date"/>
+                    <t:template>
+                        <Text text="{usersModel>DeletedDate}" wrapping="false"/>
+                    </t:template>
+                </t:Column>
+                </t:columns>
+            </t:Table>
+        </content>
+    </Page>
+</mvc:View>
