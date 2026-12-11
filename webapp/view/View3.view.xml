@@ -1,5 +1,5 @@
 <mvc:View
-    controllerName="project1.controller.View3"
+    controllerName="naxverity.controller.View3"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
     xmlns:viz="sap.viz.ui5.controls"
@@ -111,6 +111,60 @@
                 <endButton>
                     <Button text="Close"
                             press="onCloseCompDialog"/>
+                </endButton>
+
+            </Dialog>
+
+            <Dialog id="allSensDialog"
+                    title="Sensitive Transactions"
+                    contentWidth="62rem"
+                    verticalScrolling="true"
+                    horizontalScrolling="false"
+                    class="sapUiSizeCompact">
+
+                <Table id="allSensTable"
+                       items="{v3>/sens/items}"
+                       noDataText="{v3>/sens/empty}"
+                       sticky="ColumnHeaders">
+
+                    <columns>
+                        <Column width="2.5rem">
+                            <Text text="#"/>
+                        </Column>
+                        <Column width="9rem">
+                            <Text text="Transaction Code"/>
+                        </Column>
+                        <Column>
+                            <Text text="Description"/>
+                        </Column>
+                        <Column width="16rem">
+                            <Text text="Role(s)"/>
+                        </Column>
+                        <Column width="6rem">
+                            <Text text="Risk"/>
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem vAlign="Middle">
+                            <cells>
+                                <Text text="{v3>no}"/>
+                                <Text text="{v3>tcode}"/>
+                                <Text text="{v3>desc}"/>
+                                <Text text="{v3>role}"/>
+                                <ObjectStatus
+                                    text="{v3>risk}"
+                                    state="{v3>state}"
+                                    inverted="true"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+
+                </Table>
+
+                <endButton>
+                    <Button text="Close"
+                            press="onCloseSensDialog"/>
                 </endButton>
 
             </Dialog>
@@ -697,7 +751,7 @@
 
                         </VBox>
 
-                        <!-- ROLE TYPE DISTRIBUTION (VizFrame donut) -->
+                        <!-- ROLE TYPE DISTRIBUTION (VizFrame donut only) -->
 
                         <VBox id="distributionCard"
                               height="18rem"
@@ -717,132 +771,257 @@
                                        level="H5"
                                        class="cmCardTitle"/>
 
-                                <HBox width="100%"
-                                      height="14rem"
-                                      alignItems="Center"
-                                      justifyContent="SpaceAround">
+                                <viz:VizFrame
+                                    id="roleDonut"
+                                    vizType="donut"
+                                    width="100%"
+                                    height="14.5rem"
+                                    uiConfig="{applicationSet:'fiori'}">
 
-                                    <!-- donut + total in the middle (position handled by CSS) -->
+                                    <viz:dataset>
 
-                                    <VBox id="donutWrap"
-                                          width="11rem"
-                                          height="11rem"
-                                          class="cmDonutWrap">
+                                        <viz.data:FlattenedDataset
+                                            data="{v3>/dist/items}">
 
-                                        <viz:VizFrame
-                                            id="roleDonut"
-                                            vizType="donut"
-                                            width="11rem"
-                                            height="11rem"
-                                            uiConfig="{applicationSet:'fiori'}">
+                                            <viz.data:dimensions>
 
-                                            <viz:dataset>
+                                                <viz.data:DimensionDefinition
+                                                    name="Role Type"
+                                                    value="{v3>type}"/>
 
-                                                <viz.data:FlattenedDataset
-                                                    data="{v3>/dist/items}">
+                                            </viz.data:dimensions>
 
-                                                    <viz.data:dimensions>
+                                            <viz.data:measures>
 
-                                                        <viz.data:DimensionDefinition
-                                                            name="Role Type"
-                                                            value="{v3>type}"/>
+                                                <viz.data:MeasureDefinition
+                                                    name="Count"
+                                                    value="{v3>count}"/>
 
-                                                    </viz.data:dimensions>
+                                            </viz.data:measures>
 
-                                                    <viz.data:measures>
+                                        </viz.data:FlattenedDataset>
 
-                                                        <viz.data:MeasureDefinition
-                                                            name="Count"
-                                                            value="{v3>count}"/>
+                                    </viz:dataset>
 
-                                                    </viz.data:measures>
+                                    <viz:feeds>
 
-                                                </viz.data:FlattenedDataset>
+                                        <viz.feeds:FeedItem
+                                            uid="size"
+                                            type="Measure"
+                                            values="Count"/>
 
-                                            </viz:dataset>
+                                        <viz.feeds:FeedItem
+                                            uid="color"
+                                            type="Dimension"
+                                            values="Role Type"/>
 
-                                            <viz:feeds>
+                                    </viz:feeds>
 
-                                                <viz.feeds:FeedItem
-                                                    uid="size"
-                                                    type="Measure"
-                                                    values="Count"/>
-
-                                                <viz.feeds:FeedItem
-                                                    uid="color"
-                                                    type="Dimension"
-                                                    values="Role Type"/>
-
-                                            </viz:feeds>
-
-                                        </viz:VizFrame>
-
-                                        <VBox id="donutCenter"
-                                              alignItems="Center"
-                                              justifyContent="Center"
-                                              class="cmDonutCenter">
-
-                                            <Title text="{v3>/dist/total}"
-                                                   level="H3"/>
-
-                                            <Label text="Roles"
-                                                   design="Bold"/>
-
-                                        </VBox>
-
-                                    </VBox>
-
-                                    <!-- legend -->
-
-                                    <VBox justifyContent="Center">
-
-                                        <HBox alignItems="Center"
-                                              class="sapUiTinyMarginBottom">
-
-                                            <core:Icon
-                                                src="sap-icon://color-fill"
-                                                color="#0a6ed1"
-                                                size="0.8rem"
-                                                class="sapUiTinyMarginEnd"/>
-
-                                            <Text
-                                                text="Single Role"
-                                                width="7.5rem"
-                                                wrapping="false"
-                                                class="cmLegendText"/>
-
-                                            <Label
-                                                text="{v3>/dist/singleDisplay}"
-                                                design="Bold"/>
-
-                                        </HBox>
-
-                                        <HBox alignItems="Center">
-
-                                            <core:Icon
-                                                src="sap-icon://color-fill"
-                                                color="#f5c518"
-                                                size="0.8rem"
-                                                class="sapUiTinyMarginEnd"/>
-
-                                            <Text
-                                                text="Composite Role"
-                                                width="7.5rem"
-                                                wrapping="false"
-                                                class="cmLegendText"/>
-
-                                            <Label
-                                                text="{v3>/dist/compositeDisplay}"
-                                                design="Bold"/>
-
-                                        </HBox>
-
-                                    </VBox>
-
-                                </HBox>
+                                </viz:VizFrame>
 
                             </VBox>
 
+                        </VBox>
+
+                    </FlexBox>
+
+                    <!-- SENSITIVE TRANSACTIONS + AUTHORIZATION ANALYSIS -->
+
+                    <FlexBox id="sensitiveRow"
+                             width="100%"
+                             wrap="Wrap"
+                             alignItems="Start"
+                             class="sapUiTinyMarginTop">
+
+                        <!-- SENSITIVE TRANSACTIONS (same pattern as Assigned Roles) -->
+
+                        <VBox id="sensitiveCard"
+                              height="18rem"
+                              class="cmCard sapUiTinyMarginEnd">
+
+                            <layoutData>
+                                <FlexItemData
+                                    growFactor="1"
+                                    baseSize="0"
+                                    minWidth="320px"/>
+                            </layoutData>
+
+                            <VBox class="sapUiTinyMargin">
+
+                                <HBox justifyContent="SpaceBetween"
+                                      alignItems="Center"
+                                      class="sapUiTinyMarginBottom">
+
+                                    <Title id="sensitiveTitle"
+                                           text="{v3>/sens/title}"
+                                           level="H5"
+                                           class="cmCardTitle"/>
+
+                                    <Link id="sensitiveViewAll"
+                                          text="{v3>/sens/viewAll}"
+                                          visible="{= !!${v3>/sens/viewAll} }"
+                                          press="onViewAllSens"/>
+
+                                </HBox>
+
+                                <ScrollContainer
+                                    height="15rem"
+                                    width="100%"
+                                    vertical="true"
+                                    horizontal="false">
+
+                                    <Table id="sensitiveTable"
+                                           items="{v3>/sens/itemsTop}"
+                                           noDataText="{v3>/sens/empty}"
+                                           class="sapUiSizeCompact">
+
+                                        <columns>
+
+                                            <Column width="1.5rem">
+                                                <Text text="#"/>
+                                            </Column>
+
+                                            <Column width="5rem">
+                                                <Text text="Transaction Code"/>
+                                            </Column>
+
+                                            <Column>
+                                                <Text text="Description"/>
+                                            </Column>
+
+                                            <Column>
+                                                <Text text="Role(s)"/>
+                                            </Column>
+
+                                            <Column width="4.5rem">
+                                                <Text text="Risk"/>
+                                            </Column>
+
+                                        </columns>
+
+                                        <items>
+
+                                            <ColumnListItem vAlign="Middle">
+
+                                                <cells>
+
+                                                    <Text text="{v3>no}"/>
+
+                                                    <Text text="{v3>tcode}"
+                                                          tooltip="{v3>tcode}"/>
+
+                                                    <Text
+                                                        text="{v3>desc}"
+                                                        tooltip="{v3>desc}"
+                                                        wrapping="true"
+                                                        maxLines="2"/>
+
+                                                    <Text
+                                                        text="{v3>role}"
+                                                        tooltip="{v3>role}"
+                                                        wrapping="true"
+                                                        maxLines="2"/>
+
+                                                    <ObjectStatus
+                                                        text="{v3>risk}"
+                                                        state="{v3>state}"
+                                                        inverted="true"/>
+
+                                                </cells>
+
+                                            </ColumnListItem>
+
+                                        </items>
+
+                                    </Table>
+
+                                </ScrollContainer>
+
+                            </VBox>
+
+                        </VBox>
+
+                        <!-- AUTHORIZATION ANALYSIS (VizFrame column chart) -->
+
+                        <VBox id="authCard"
+                              height="18rem"
+                              class="cmCard sapUiTinyMarginEnd">
+
+                            <layoutData>
+                                <FlexItemData
+                                    growFactor="1"
+                                    baseSize="0"
+                                    minWidth="320px"/>
+                            </layoutData>
+
+                            <VBox class="sapUiTinyMargin">
+
+                                <Title id="authTitle"
+                                       text="Authorization Analysis"
+                                       level="H5"
+                                       class="cmCardTitle"/>
+
+                                <viz:VizFrame
+                                    id="authChart"
+                                    vizType="column"
+                                    width="100%"
+                                    height="14.5rem"
+                                    uiConfig="{applicationSet:'fiori'}">
+
+                                    <viz:dataset>
+
+                                        <viz.data:FlattenedDataset
+                                            data="{v3>/auth/items}">
+
+                                            <viz.data:dimensions>
+
+                                                <viz.data:DimensionDefinition
+                                                    name="Auth Object"
+                                                    value="{v3>authobject}"/>
+
+                                            </viz.data:dimensions>
+
+                                            <viz.data:measures>
+
+                                                <viz.data:MeasureDefinition
+                                                    name="Count"
+                                                    value="{v3>count}"/>
+
+                                            </viz.data:measures>
+
+                                        </viz.data:FlattenedDataset>
+
+                                    </viz:dataset>
+
+                                    <viz:feeds>
+
+                                        <viz.feeds:FeedItem
+                                            uid="valueAxis"
+                                            type="Measure"
+                                            values="Count"/>
+
+                                        <viz.feeds:FeedItem
+                                            uid="categoryAxis"
+                                            type="Dimension"
+                                            values="Auth Object"/>
+
+                                    </viz:feeds>
+
+                                </viz:VizFrame>
+
+                            </VBox>
+
+                        </VBox>
+
+                        <!-- spacer so cards keep the same width as the cards above -->
+
+                        <VBox>
+                            <layoutData>
+                                <FlexItemData
+                                    growFactor="1"
+                                    baseSize="0"
+                                    minWidth="320px"/>
+                            </layoutData>
                         </VBox>
 
                     </FlexBox>

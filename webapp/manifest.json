@@ -24,7 +24,14 @@
           "localUri": "localService/mainService/metadata.xml",
           "odataVersion": "2.0"
         }
-      }
+      },
+      "userRoleService": {
+    "uri": "/sap/opu/odata/SAP/ZNAX_VERITY_USER_SRV/",
+    "type": "OData",
+    "settings": {
+        "odataVersion": "2.0"
+    }
+}
     }
   },
   "sap.ui": {
@@ -73,7 +80,12 @@
         "dataSource": "mainService",
         "preload": true,
         "settings": {}
-      }
+      },
+      "userRoleModel": {
+    "dataSource": "userRoleService",
+    "preload": true,
+    "settings": {}
+}
     },
     "resources": {
       "css": [
@@ -113,7 +125,30 @@
           "target": [
             "threwaymatchrep"
           ]
-        }
+        },
+        {
+            "name": "RouteView2",
+            "pattern": "view2/{type}",
+            "target": ["TargetView2"]
+        },
+        {
+            "name": "RouteView3",
+            "pattern": "view3/{system}/{userId}",
+            "target": ["TargetView3"]
+        },
+        {
+            "name": "RouteNewUsers",
+            "pattern": "NewUsers",
+            "target": [
+                "TargetNewUsers"
+            ]
+        },
+        {
+            "name": "RouteSodConflictsDetails",
+            "pattern": "SodConflictsDetails",
+            "target": ["TargetSodConflictsDetails"]
+}
+
       ],
       "targets": {
         "TargetView1": {
@@ -136,7 +171,35 @@
           "clearControlAggregation": false,
           "viewId": "threwaymatchrep",
           "viewName": "threwaymatchrep"
-        }
+        },
+        "TargetView2": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "View2",
+          "viewName": "View2"
+        },
+        "TargetView3": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "View3",
+          "viewName": "View3"
+        },
+        "TargetNewUsers": {
+            "viewType": "XML",
+            "transition": "slide",
+            "clearControlAggregation": false,
+            "viewId": "NewUsers",
+            "viewName": "NewUsers"
+        },
+        "TargetSodConflictsDetails": {
+         "viewType": "XML",
+            "transition": "slide",
+            "clearControlAggregation": false,
+            "viewId": "SodConflictsDetails",
+            "viewName": "SodConflictsDetails"
+}
       }
     },
     "rootView": {

@@ -1,43 +1,27 @@
-
 <mvc:View
-    controllerName="project1.controller.NewUsers"
+    controllerName="naxverity.controller.NewUsers"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m">
 
-    <Page id="newUsersPage"
-          title="Assurance Command Center"
-          showNavButton="true"
-          navButtonPress="onNewUsersBack">
+    <!-- No page header: no title, no back arrow -->
+    <Page id="newUsersPage" showHeader="false">
 
         <content>
 
-            <VBox id="sodNewUsersContent"
-                  width="auto"
+            <VBox id="sodNewUsersContent" width="auto"
                   class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
 
-                <FlexBox id="nuHeader"
-                         alignItems="Center"
-                         class="sapUiSmallMarginBottom">
+                <!-- HEADING -->
+                <VBox class="sapUiSmallMarginBegin sapUiSmallMarginBottom">
+                    <Title level="H3" class="customHeading"
+                           text="{= 'New Users (' + ${newUsersModel>/count} + ')' }"/>
+                    <Text text="{newUsersModel>/rangeText}"/>
+                </VBox>
 
-                    <VBox id="nuHeadingBox"
-                          class="sapUiSmallMarginBegin">
+                <!-- USERS TABLE -->
+                <Panel width="100%">
 
-                        <Title id="nuTitle"
-                               level="H3"
-                               class="customHeading"
-                               text="{= 'New Users (' + ${newUsersModel>/count} + ')' }"/>
-
-                        <Text id="nuSubtitle"
-                              text="{newUsersModel>/rangeText}"/>
-
-                    </VBox>
-
-                </FlexBox>
-
-                <Panel id="nuPanel" width="100%">
-
-                    <Table id="nuTable"
-                           width="100%"
+                    <Table width="100%"
                            items="{newUsersModel>/items}"
                            growing="true"
                            growingThreshold="50"
@@ -45,87 +29,36 @@
                            noDataText="No users found for the selected filters">
 
                         <columns>
-
-                            <Column id="nuColNo" width="4%">
-                                <Text text="#"/>
-                            </Column>
-
-                            <Column id="nuColId" width="10%">
-                                <Text text="User ID"/>
-                            </Column>
-
-                            <Column id="nuColName" width="14%">
-                                <Text text="User Name"/>
-                            </Column>
-
-                            <Column id="nuColMail" width="19%">
-                                <Text text="Email"/>
-                            </Column>
-
-                            <Column id="nuColStatus" width="8%">
-                                <Text text="Status"/>
-                            </Column>
-
-                            <Column id="nuColType" width="8%">
-                                <Text text="User Type"/>
-                            </Column>
-
-                            <Column id="nuColDept" width="8%">
-                                <Text text="Department"/>
-                            </Column>
-
-                            <Column id="nuColCreated" width="9%">
-                                <Text text="Created On"/>
-                            </Column>
-
-                            <Column id="nuColFrom" width="9%">
-                                <Text text="Valid From"/>
-                            </Column>
-
-                            <Column id="nuColTo" width="9%">
-                                <Text text="Valid To"/>
-                            </Column>
-
-                            <Column id="nuColSys" width="6%">
-                                <Text text="System"/>
-                            </Column>
-
+                            <Column width="4%"><Text text="#"/></Column>
+                            <Column width="10%"><Text text="User ID"/></Column>
+                            <Column width="14%"><Text text="User Name"/></Column>
+                            <Column width="19%"><Text text="Email"/></Column>
+                            <Column width="8%"><Text text="Status"/></Column>
+                            <Column width="8%"><Text text="User Type"/></Column>
+                            <Column width="8%"><Text text="Department"/></Column>
+                            <Column width="9%"><Text text="Created On"/></Column>
+                            <Column width="9%"><Text text="Valid From"/></Column>
+                            <Column width="9%"><Text text="Valid To"/></Column>
+                            <Column width="6%"><Text text="System"/></Column>
                         </columns>
 
                         <items>
-
-                            <ColumnListItem id="nuItem">
-
+                            <ColumnListItem>
                                 <cells>
-
                                     <Text text="{newUsersModel>no}"/>
-
                                     <Text text="{newUsersModel>userId}"/>
-
                                     <Text text="{newUsersModel>name}"/>
-
                                     <Text text="{newUsersModel>email}"/>
-
-                                    <ObjectStatus
-                                        text="{newUsersModel>status}"
-                                        state="{newUsersModel>state}"/>
-
+                                    <ObjectStatus text="{newUsersModel>status}"
+                                                  state="{newUsersModel>state}"/>
                                     <Text text="{newUsersModel>userType}"/>
-
                                     <Text text="{newUsersModel>department}"/>
-
                                     <Text text="{newUsersModel>createdOn}"/>
-
                                     <Text text="{newUsersModel>validFrom}"/>
-
                                     <Text text="{newUsersModel>validTo}"/>
-
                                     <Text text="{newUsersModel>system}"/>
-
                                 </cells>
-
                             </ColumnListItem>
-
                         </items>
 
                     </Table>

@@ -238,33 +238,13 @@ sap.ui.define([
 
     var HIGHRISK_USERS_TOP = 5;
 
-    // SoD Conflicts count: ZAPI_NAX_AUDIT_SRV / SodConflictdataSet
+    // SoD Conflicts COUNT for the tile: ZAPI_NAX_AUDIT_SRV / SodConflictdataSet
     // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System filter value>'
     // The System value (SHD) comes from the System select (sodSelSystem), not hardcoded.
+    // CHANGED: the details table (fields / criticality mapping) now lives in
+    //          SodConflictsDetails.controller.js, only the count settings stay here.
     var SODCONFLICT = {
         entitySet: "/SodConflictdataSet",
-
-        // Backend property names (details table)
-        fields: {
-            system: "Sysid",
-            riskId: "RiskId",
-            riskDesc: "RiskDesc",
-            module: "ModuleName",
-            leftTcode: "LeftTcode",
-            leftDesc: "LeftTcodeDesc",
-            rightTcode: "RightTcode",
-            rightDesc: "RightTcodeDesc",
-            criticality: "Criticality",
-            area: "ProcessingArea"
-        },
-
-        // Backend criticality code -> display text + ObjectStatus state
-        criticality: {
-            "C": { text: "Critical", state: "Error" },
-            "H": { text: "High", state: "Warning" },
-            "M": { text: "Medium", state: "Warning" },
-            "L": { text: "Low", state: "Success" }
-        },
 
         filters: [
             { id: "sodSelSystem", path: "Sysid" }
@@ -1073,7 +1053,8 @@ sap.ui.define([
         onSodSearch: function () {
             this._loadSodData();
         },
-         // Total / Active / Dormant / Terminated tile -> View2
+
+        // Total / Active / Dormant / Terminated tile -> View2
         onUserTilePress: function (oEvent) {
             var sId = oEvent.getSource().getId();
             var sType = "total";
@@ -1373,108 +1354,20 @@ sap.ui.define([
         },
 
         // ------------------------------------------------------------
-        // SOD CONFLICTS DETAILS (navigate from "SoD Conflicts" tile)
-        // GET /SodConflictdataSet?$filter=Sysid eq '<System>'
+        // SOD CONFLICTS DETAILS  (CHANGED)
+        // "SoD Conflicts" tile -> separate page SodConflictsDetails
+        // (view: SodConflictsDetails.view.xml, controller: SodConflictsDetails.controller.js,
+        //  route: RouteSodConflictsDetails). The details service call
+        //  GET /SodConflictdataSet?$filter=Sysid eq '<System>' is done in that controller.
+        //  The selected System is passed through the "conflictsNav" model.
         // ------------------------------------------------------------
-        _getConflictsModel: function () {
-            var oCm = this.getView().getModel("conflictsModel");
-
-            if (!oCm) {
-                oCm = new JSONModel({
-                    items: [],
-                    count: 0,
-                    subtitle: ""
-                });
-
-                this.getView().setModel(oCm, "conflictsModel");
-            }
-
-            return oCm;
-        },
-
-        _mapConflict: function (o, i) {
-            var F = SODCONFLICT.fields;
-            var sCode = String(o[F.criticality] || "").trim();
-            var oCrit = SODCONFLICT.criticality[sCode.toUpperCase()] ||
-                { text: sCode, state: "None" };
-
-            return {
-                no: String(i + 1),
-                riskId: o[F.riskId] || "",
-                riskDesc: o[F.riskDesc] || "",
-                module: o[F.module] || "",
-                leftTcode: o[F.leftTcode] || "",
-                leftDesc: o[F.leftDesc] || "",
-                rightTcode: o[F.rightTcode] || "",
-                rightDesc: o[F.rightDesc] || "",
-                criticality: oCrit.text,
-                state: oCrit.state,
-                area: o[F.area] || "",
-                system: o[F.system] || ""
-            };
-        },
-
         onConflictsPress: function () {
-            var oModel = this.getOwnerComponent().getModel("sodModel") ||
-                this.getView().getModel("sodModel");
 
-            if (!oModel) {
-                MessageToast.show("sodModel not found in manifest.json");
-                return;
-            }
+            this.getOwnerComponent().setModel(new JSONModel({
+                System: this._sodVal("sodSelSystem")
+            }), "conflictsNav");
 
-            var aFilters = SODCONFLICT.filters.map(function (f) {
-                return new Filter(
-                    f.path,
-                    FilterOperator.EQ,
-                    this._sodVal(f.id)
-                );
-            }.bind(this));
-
-            var oCm = this._getConflictsModel();
-            oCm.setData({
-                items: [],
-                count: 0,
-                subtitle: "System: " + this._sodVal("sodSelSystem")
-            });
-
-            // navigate: hide SoD main, show Conflicts details
-            this.byId("sodContent").setVisible(false);
-            var oDetail = this.byId("sodConflictsContent");
-            oDetail.setVisible(true);
-            oDetail.setBusy(true);
-
-            oModel.read(SODCONFLICT.entitySet, {
-                filters: aFilters,
-
-                success: function (oData) {
-                    oDetail.setBusy(false);
-
-                    var aRes = (oData && oData.results) || [];
-                    console.log("SodConflicts details response:", aRes);
-
-                    var aRows = aRes.map(this._mapConflict.bind(this));
-
-                    oCm.setProperty("/items", aRows);
-                    oCm.setProperty("/count", aRows.length);
-                }.bind(this),
-
-                error: function (oErr) {
-                    oDetail.setBusy(false);
-
-                    console.error("SodConflicts details read failed:", oErr);
-
-                    MessageToast.show(
-                        "Failed to load SoD Conflicts (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
-                    );
-                }
-            });
-        },
-
-        onConflictsBack: function () {
-            this.byId("sodConflictsContent").setVisible(false);
-            this.byId("sodContent").setVisible(true);
+            this.getOwnerComponent().getRouter().navTo("RouteSodConflictsDetails");
         },
 
         // HIGH RISK ACCESS COUNT
@@ -2723,14 +2616,10 @@ sap.ui.define([
             this._show("monitoringContent", sKey === "monitoring");
             this._show("riskAssessmentContent", sKey === "risk");
             this._show("sodContent", sKey === "security");
+            this._show("ReportsContent", sKey === "reports");
 
-            // SoD Conflicts details view always closes when tab changes
-            this.byId("sodConflictsContent")
-                .setVisible(false);
-
-            this.byId("auditContent")
-                .setVisible(sKey === "audit");
-            this.byId("ReportsContent").setVisible(sKey === "reports");
+            // CHANGED: the "hide sodConflictsContent" lines were REMOVED here -
+            // SoD Conflicts details is now a separate page, not a block of this view.
 
             this._show("auditContent", sKey === "audit");
 
@@ -2993,7 +2882,7 @@ sap.ui.define([
 
             // Navigate to the selected report
             oRouter.navTo(sRoute);
-
         }
+
     });
 });

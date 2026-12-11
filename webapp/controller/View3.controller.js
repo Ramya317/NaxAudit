@@ -37,6 +37,7 @@ sap.ui.define([
     var MORE_WIDTH = 90;
     var DEFAULT_TAB = "roles";
     var TOP_ROWS = 3;
+    var AUTH_TOP = 4;
 
     var TILE_FIELDS = {
         assigned: /assign/i,
@@ -157,6 +158,25 @@ sap.ui.define([
         }
 
         return sType || "";
+    }
+
+    // Risk -> ObjectStatus state
+
+    function riskState(sRisk) {
+
+        var sValue = String(sRisk || "")
+            .trim()
+            .toUpperCase();
+
+        if (sValue === "CRITICAL" || sValue === "HIGH") {
+            return "Error";
+        }
+
+        if (sValue === "MEDIUM") {
+            return "Warning";
+        }
+
+        return "Success";
     }
 
     function detectKey(o, aPatterns, aSkip, rxExclude) {
@@ -283,17 +303,33 @@ sap.ui.define([
         };
     }
 
-    function emptyDistribution() {
+    function emptySensitive(sMessage) {
 
         return {
-            total: 0,
-            singleDisplay: "0 (0%)",
-            compositeDisplay: "0 (0%)",
+            title: "Sensitive Transactions (Top 10)",
+            empty: sMessage || "No sensitive transactions",
+            viewAll: "",
+            items: [],
+            itemsTop: []
+        };
+    }
+
+    function emptyAuthorization() {
+
+        return {
             items: []
         };
     }
 
-    return Controller.extend("project1.controller.View3", {
+    function emptyDistribution() {
+
+        return {
+            total: 0,
+            items: []
+        };
+    }
+
+    return Controller.extend("naxverity.controller.View3", {
 
         onInit: function () {
 
@@ -305,6 +341,8 @@ sap.ui.define([
                 rolesTop: [],
                 tiles: {},
                 comp: emptyComposition(),
+                sens: emptySensitive(),
+                auth: emptyAuthorization(),
                 dist: emptyDistribution()
 
             });
@@ -317,6 +355,8 @@ sap.ui.define([
             this._iCount = TABS.length;
 
             this._configureDonut();
+
+            this._configureAuthChart();
 
             this.getView().addEventDelegate({
 
@@ -334,7 +374,7 @@ sap.ui.define([
                 );
         },
 
-        // CARD TITLE COLOR, DONUT CENTER TEXT, LEGEND TEXT (separate CSS file avasaram ledu)
+        // CARD TITLE COLOR, KPI TILE STYLES (separate CSS file avasaram ledu)
 
         _injectStyles: function () {
 
@@ -349,17 +389,6 @@ sap.ui.define([
             oStyle.textContent =
                 ".cmCardTitle, .cmCardTitle span { color: #0a6ed1 !important; }" +
 
-                // donut wrapper : total count donut madhyalo
-                ".cmDonutWrap { position: relative; }" +
-                ".cmDonutCenter { position: absolute; top: 50%; left: 50%;" +
-                "  transform: translate(-50%, -50%); text-align: center;" +
-                "  pointer-events: none; z-index: 1; }" +
-                ".cmDonutCenter .sapMTitle { font-size: 1.5rem !important; line-height: 1.6rem; margin: 0; }" +
-                ".cmDonutCenter .sapMLabel { font-size: 0.75rem !important; line-height: 1rem; }" +
-
-                // legend text
-                ".cmLegendText { font-size: 0.875rem; }" +
-
                 // KPI tiles : ObjectStatus (icon + number) with state colors
                 ".cmTileStatus { display: flex; align-items: center; }" +
                 ".cmTileStatus .sapMObjStatusIcon { width: auto !important; min-width: 0 !important;" +
@@ -370,7 +399,7 @@ sap.ui.define([
             document.head.appendChild(oStyle);
         },
 
-        // DONUT CHART CONFIGURATION
+        // DONUT : only VizFrame (legend on right with count + %, total in center)
 
         _configureDonut: function () {
 
@@ -383,13 +412,15 @@ sap.ui.define([
                 },
 
                 legend: {
-                    visible: false
+                    visible: true
                 },
 
-                general: {
+                legendGroup: {
 
                     layout: {
-                        padding: 0
+                        position: "right",
+                        alignment: "center",
+                        maxSizeRatio: 0.55
                     }
 
                 },
@@ -402,7 +433,10 @@ sap.ui.define([
                     ],
 
                     dataLabel: {
-                        visible: false
+                        visible: true,
+                        type: "value",
+                        showTotal: true,
+                        hideWhenOverlap: true
                     },
 
                     drawingEffect: "normal",
@@ -417,10 +451,66 @@ sap.ui.define([
                         mode: "NONE"
                     }
 
+                }
+
+            });
+        },
+
+        // AUTHORIZATION ANALYSIS CHART CONFIGURATION (horizontal full labels)
+
+        _configureAuthChart: function () {
+
+            var oChart = this.byId("authChart");
+
+            oChart.setVizProperties({
+
+                title: {
+                    visible: false
                 },
 
-                tooltip: {
+                legend: {
                     visible: false
+                },
+
+                plotArea: {
+
+                    colorPalette: [
+                        "#0a6ed1"
+                    ],
+
+                    dataLabel: {
+                        visible: true
+                    }
+
+                },
+
+                valueAxis: {
+
+                    title: {
+                        visible: false
+                    }
+
+                },
+
+                categoryAxis: {
+
+                    title: {
+                        visible: false
+                    },
+
+                    label: {
+                        angle: 0,
+                        truncatedLabelRatio: 1
+                    }
+
+                },
+
+                interaction: {
+
+                    selectability: {
+                        mode: "NONE"
+                    }
+
                 }
 
             });
@@ -504,6 +594,10 @@ sap.ui.define([
 
                     comp: emptyComposition(),
 
+                    sens: emptySensitive(),
+
+                    auth: emptyAuthorization(),
+
                     dist: emptyDistribution()
 
                 });
@@ -541,6 +635,10 @@ sap.ui.define([
             this._loadRoles();
 
             this._loadDistribution();
+
+            this._loadSensitive();
+
+            this._loadAuthorization();
         },
 
         // COMMON FILTERS
@@ -781,6 +879,234 @@ sap.ui.define([
 
                         MessageToast.show(
                             "Failed to load assigned roles (HTTP " +
+                            oErr.statusCode + ")"
+                        );
+
+                    }.bind(this)
+
+                });
+        },
+
+        // SENSITIVE TRANSACTIONS (same pattern as Assigned Roles : top rows + View All)
+
+        _loadSensitive: function () {
+
+            var oCard =
+                this.byId("sensitiveCard");
+
+            var oModel =
+                this.getView().getModel("v3");
+
+            var sCurrent = this._sCurrent;
+
+            oCard.setBusy(true);
+
+            this.getOwnerComponent()
+                .getModel("userRoleModel")
+                .read("/SensitiveTcodesSet", {
+
+                    filters: this._buildFilters(),
+
+                    success: function (oData) {
+
+                        if (sCurrent !== this._sCurrent) {
+                            return;
+                        }
+
+                        oCard.setBusy(false);
+
+                        console.log(
+                            "SensitiveTcodesSet:",
+                            oData.results
+                        );
+
+                        var aItems =
+                            (oData.results || []).map(
+                                function (r, i) {
+
+                                    return {
+
+                                        no: String(i + 1),
+
+                                        tcode: r.Tcode,
+
+                                        desc: r.Description,
+
+                                        role: r.AgrName,
+
+                                        risk: r.Risk,
+
+                                        state: riskState(r.Risk)
+
+                                    };
+
+                                }
+                            );
+
+                        oModel.setProperty(
+                            "/sens",
+                            {
+
+                                title:
+                                    "Sensitive Transactions (Top 10)",
+
+                                empty: "No sensitive transactions",
+
+                                viewAll:
+                                    aItems.length
+                                        ? "View All (" +
+                                          aItems.length +
+                                          ") \u2192"
+                                        : "",
+
+                                items: aItems,
+
+                                itemsTop:
+                                    aItems.slice(0, TOP_ROWS)
+
+                            }
+                        );
+
+                    }.bind(this),
+
+                    error: function (oErr) {
+
+                        if (sCurrent !== this._sCurrent) {
+                            return;
+                        }
+
+                        oCard.setBusy(false);
+
+                        oModel.setProperty(
+                            "/sens",
+                            emptySensitive(
+                                "Could not load sensitive transactions"
+                            )
+                        );
+
+                        MessageToast.show(
+                            "Failed to load sensitive transactions (HTTP " +
+                            oErr.statusCode + ")"
+                        );
+
+                    }.bind(this)
+
+                });
+        },
+
+        // VIEW ALL SENSITIVE TRANSACTIONS
+
+        onViewAllSens: function () {
+
+            this.byId("allSensDialog").open();
+        },
+
+        onCloseSensDialog: function () {
+
+            this.byId("allSensDialog").close();
+        },
+
+        // AUTHORIZATION ANALYSIS (top objects + Others)
+
+        _loadAuthorization: function () {
+
+            var oCard =
+                this.byId("authCard");
+
+            var oModel =
+                this.getView().getModel("v3");
+
+            var sCurrent = this._sCurrent;
+
+            oCard.setBusy(true);
+
+            this.getOwnerComponent()
+                .getModel("userRoleModel")
+                .read("/AuthorizationAnalysisSet", {
+
+                    filters: this._buildFilters(),
+
+                    success: function (oData) {
+
+                        if (sCurrent !== this._sCurrent) {
+                            return;
+                        }
+
+                        oCard.setBusy(false);
+
+                        console.log(
+                            "AuthorizationAnalysisSet:",
+                            oData.results
+                        );
+
+                        var aAll =
+                            (oData.results || [])
+                                .map(function (r) {
+
+                                    return {
+
+                                        authobject: r.Authobject,
+
+                                        count: toNumber(r.Authcount)
+
+                                    };
+
+                                })
+                                .sort(function (a, b) {
+
+                                    return b.count - a.count;
+
+                                });
+
+                        var aItems;
+
+                        if (aAll.length > AUTH_TOP + 1) {
+
+                            aItems = aAll.slice(0, AUTH_TOP);
+
+                            aItems.push({
+
+                                authobject: "Others",
+
+                                count: aAll
+                                    .slice(AUTH_TOP)
+                                    .reduce(function (n, o) {
+
+                                        return n + o.count;
+
+                                    }, 0)
+
+                            });
+
+                        } else {
+
+                            aItems = aAll;
+                        }
+
+                        oModel.setProperty(
+                            "/auth",
+                            {
+                                items: aItems
+                            }
+                        );
+
+                    }.bind(this),
+
+                    error: function (oErr) {
+
+                        if (sCurrent !== this._sCurrent) {
+                            return;
+                        }
+
+                        oCard.setBusy(false);
+
+                        oModel.setProperty(
+                            "/auth",
+                            emptyAuthorization()
+                        );
+
+                        MessageToast.show(
+                            "Failed to load authorization analysis (HTTP " +
                             oErr.statusCode + ")"
                         );
 
@@ -1215,7 +1541,7 @@ sap.ui.define([
                 });
         },
 
-        // DONUT CHART DATA AND CENTER COUNT
+        // DONUT CHART DATA (legend text = "Single Role 13 (100%)")
 
         _renderDistribution: function () {
 
@@ -1265,66 +1591,35 @@ sap.ui.define([
                 ? 100 - iSinglePercent
                 : 0;
 
-            var aItems = [];
-            var aColors = [];
+            var aItems = [
 
-            // Do not render zero-value segments
-
-            if (iSingle > 0) {
-
-                aItems.push({
-                    type: "Single Role",
+                {
+                    type:
+                        "Single Role " +
+                        iSingle +
+                        " (" +
+                        iSinglePercent +
+                        "%)",
                     count: iSingle
-                });
+                },
 
-                aColors.push("#0a6ed1");
-            }
-
-            if (iComposite > 0) {
-
-                aItems.push({
-                    type: "Composite Role",
+                {
+                    type:
+                        "Composite Role " +
+                        iComposite +
+                        " (" +
+                        iCompositePercent +
+                        "%)",
                     count: iComposite
-                });
-
-                aColors.push("#f5c518");
-            }
-
-            this.byId("roleDonut").setVizProperties({
-
-                plotArea: {
-
-                    colorPalette: aColors.length
-                        ? aColors
-                        : ["#0a6ed1", "#f5c518"],
-
-                    dataLabel: {
-                        visible: false
-                    },
-
-                    drawingEffect: "normal"
-
                 }
 
-            });
+            ];
 
             this.getView()
                 .getModel("v3")
                 .setProperty("/dist", {
 
                     total: iTotal,
-
-                    singleDisplay:
-                        iSingle +
-                        " (" +
-                        iSinglePercent +
-                        "%)",
-
-                    compositeDisplay:
-                        iComposite +
-                        " (" +
-                        iCompositePercent +
-                        "%)",
 
                     items: aItems
 

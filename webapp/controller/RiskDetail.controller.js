@@ -166,7 +166,7 @@ sap.ui.define([
 
         onRiskDetailBack: function () {
             this._iRequest = (this._iRequest || 0) + 1;
-            this.getOwnerComponent().getRouter().navTo("RouteView1", {}, true);
+            this.getOwnerComponent().getRouter().navTo("RouteHomePage", {}, true);
         },
 
         onRiskDetailSearch: function (oEvent) {

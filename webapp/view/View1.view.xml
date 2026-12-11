@@ -1184,8 +1184,8 @@
                             </TileContent>
                         </GenericTile>
 
-                        <!-- 6. SoD Conflicts -->
-                        <GenericTile id="sodTileConflicts" header="SoD Conflicts" 
+                        <!-- 6. SoD Conflicts (CHANGED: press -> onConflictsPress navigates to SodConflictsDetails page) -->
+                        <GenericTile id="sodTileConflicts" header="SoD Conflicts" press="onConflictsPress"
                                      frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcConflicts">
                                 <HBox id="sodBoxConflicts" alignItems="Center">
@@ -1393,60 +1393,62 @@
 
                 </VBox>
 
-                <!-- SOD : CONFLICTS DETAILS (navigated view) -->
-                <VBox id="sodConflictsContent" visible="false" width="auto"
+                <!-- SOD : NEW USERS DETAILS (navigated view) -->
+                <VBox id="sodNewUsersContent" visible="false" width="auto"
                       class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
 
-                    <FlexBox id="cfHeader" alignItems="Center" class="sapUiSmallMarginBottom">
-                        <Button id="cfBackBtn" icon="sap-icon://nav-back" type="Transparent"
-                                tooltip="Back" press="onConflictsBack"/>
-                        <VBox id="cfHeadingBox" class="sapUiSmallMarginBegin">
-                            <Title id="cfTitle" level="H3" class="customHeading"
-                                   text="{= 'SoD Conflicts (' + ${conflictsModel>/count} + ')' }"/>
-                            <Text id="cfSubtitle" text="{conflictsModel>/subtitle}"/>
+                    <FlexBox id="nuHeader" alignItems="Center" class="sapUiSmallMarginBottom">
+                        
+                        <VBox id="nuHeadingBox" class="sapUiSmallMarginBegin">
+                            <Title id="nuTitle" level="H3" class="customHeading"
+                                   text="{= 'New Users (' + ${newUsersModel>/count} + ')' }"/>
+                            <Text id="nuSubtitle" text="{newUsersModel>/rangeText}"/>
                         </VBox>
                     </FlexBox>
 
-                    <Panel id="cfPanel" width="100%">
-                        <Table id="cfTable" width="100%"
-                               items="{conflictsModel>/items}"
+                    <Panel id="nuPanel" width="100%">
+                        <Table id="nuTable" width="100%"
+                               items="{newUsersModel>/items}"
                                growing="true" growingThreshold="50"
                                class="sapUiSizeCompact"
-                               noDataText="No SoD conflicts found for the selected system">
+                               noDataText="No users found for the selected filters">
                             <columns>
-                                <Column id="cfColNo" width="4%"><Text id="cfHNo" text="#"/></Column>
-                                <Column id="cfColRisk" width="8%"><Text id="cfHRisk" text="Risk ID"/></Column>
-                                <Column id="cfColDesc" width="20%"><Text id="cfHDesc" text="Risk Description"/></Column>
-                                <Column id="cfColModule" width="8%"><Text id="cfHModule" text="Module"/></Column>
-                                <Column id="cfColLeft" width="8%"><Text id="cfHLeft" text="Left T-Code"/></Column>
-                                <Column id="cfColLeftD" width="11%"><Text id="cfHLeftD" text="Left T-Code Description"/></Column>
-                                <Column id="cfColRight" width="8%"><Text id="cfHRight" text="Right T-Code"/></Column>
-                                <Column id="cfColRightD" width="11%"><Text id="cfHRightD" text="Right T-Code Description"/></Column>
-                                <Column id="cfColCrit" width="8%"><Text id="cfHCrit" text="Criticality"/></Column>
-                                <Column id="cfColArea" width="8%"><Text id="cfHArea" text="Processing Area"/></Column>
-                                <Column id="cfColSys" width="6%"><Text id="cfHSys" text="System"/></Column>
+                                <Column id="nuColNo" width="4%"><Text id="nuHNo" text="#"/></Column>
+                                <Column id="nuColId" width="10%"><Text id="nuHId" text="User ID"/></Column>
+                                <Column id="nuColName" width="14%"><Text id="nuHName" text="User Name"/></Column>
+                                <Column id="nuColMail" width="19%"><Text id="nuHMail" text="Email"/></Column>
+                                <Column id="nuColStatus" width="8%"><Text id="nuHStatus" text="Status"/></Column>
+                                <Column id="nuColType" width="8%"><Text id="nuHType" text="User Type"/></Column>
+                                <Column id="nuColDept" width="8%"><Text id="nuHDept" text="Department"/></Column>
+                                <Column id="nuColCreated" width="9%"><Text id="nuHCreated" text="Created On"/></Column>
+                                <Column id="nuColFrom" width="9%"><Text id="nuHFrom" text="Valid From"/></Column>
+                                <Column id="nuColTo" width="9%"><Text id="nuHTo" text="Valid To"/></Column>
+                                <Column id="nuColSys" width="6%"><Text id="nuHSys" text="System"/></Column>
                             </columns>
                             <items>
-                                <ColumnListItem id="cfItem">
+                                <ColumnListItem id="nuItem">
                                     <cells>
-                                        <Text id="cfCNo" text="{conflictsModel>no}"/>
-                                        <Text id="cfCRisk" text="{conflictsModel>riskId}"/>
-                                        <Text id="cfCDesc" text="{conflictsModel>riskDesc}"/>
-                                        <Text id="cfCModule" text="{conflictsModel>module}"/>
-                                        <Text id="cfCLeft" text="{conflictsModel>leftTcode}"/>
-                                        <Text id="cfCLeftD" text="{conflictsModel>leftDesc}"/>
-                                        <Text id="cfCRight" text="{conflictsModel>rightTcode}"/>
-                                        <Text id="cfCRightD" text="{conflictsModel>rightDesc}"/>
-                                        <ObjectStatus id="cfCCrit" text="{conflictsModel>criticality}"
-                                                      state="{conflictsModel>state}" inverted="true"/>
-                                        <Text id="cfCArea" text="{conflictsModel>area}"/>
-                                        <Text id="cfCSys" text="{conflictsModel>system}"/>
+                                        <Text id="nuCNo" text="{newUsersModel>no}"/>
+                                        <Text id="nuCId" text="{newUsersModel>userId}"/>
+                                        <Text id="nuCName" text="{newUsersModel>name}"/>
+                                        <Text id="nuCMail" text="{newUsersModel>email}"/>
+                                        <ObjectStatus id="nuCStatus" text="{newUsersModel>status}"
+                                                      state="{newUsersModel>state}"/>
+                                        <Text id="nuCType" text="{newUsersModel>userType}"/>
+                                        <Text id="nuCDept" text="{newUsersModel>department}"/>
+                                        <Text id="nuCCreated" text="{newUsersModel>createdOn}"/>
+                                        <Text id="nuCFrom" text="{newUsersModel>validFrom}"/>
+                                        <Text id="nuCTo" text="{newUsersModel>validTo}"/>
+                                        <Text id="nuCSys" text="{newUsersModel>system}"/>
                                     </cells>
                                 </ColumnListItem>
                             </items>
                         </Table>
                     </Panel>
                 </VBox>
+
+                <!-- NOTE: the inline "SOD : CONFLICTS DETAILS" block was REMOVED.
+                     SoD Conflicts now opens the separate page SodConflictsDetails.view.xml -->
 
                 <!-- AUDIT MANAGEMENT -->
                 <VBox id="auditContent" visible="false" width="auto"
@@ -2029,7 +2031,6 @@
                     </FlexBox>
 
                 </VBox>
-
 
                 <!-- ============================================================ -->
                 <!-- SAP LICENSES  (bound only to the "licModel" JSON model)       -->
