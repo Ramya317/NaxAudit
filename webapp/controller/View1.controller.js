@@ -1,168 +1,3 @@
-// Returns the first non-empty value of o for the given field names
-function pick(o, aNames) {
-    for (const sName of aNames) {
-        var v = o[sName];
-        if (v !== undefined && v !== null && v !== "") {
-            return v;
-        }
-    }
-    return "";
-}
-
-// New-user status -> ObjectStatus state
-function newUserState(sStatus) {
-    if (sStatus === "Active") {
-        return "Success";
-    }
-    return sStatus === "Deleted" ? "Error" : "None";
-}
-
-// "1,210" / "1210" / 1210 -> 1210
-function licToNum(v) {
-    var n = Number.parseFloat(
-        String(v === undefined || v === null ? "" : v).replaceAll(",", "")
-    );
-    return Number.isNaN(n) ? 0 : n;
-}
-
-// Highest "fue" value of a chart row list
-function licMaxFue(aRows) {
-    return (aRows || []).reduce(function (a, r) {
-        return Math.max(a, r.fue);
-    }, 0);
-}
-
-// ============================================================
-// RISK ASSESSMENT - pure helpers for the OData service
-// (service ZNAX_AUDIT_SRV / entity set RISKASSESSMENTTILESet)
-// ============================================================
-
-// Rows of one section ordered by their "Seq" field
-function riskSorted(aRows) {
-    return (aRows || []).slice().sort(function (a, b) {
-        return licToNum(a.Seq) - licToNum(b.Seq);
-    });
-}
-
-// Backend state text/letter -> ObjectStatus state (sFallback when not recognised)
-function riskState(vState, sFallback) {
-    var s = String(vState === undefined || vState === null ? "" : vState).trim().toLowerCase();
-
-    if (["error", "e", "red", "r", "negative", "critical"].includes(s)) {
-        return "Error";
-    }
-    if (["warning", "w", "yellow", "y", "orange", "amber", "high", "medium"].includes(s)) {
-        return "Warning";
-    }
-    if (["success", "s", "green", "g", "positive", "good", "low"].includes(s)) {
-        return "Success";
-    }
-    if (["information", "info", "i", "blue", "b"].includes(s)) {
-        return "Information";
-    }
-    if (["none", "n"].includes(s)) {
-        return "None";
-    }
-    return sFallback;
-}
-
-// ObjectStatus state -> NumericContent valueColor
-function riskColor(sState) {
-    return { Error: "Error", Warning: "Critical", Success: "Good" }[sState] || "Neutral";
-}
-
-// ObjectStatus state -> core:Icon color
-function riskIconColor(sState) {
-    return { Error: "Negative", Warning: "Critical", Success: "Positive" }[sState] || "Neutral";
-}
-
-// Highest value of the given fields over all rows (chart axis head-room)
-function riskMaxValue(aRows, aKeys) {
-    return (aRows || []).reduce(function (fMax, r) {
-        return aKeys.reduce(function (f, k) {
-            return Math.max(f, r[k]);
-        }, fMax);
-    }, 0);
-}
-
-// ONE place for the risk-level colours (KPI tiles, Top 5 and Register use it)
-var RISK_LEVEL_STATE = {
-    "critical": "Error",
-    "very high": "Error",
-    "high": "Warning",
-    "medium": "Information",
-    "low": "Success"
-};
-
-function riskLevelState(sLevel, sFallback) {
-    var s = String(sLevel === undefined || sLevel === null ? "" : sLevel).trim().toLowerCase();
-    return RISK_LEVEL_STATE[s] || sFallback || "None";
-}
-
-// Risk Lifecycle: icon per step (LIFECYCLE section gives Label + Text1)
-var RISK_LIFE_ICONS = {
-    identify: "sap-icon://search",
-    assess: "sap-icon://survey",
-    treat: "sap-icon://goal",
-    accept: "sap-icon://shield",
-    retest: "sap-icon://synchronize",
-    close: "sap-icon://complete"
-};
-
-function riskLifeRows(aRows) {
-    return (aRows || []).map(function (o, i, a) {
-        var sLabel = String(o.Label || "");
-        var bLast = i === a.length - 1;
-
-        return {
-            label: sLabel,
-            text: o.Text1 || "",
-            icon: RISK_LIFE_ICONS[sLabel.toLowerCase()] || "sap-icon://circle-task-2",
-            color: bLast ? "Positive" : "#0A6ED1",
-            last: bLast
-        };
-    });
-}
-
-// Shown until the service answers (and if it fails), so the diagram is never blank
-function riskLifeDefaults() {
-    return riskLifeRows(["Identify", "Assess", "Treat", "Accept", "Retest", "Close"].map(function (s) {
-        return { Label: s, Text1: "" };
-    }));
-}
-
-// TILES section (one row) -> what the 8 KPI tiles bind to
-function riskTileData(aRows) {
-    var o = (aRows || [])[0] || {};
-    var oOut = { lastRefresh: "" };
-
-    // [model key, value field, backend state field, fallback state, severity level, zero = good]
-    [
-        ["total", "TotalOpenRisks", "TotalState", "Information", "", false],
-        ["critical", "CriticalRisks", "CriticalState", "Error", "critical", true],
-        ["high", "HighRisks", "HighState", "Warning", "high", true],
-        ["medium", "MediumRisks", "MediumState", "Information", "medium", true],
-        ["low", "LowRisks", "LowState", "Success", "low", true],
-        ["outside", "OutsideRiskAppetite", "OutsideState", "Error", "", true],
-        ["accept", "RiskAcceptancesDue", "AcceptState", "Warning", "", true],
-        ["overdue", "OverdueTreatments", "OverdueState", "Error", "", true]
-    ].forEach(function (a) {
-        var iVal = Math.round(licToNum(o[a[1]]));
-        // severity tiles: colour is fixed by severity, not by the backend state text
-        var sState = a[4] ? riskLevelState(a[4]) : riskState(o[a[2]], a[3]);
-
-        if (a[5] && iVal === 0) {
-            sState = "Success";
-        }
-
-        oOut[a[0]] = String(iVal);
-        oOut[a[0] + "State"] = sState;
-        oOut[a[0] + "Color"] = riskColor(sState);
-    });
-
-    return oOut;
-}
-
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/m/SegmentedButtonItem",
@@ -193,6 +28,165 @@ sap.ui.define([
     ODataModel
 ) {
     "use strict";
+            // ============================================================
+    // Small helpers kept as object methods
+    // ============================================================
+    var Helpers = {
+
+        pick: function (o, aNames) {
+            for (const sName of aNames) {
+                const v = o[sName];
+                if (v !== undefined && v !== null && v !== "") {
+                    return v;
+                }
+            }
+            return "";
+        },
+
+        newUserState: function (sStatus) {
+            if (sStatus === "Active") {
+                return "Success";
+            }
+            return sStatus === "Deleted" ? "Error" : "None";
+        },
+
+        licToNum: function (v) {
+            const n = Number.parseFloat(
+                String(v === undefined || v === null ? "" : v).replaceAll(",", "")
+            );
+            return Number.isNaN(n) ? 0 : n;
+        },
+
+        licFmtFue: function (v) {
+            const n = Helpers.licToNum(v);
+            if (Number.isInteger(n) || Math.abs(n) >= 100) {
+                return Math.round(n).toLocaleString("en-US");
+            }
+            return n.toFixed(2);
+        },
+
+        licFmtInt: function (v) {
+            return Math.round(Helpers.licToNum(v)).toLocaleString("en-US");
+        },
+
+        riskCountLabel: function (v) {
+            const n = Helpers.licToNum(v);
+            return n ? Math.round(n).toLocaleString("en-US") : "";
+        },
+
+        licMaxFue: function (aRows) {
+            return (aRows || []).reduce(function (a, r) {
+                return Math.max(a, r.fue);
+            }, 0);
+        },
+
+        riskState: function (vState, sFallback) {
+            const s = String(vState === undefined || vState === null ? "" : vState).trim().toLowerCase();
+            if (["error", "e", "red", "r", "negative", "critical"].includes(s)) { return "Error"; }
+            if (["warning", "w", "yellow", "y", "orange", "amber", "high", "medium"].includes(s)) { return "Warning"; }
+            if (["success", "s", "green", "g", "positive", "good", "low"].includes(s)) { return "Success"; }
+            if (["information", "info", "i", "blue", "b"].includes(s)) { return "Information"; }
+            if (["none", "n"].includes(s)) { return "None"; }
+            return sFallback;
+        },
+
+        riskColor: function (sState) {
+            return { Error: "Error", Warning: "Critical", Success: "Good" }[sState] || "Neutral";
+        },
+
+        riskMaxValue: function (aRows, aKeys) {
+            return (aRows || []).reduce(function (fMax, r) {
+                return aKeys.reduce(function (f, k) {
+                    return Math.max(f, r[k]);
+                }, fMax);
+            }, 0);
+        }
+    };
+
+    var pick = Helpers.pick;
+    var newUserState = Helpers.newUserState;
+    var licToNum = Helpers.licToNum;
+    var licFmtFue = Helpers.licFmtFue;
+    var licFmtInt = Helpers.licFmtInt;
+    var riskCountLabel = Helpers.riskCountLabel;
+    var licMaxFue = Helpers.licMaxFue;
+    var riskState = Helpers.riskState;
+    var riskColor = Helpers.riskColor;
+    var riskMaxValue = Helpers.riskMaxValue;
+
+    // Rows of one section ordered by their "Seq" field
+    function riskSorted(aRows) {
+        return (aRows || []).slice().sort(function (a, b) {
+            return licToNum(a.Seq) - licToNum(b.Seq);
+        });
+    }
+
+    var RISK_LEVEL_STATE = {
+        "critical": "Error",
+        "very high": "Error",
+        "high": "Warning",
+        "medium": "Information",
+        "low": "Success"
+    };
+
+    function riskLevelState(sLevel, sFallback) {
+        var s = String(sLevel === undefined || sLevel === null ? "" : sLevel).trim().toLowerCase();
+        return RISK_LEVEL_STATE[s] || sFallback || "None";
+    }
+
+    var RISK_LIFE_ICONS = {
+        identify: "sap-icon://search",
+        assess: "sap-icon://survey",
+        treat: "sap-icon://goal",
+        accept: "sap-icon://shield",
+        retest: "sap-icon://synchronize",
+        close: "sap-icon://complete"
+    };
+
+    function riskLifeRows(aRows) {
+        return (aRows || []).map(function (o, i, a) {
+            var sLabel = String(o.Label || "");
+            var bLast = i === a.length - 1;
+            return {
+                label: sLabel,
+                text: o.Text1 || "",
+                icon: RISK_LIFE_ICONS[sLabel.toLowerCase()] || "sap-icon://circle-task-2",
+                color: bLast ? "Positive" : "#0A6ED1",
+                last: bLast
+            };
+        });
+    }
+
+    function riskLifeDefaults() {
+        return riskLifeRows(["Identify", "Assess", "Treat", "Accept", "Retest", "Close"].map(function (s) {
+            return { Label: s, Text1: "" };
+        }));
+    }
+
+    function riskTileData(aRows) {
+        var o = (aRows || [])[0] || {};
+        var oOut = { lastRefresh: "" };
+        [
+            ["total", "TotalOpenRisks", "TotalState", "Information", "", false],
+            ["critical", "CriticalRisks", "CriticalState", "Error", "critical", true],
+            ["high", "HighRisks", "HighState", "Warning", "high", true],
+            ["medium", "MediumRisks", "MediumState", "Information", "medium", true],
+            ["low", "LowRisks", "LowState", "Success", "low", true],
+            ["outside", "OutsideRiskAppetite", "OutsideState", "Error", "", true],
+            ["accept", "RiskAcceptancesDue", "AcceptState", "Warning", "", true],
+            ["overdue", "OverdueTreatments", "OverdueState", "Error", "", true]
+        ].forEach(function (a) {
+            var iVal = Math.round(licToNum(o[a[1]]));
+            var sState = a[4] ? riskLevelState(a[4]) : riskState(o[a[2]], a[3]);
+            if (a[5] && iVal === 0) {
+                sState = "Success";
+            }
+            oOut[a[0]] = String(iVal);
+            oOut[a[0] + "State"] = sState;
+            oOut[a[0] + "Color"] = riskColor(sState);
+        });
+        return oOut;
+    }
 
     var TABS = [
         { key: "overview", text: "Overview" },
@@ -567,19 +561,7 @@ sap.ui.define([
     // Licensed FUE value - the trend formatter hides the label of the (flat) licensed line.
     var licTrendLicensed = 0;
 
-    // FUE text: whole numbers / big values -> "1,210" ; small values -> "3.47"
-    function licFmtFue(v) {
-        var n = licToNum(v);
-        if (Number.isInteger(n) || Math.abs(n) >= 100) {
-            return Math.round(n).toLocaleString("en-US");
-        }
-        return n.toFixed(2);
-    }
 
-    // Whole number with thousand separator: 1500 -> "1,500"
-    function licFmtInt(v) {
-        return Math.round(licToNum(v)).toLocaleString("en-US");
-    }
 
     // Share of the live Total FUE: licScale(1210, 360) = 360 ; licScale(3.47, 360) = 1.0325
     // (the hardcoded parts are stored as parts of a 1,210 FUE base, so they always
@@ -609,11 +591,6 @@ sap.ui.define([
         return licFmtFue(v);
     }
 
-    // Risk charts: whole numbers, and "0" labels are hidden
-    function riskCountLabel(v) {
-        var n = licToNum(v);
-        return n ? Math.round(n).toLocaleString("en-US") : "";
-    }
 
     ChartFormatter.getInstance().registerCustomFormatter("licModuleFmt", licModuleLabel);
     ChartFormatter.getInstance().registerCustomFormatter("licTrendFmt", licTrendLabel);
@@ -1792,7 +1769,7 @@ sap.ui.define([
 
         onRiskAiPress: function (oEvent) {
             var oContext = oEvent.getSource().getBindingContext("riskAiModel");
-            var sSeq = oContext && oContext.getProperty("seq");
+            var sSeq = oContext?.getProperty("seq");
             if (sSeq !== undefined && sSeq !== null && sSeq !== "") {
                 this._openRiskDetail("AI", String(sSeq), "AI Risk Intelligence");
             }
@@ -1800,7 +1777,7 @@ sap.ui.define([
 
         onRiskLifePress: function (oEvent) {
             var oContext = oEvent.getSource().getBindingContext("riskLifeModel");
-            var sStep = oContext && oContext.getProperty("label");
+           var sStep = oContext?.getProperty("label");
             if (sStep) { this._openRiskDetail("LIFECYCLE", String(sStep), "Risk Lifecycle - " + sStep); }
         },
 
