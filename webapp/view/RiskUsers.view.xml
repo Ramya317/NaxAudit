@@ -1,0 +1,30 @@
+<mvc:View
+    controllerName="project1.controller.RiskUsers"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+    <Page id="riskUsersPage" title="Risk Assessment User Details" showNavButton="false">
+        <content>
+            <VBox id="riskUsersContent" width="auto"
+                  class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+                <FlexBox id="riskUsersHeader" alignItems="Center" justifyContent="SpaceBetween"
+                         wrap="Wrap" width="100%" class="sapUiSmallMarginBottom">
+                    <VBox id="riskUsersHeadingBox">
+                        <Title id="riskUsersTitle" level="H3" text="{riskUsersModel>/title}"/>
+                        <Text id="riskUsersSubtitle"
+                              text="{= ${riskUsersModel>/subtitle} + ' | ' + ${riskUsersModel>/count} + ' record(s)' }"/>
+                    </VBox>
+                    <SearchField id="riskUsersSearch" width="18rem" placeholder="Search users..."
+                                 liveChange="onRiskUsersSearch" search="onRiskUsersSearch"/>
+                </FlexBox>
+                <Panel id="riskUsersPanel" width="100%">
+                    <ScrollContainer id="riskUsersScroll" width="100%" height="68vh"
+                                     horizontal="true" vertical="true">
+                        <Table id="riskUsersTable" growing="true" growingThreshold="50"
+                               class="sapUiSizeCompact" noDataText="No user records returned for this risk"
+                               updateFinished="onRiskUsersUpdated"/>
+                    </ScrollContainer>
+                </Panel>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>
