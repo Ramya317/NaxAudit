@@ -216,8 +216,6 @@ sap.ui.define([
             this._setBusy("ThreeWayExceptionChart", true);
 
             oModel.read("/MatchStatusCountSet", {
-                filters: this._getFilters(),
-
                 success: function (oData) {
                     var aItems = (oData.results || []).map(function (oItem) {
                         return {
@@ -273,9 +271,8 @@ sap.ui.define([
         onBeforeRebindTable: function (oEvent) {
             var oBindingParams = oEvent.getParameter("bindingParams");
 
-            this._getFilters().forEach(function (oFilter) {
-                oBindingParams.filters.push(oFilter);
-            });
+            // Remove all filters before the OData request
+            oBindingParams.filters = [];
 
             this._setBusy("matchSmartTable", true);
             this._updateToolbarButtons(0);
