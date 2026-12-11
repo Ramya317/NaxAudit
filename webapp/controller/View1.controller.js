@@ -875,6 +875,7 @@ sap.ui.define([
             this.byId("riskAssessmentContent").setVisible(false);
             this.byId("sodContent").setVisible(false);
             this.byId("auditContent").setVisible(false);
+            this.byId("ReportsContent").setVisible(false);
 
             // Audit Management date range (01.10.2026 - 31.12.2026)
             var oAuditRange = this.byId("auditDateRange");
@@ -1005,6 +1006,16 @@ sap.ui.define([
             this.getView().addEventDelegate({
                 onAfterRendering: this._onViewRendered.bind(this)
             });
+            // Report tab row three methods
+            this._setReportCategoryData();
+            this._setReportTrendData();
+            this._setReportComplianceData();
+
+            this._configureReportCategoryChart();
+            this._configureReportTrendChart();
+            this._configureReportComplianceChart();
+            // Available Reports
+            this._setReportsData();
         },
 
         onExit: function () {
@@ -2605,6 +2616,7 @@ sap.ui.define([
             this._show("monitoringContent", sKey === "monitoring");
             this._show("riskAssessmentContent", sKey === "risk");
             this._show("sodContent", sKey === "security");
+            this._show("ReportsContent", sKey === "reports");
 
             // CHANGED: the "hide sodConflictsContent" lines were REMOVED here -
             // SoD Conflicts details is now a separate page, not a block of this view.
@@ -2870,9 +2882,6 @@ sap.ui.define([
 
             // Navigate to the selected report
             oRouter.navTo(sRoute);
-
-            this._sSignature = "";
-            this._layoutTabs();
         }
 
     });
