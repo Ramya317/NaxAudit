@@ -1,4 +1,3 @@
-
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
@@ -14,207 +13,169 @@ sap.ui.define([
 ) {
     "use strict";
 
-    function newUserState(sStatus) {
+    // New Users details: ZAPI_NAX_AUDIT_SRV / NewUsersDetailsSet
+    var NEWUSERS = {
+        route: "RouteNewUsers",
+        homeRoute: "RouteHomePage",
 
-        if (sStatus === "Active") {
-            return "Success";
+        // models set on the component
+        model: "sodModel",
+        nav: "newUsersNav",
+
+        entitySet: "/NewUsersDetailsSet",
+
+        // filter property = key in the newUsersNav model (data sent by the SoD dashboard)
+        filters: ["System", "CompanyCode", "Usertype", "Userstatus", "DateFrom", "DateTo"],
+
+        // backend property names
+        fields: {
+            userId: "Userid",
+            firstName: "Firstname",
+            lastName: "Lastname",
+            email: "Emailaddress",
+            status: "Userstatus",
+            userType: "Usertype",
+            department: "Department",
+            createdOn: "Createdon",
+            validFrom: "Validfrom",
+            validTo: "Validto",
+            system: "System"
         }
+    };
 
-        return sStatus === "Deleted"
-            ? "Error"
-            : "None";
-    }
+    // Status text -> ObjectStatus state (anything else = "None")
+    var STATUS_STATES = {
+        Active: "Success",
+        Deleted: "Error"
+    };
 
-    return Controller.extend(
-        "project1.controller.NewUsers", {
+    return Controller.extend("project1.controller.NewUsers", {
 
         onInit: function () {
 
-            this.getView().setModel(
-                new JSONModel({
-                    items: [],
-                    count: 0,
-                    rangeText: ""
-                }),
-                "newUsersModel"
-            );
+            this.getView().setModel(new JSONModel({
+                items: [],
+                count: 0,
+                rangeText: ""
+            }), "newUsersModel");
 
             this.getOwnerComponent()
                 .getRouter()
-                .getRoute("RouteNewUsers")
-                .attachPatternMatched(
-                    this._loadUsers,
-                    this
-                );
+                .getRoute(NEWUSERS.route)
+                .attachPatternMatched(this._onMatched, this);
         },
 
         onExit: function () {
 
             this.getOwnerComponent()
                 .getRouter()
-                .getRoute("RouteNewUsers")
-                .detachPatternMatched(
-                    this._loadUsers,
-                    this
-                );
+                .getRoute(NEWUSERS.route)
+                .detachPatternMatched(this._onMatched, this);
         },
 
-        onNewUsersBack: function () {
+        // Route matched: data comes from the SoD dashboard through the newUsersNav model
+        _onMatched: function () {
 
-            this.getOwnerComponent()
-                .getRouter()
-                .navTo("RouteView1", {}, true);
-        },
+            var oComponent = this.getOwnerComponent();
+            var oNav = oComponent.getModel(NEWUSERS.nav);
+            var oModel = oComponent.getModel(NEWUSERS.model);
 
-        _loadUsers: function () {
-
-            var oComponent =
-                this.getOwnerComponent();
-
-            var oNav =
-                oComponent.getModel("newUsersNav");
-
-            var oModel =
-                oComponent.getModel("sodModel");
-
-            var oNuModel =
-                this.getView().getModel("newUsersModel");
-
+            // opened directly (no data from the dashboard)
             if (!oNav || !oModel) {
-
-                MessageToast.show(
-                    "Open New Users from the SoD dashboard"
-                );
-
-                this.onNewUsersBack();
-
+                MessageToast.show("Open New Users from the SoD dashboard");
+                this._goHome();
                 return;
             }
 
-            var oData = oNav.getData();
+            var oNavData = oNav.getData();
 
-            var aFilters = [
-                "System",
-                "CompanyCode",
-                "Usertype",
-                "Userstatus",
-                "DateFrom",
-                "DateTo"
-            ].map(function (sKey) {
-
-                return new Filter(
-                    sKey,
-                    FilterOperator.EQ,
-                    oData[sKey]
-                );
-            });
-
-            oNuModel.setData({
+            this.getView().getModel("newUsersModel").setData({
                 items: [],
                 count: 0,
-                rangeText:
-                    "Date Range: " +
-                    oData.DateFrom +
-                    " – " +
-                    oData.DateTo
+                rangeText: "Date Range: " + oNavData.DateFrom + " \u2013 " + oNavData.DateTo
             });
 
-            var oDetail =
-                this.byId("sodNewUsersContent");
+            this._readUsers(oModel, this._getFilters(oNavData));
+        },
 
-            oDetail.setBusy(true);
+        // NEWUSERS.filters -> OData filters
+        _getFilters: function (oNavData) {
 
-            oModel.read("/NewUsersDetailsSet", {
+            return NEWUSERS.filters.map(function (sKey) {
+                return new Filter(sKey, FilterOperator.EQ, oNavData[sKey]);
+            });
+        },
+
+        // Backend row -> table row
+        _mapUser: function (o, i) {
+
+            var F = NEWUSERS.fields;
+            var sStatus = o[F.status] || "";
+
+            return {
+                no: String(i + 1),
+                userId: o[F.userId] || "",
+                name: ((o[F.firstName] || "") + " " + (o[F.lastName] || "")).trim(),
+                email: o[F.email] || "",
+                status: sStatus,
+                state: STATUS_STATES[sStatus] || "None",
+                userType: o[F.userType] || "",
+                department: o[F.department] || "",
+                createdOn: o[F.createdOn] || "",
+                validFrom: o[F.validFrom] || "",
+                validTo: o[F.validTo] || "",
+                system: o[F.system] || ""
+            };
+        },
+
+        // GET /NewUsersDetailsSet?$filter=...
+        _readUsers: function (oModel, aFilters) {
+
+            var oBox = this.byId("sodNewUsersContent");
+            var oNuModel = this.getView().getModel("newUsersModel");
+
+            oBox.setBusy(true);
+
+            oModel.read(NEWUSERS.entitySet, {
 
                 filters: aFilters,
 
-                success: function (oData) {
+                success: function (oResult) {
 
-                    oDetail.setBusy(false);
+                    oBox.setBusy(false);
 
-                    var aRes = oData?.results || [];
+                    var aRows = ((oResult && oResult.results) || [])
+                        .map(this._mapUser.bind(this));
 
-                    var aRows = aRes.map(
-                        function (o, i) {
+                    // JSONModel shows 100 rows by default
+                    oNuModel.setSizeLimit(Math.max(100, aRows.length));
 
-                            var sName = (
-                                (o.Firstname || "") +
-                                " " +
-                                (o.Lastname || "")
-                            ).trim();
-
-                            var sStatus =
-                                o.Userstatus || "";
-
-                            return {
-
-                                no: String(i + 1),
-
-                                userId:
-                                    o.Userid || "",
-
-                                name: sName,
-
-                                email:
-                                    o.Emailaddress || "",
-
-                                status: sStatus,
-
-                                state:
-                                    newUserState(sStatus),
-
-                                userType:
-                                    o.Usertype || "",
-
-                                department:
-                                    o.Department || "",
-
-                                createdOn:
-                                    o.Createdon || "",
-
-                                validFrom:
-                                    o.Validfrom || "",
-
-                                validTo:
-                                    o.Validto || "",
-
-                                system:
-                                    o.System || ""
-                            };
-                        }
-                    );
-
-                    oNuModel.setSizeLimit(
-                        Math.max(100, aRows.length)
-                    );
-
-                    oNuModel.setProperty(
-                        "/items",
-                        aRows
-                    );
-
-                    oNuModel.setProperty(
-                        "/count",
-                        aRows.length
-                    );
-                },
+                    oNuModel.setProperty("/items", aRows);
+                    oNuModel.setProperty("/count", aRows.length);
+                }.bind(this),
 
                 error: function (oErr) {
 
-                    oDetail.setBusy(false);
+                    oBox.setBusy(false);
 
-                    console.error(
-                        "NewUsersDetails read failed:",
-                        oErr
-                    );
+                    console.error("NewUsersDetails read failed:", oErr);
 
                     MessageToast.show(
                         "Failed to load New Users (HTTP " +
-                        (oErr?.statusCode || "?") +
-                        ")"
+                        ((oErr && oErr.statusCode) || "?") + ")"
                     );
                 }
             });
+        },
+
+        // Only used when the page is opened without dashboard data
+        _goHome: function () {
+
+            this.getOwnerComponent()
+                .getRouter()
+                .navTo(NEWUSERS.homeRoute, {}, true);
         }
+
     });
+
 });

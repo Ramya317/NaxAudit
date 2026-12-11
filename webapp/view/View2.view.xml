@@ -1,4 +1,4 @@
-<mvc:View controllerName="project1.controller.View2"
+<mvc:View controllerName="naxverity.controller.View2"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:t="sap.ui.table"
     xmlns="sap.m">

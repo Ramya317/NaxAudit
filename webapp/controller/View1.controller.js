@@ -238,33 +238,13 @@ sap.ui.define([
 
     var HIGHRISK_USERS_TOP = 5;
 
-    // SoD Conflicts count: ZAPI_NAX_AUDIT_SRV / SodConflictdataSet
+    // SoD Conflicts COUNT for the tile: ZAPI_NAX_AUDIT_SRV / SodConflictdataSet
     // GET /SodConflictdataSet/$count?$filter=Sysid eq '<System filter value>'
     // The System value (SHD) comes from the System select (sodSelSystem), not hardcoded.
+    // CHANGED: the details table (fields / criticality mapping) now lives in
+    //          SodConflictsDetails.controller.js, only the count settings stay here.
     var SODCONFLICT = {
         entitySet: "/SodConflictdataSet",
-
-        // Backend property names (details table)
-        fields: {
-            system: "Sysid",
-            riskId: "RiskId",
-            riskDesc: "RiskDesc",
-            module: "ModuleName",
-            leftTcode: "LeftTcode",
-            leftDesc: "LeftTcodeDesc",
-            rightTcode: "RightTcode",
-            rightDesc: "RightTcodeDesc",
-            criticality: "Criticality",
-            area: "ProcessingArea"
-        },
-
-        // Backend criticality code -> display text + ObjectStatus state
-        criticality: {
-            "C": { text: "Critical", state: "Error" },
-            "H": { text: "High", state: "Warning" },
-            "M": { text: "Medium", state: "Warning" },
-            "L": { text: "Low", state: "Success" }
-        },
 
         filters: [
             { id: "sodSelSystem", path: "Sysid" }
@@ -895,7 +875,6 @@ sap.ui.define([
             this.byId("riskAssessmentContent").setVisible(false);
             this.byId("sodContent").setVisible(false);
             this.byId("auditContent").setVisible(false);
-            this.byId("ReportsContent").setVisible(false);
 
             // Audit Management date range (01.10.2026 - 31.12.2026)
             var oAuditRange = this.byId("auditDateRange");
@@ -1026,16 +1005,6 @@ sap.ui.define([
             this.getView().addEventDelegate({
                 onAfterRendering: this._onViewRendered.bind(this)
             });
-            // Report tab row three methods
-            this._setReportCategoryData();
-            this._setReportTrendData();
-            this._setReportComplianceData();
-
-            this._configureReportCategoryChart();
-            this._configureReportTrendChart();
-            this._configureReportComplianceChart();
-            // Available Reports
-            this._setReportsData();
         },
 
         onExit: function () {
@@ -1073,7 +1042,8 @@ sap.ui.define([
         onSodSearch: function () {
             this._loadSodData();
         },
-         // Total / Active / Dormant / Terminated tile -> View2
+
+        // Total / Active / Dormant / Terminated tile -> View2
         onUserTilePress: function (oEvent) {
             var sId = oEvent.getSource().getId();
             var sType = "total";
@@ -1373,108 +1343,20 @@ sap.ui.define([
         },
 
         // ------------------------------------------------------------
-        // SOD CONFLICTS DETAILS (navigate from "SoD Conflicts" tile)
-        // GET /SodConflictdataSet?$filter=Sysid eq '<System>'
+        // SOD CONFLICTS DETAILS  (CHANGED)
+        // "SoD Conflicts" tile -> separate page SodConflictsDetails
+        // (view: SodConflictsDetails.view.xml, controller: SodConflictsDetails.controller.js,
+        //  route: RouteSodConflictsDetails). The details service call
+        //  GET /SodConflictdataSet?$filter=Sysid eq '<System>' is done in that controller.
+        //  The selected System is passed through the "conflictsNav" model.
         // ------------------------------------------------------------
-        _getConflictsModel: function () {
-            var oCm = this.getView().getModel("conflictsModel");
-
-            if (!oCm) {
-                oCm = new JSONModel({
-                    items: [],
-                    count: 0,
-                    subtitle: ""
-                });
-
-                this.getView().setModel(oCm, "conflictsModel");
-            }
-
-            return oCm;
-        },
-
-        _mapConflict: function (o, i) {
-            var F = SODCONFLICT.fields;
-            var sCode = String(o[F.criticality] || "").trim();
-            var oCrit = SODCONFLICT.criticality[sCode.toUpperCase()] ||
-                { text: sCode, state: "None" };
-
-            return {
-                no: String(i + 1),
-                riskId: o[F.riskId] || "",
-                riskDesc: o[F.riskDesc] || "",
-                module: o[F.module] || "",
-                leftTcode: o[F.leftTcode] || "",
-                leftDesc: o[F.leftDesc] || "",
-                rightTcode: o[F.rightTcode] || "",
-                rightDesc: o[F.rightDesc] || "",
-                criticality: oCrit.text,
-                state: oCrit.state,
-                area: o[F.area] || "",
-                system: o[F.system] || ""
-            };
-        },
-
         onConflictsPress: function () {
-            var oModel = this.getOwnerComponent().getModel("sodModel") ||
-                this.getView().getModel("sodModel");
 
-            if (!oModel) {
-                MessageToast.show("sodModel not found in manifest.json");
-                return;
-            }
+            this.getOwnerComponent().setModel(new JSONModel({
+                System: this._sodVal("sodSelSystem")
+            }), "conflictsNav");
 
-            var aFilters = SODCONFLICT.filters.map(function (f) {
-                return new Filter(
-                    f.path,
-                    FilterOperator.EQ,
-                    this._sodVal(f.id)
-                );
-            }.bind(this));
-
-            var oCm = this._getConflictsModel();
-            oCm.setData({
-                items: [],
-                count: 0,
-                subtitle: "System: " + this._sodVal("sodSelSystem")
-            });
-
-            // navigate: hide SoD main, show Conflicts details
-            this.byId("sodContent").setVisible(false);
-            var oDetail = this.byId("sodConflictsContent");
-            oDetail.setVisible(true);
-            oDetail.setBusy(true);
-
-            oModel.read(SODCONFLICT.entitySet, {
-                filters: aFilters,
-
-                success: function (oData) {
-                    oDetail.setBusy(false);
-
-                    var aRes = (oData && oData.results) || [];
-                    console.log("SodConflicts details response:", aRes);
-
-                    var aRows = aRes.map(this._mapConflict.bind(this));
-
-                    oCm.setProperty("/items", aRows);
-                    oCm.setProperty("/count", aRows.length);
-                }.bind(this),
-
-                error: function (oErr) {
-                    oDetail.setBusy(false);
-
-                    console.error("SodConflicts details read failed:", oErr);
-
-                    MessageToast.show(
-                        "Failed to load SoD Conflicts (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
-                    );
-                }
-            });
-        },
-
-        onConflictsBack: function () {
-            this.byId("sodConflictsContent").setVisible(false);
-            this.byId("sodContent").setVisible(true);
+            this.getOwnerComponent().getRouter().navTo("RouteSodConflictsDetails");
         },
 
         // HIGH RISK ACCESS COUNT
@@ -2724,13 +2606,8 @@ sap.ui.define([
             this._show("riskAssessmentContent", sKey === "risk");
             this._show("sodContent", sKey === "security");
 
-            // SoD Conflicts details view always closes when tab changes
-            this.byId("sodConflictsContent")
-                .setVisible(false);
-
-            this.byId("auditContent")
-                .setVisible(sKey === "audit");
-            this.byId("ReportsContent").setVisible(sKey === "reports");
+            // CHANGED: the "hide sodConflictsContent" lines were REMOVED here -
+            // SoD Conflicts details is now a separate page, not a block of this view.
 
             this._show("auditContent", sKey === "audit");
 
@@ -2776,224 +2653,11 @@ sap.ui.define([
         },
 
         _onMoreItem: function (sKey) {
-                this._selectTab(sKey);
+            this._selectTab(sKey);
 
-                this._sSignature = "";
-                this._layoutTabs();
-        },
-    
-        // SOC By Pravallika
-        // ============================================================
-        // REPORTS TAB – ROW 3 CHARTS
-        // ============================================================
-
-        // Reports by Category (donut)
-        _setReportCategoryData: function () {
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { category: "ITGC / Compliance", value: 17 },
-                    { category: "Access & SoD",      value: 7  },
-                    { category: "License & FUE",     value: 6  },
-                    { category: "Remediation",       value: 5  },
-                    { category: "Audit",             value: 5  },
-                    { category: "Others",            value: 8  }
-                ]
-            }), "reportCategoryModel");
-        },
-
-        _configureReportCategoryChart: function () {
-            var oChart = this.byId("rptCategoryChart");
-            if (!oChart) { return; }
-
-            oChart.setVizProperties({
-                title: { visible: false },
-                legend: { visible: false },
-                legendGroup: { layout: { position: "bottom" },labelStyle: {fontSize: "5px"}},
-                plotArea: {
-                    drawingEffect: "normal",
-                    colorPalette: ["#0a6ed1", "#4fc3f7", "#2e7d32", "#f9a825", "#8e24aa", "#9aa5b1"],
-                    dataLabel: {
-                        visible: true,
-                        type: "value",
-                        showTotal: true      // total (48) in the donut centre
-                    }
-                }
-            });
-        },
-
-        // Report Trend (line)
-        _setReportTrendData: function () {
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { month: "Jun", value: 28 },
-                    { month: "Jul", value: 30 },
-                    { month: "Aug", value: 32 },
-                    { month: "Sep", value: 34 },
-                    { month: "Oct", value: 36 },
-                    { month: "Nov", value: 36 }
-                ]
-            }), "reportTrendModel");
-        },
-
-        _configureReportTrendChart: function () {
-            var oChart = this.byId("rptTrendChart");
-            if (!oChart) { return; }
-
-            oChart.setVizProperties({
-                title: { visible: false },
-                legend: { visible: true },
-                legendGroup: { layout: { position: "bottom", alignment: "center" } },
-                plotArea: {
-                    drawingEffect: "normal",
-                    colorPalette: ["#0a6ed1"],
-                    dataLabel: { visible: true },
-                    marker: { visible: true, size: 6 }
-                },
-                valueAxis: {
-                    title: { visible: false },
-                    scale: { fixedRange: true, minValue: 0, maxValue: 50 }
-                },
-                categoryAxis: { title: { visible: false } }
-            });
-        },
-
-        // Compliance Coverage by Domain (bar)
-        _setReportComplianceData: function () {
-            // stored as fractions so "0%" format works
-            this.getView().setModel(new JSONModel({
-                items: [
-                    { domain: "Access Management",     value: 0.98 },
-                    { domain: "Change Management",     value: 0.96 },
-                    { domain: "Segregation of Duties", value: 0.94 },
-                    { domain: "IT Operations",         value: 0.97 },
-                    { domain: "System Configuration",  value: 0.95 },
-                    { domain: "Interfaces & Data",     value: 0.93 }
-                ]
-            }), "reportComplianceModel");
-        },
-
-        _configureReportComplianceChart: function () {
-            var oChart = this.byId("rptComplianceChart");
-            if (!oChart) { return; }
-
-            oChart.setVizProperties({
-                title: { visible: false },
-                legend: { visible: false },
-                plotArea: {
-                    drawingEffect: "normal",
-                    colorPalette: ["#0a6ed1"],
-                    dataLabel: { visible: true, formatString: "0%" },
-                    gap: { groupSpacing: 1.5 }          // thinner bars
-                },
-                valueAxis: {
-                    visible: false,                      // % is already on the labels
-                    title: { visible: false },
-                    scale: { fixedRange: true, minValue: 0, maxValue: 1 }
-                },
-                categoryAxis: { title: { visible: false } }
-            });
-        },
-        // Available reports 
-        _setReportsData: function () {
-            var aReports = [
-                {
-                    id: "RPT001",
-                    name: "User with Debugger Access Reports",
-                    categoryText: "Access Management",
-                    description: "Identifies users having debugger access in SAP systems.",
-                    route: "usrdebaccsrep"
-
-                },
-                {
-                    id: "RPT002",
-                    name: "3-Way Match Report",
-                    categoryText: "P2P",
-                    description: "Displays purchase order, goods receipt and invoice matching details.",
-                    route: "threwaymatchrep"
-                }
-            ];
-
-            var oReportsModel = new sap.ui.model.json.JSONModel({
-                items: aReports,
-                count: aReports.length
-            });
-
-            this.getView().setModel(oReportsModel, "reportsModel");
-        },
-        // Available reports live search
-        onReportLiveSearch: function (oEvent) {
-
-            var sQuery = oEvent.getParameter("newValue");
-
-            if (sQuery === undefined) {
-                sQuery = oEvent.getParameter("query");
-            }
-
-            sQuery = (sQuery || "").trim();
-
-            var oTable = this.byId("rptTable");
-            var oBinding = oTable.getBinding("rows");
-            var oModel = this.getView().getModel("reportsModel");
-
-            // Clear existing filters
-            if (!sQuery) {
-                oBinding.filter([]);
-
-                var aAllReports = oModel.getProperty("/items");
-                oModel.setProperty("/count", aAllReports.length);
-
-                return;
-            }
-
-            // Search across report name, category and description
-            var Filter = sap.ui.model.Filter;
-            var FilterOperator = sap.ui.model.FilterOperator;
-
-            var aFilters = [
-                new Filter("name", FilterOperator.Contains, sQuery),
-                new Filter("categoryText", FilterOperator.Contains, sQuery),
-                new Filter("description", FilterOperator.Contains, sQuery)
-            ];
-
-            var oSearchFilter = new Filter({
-                filters: aFilters,
-                and: false
-            });
-
-            // Apply search filter
-            oBinding.filter([oSearchFilter]);
-
-            // Update filtered record count
-            var iFilteredCount = oBinding.getLength();
-
-            oModel.setProperty("/count", iFilteredCount);
-
-        },
-        // Navigate to selected report
-        onReportOpen: function (oEvent) {
-
-            var oContext = oEvent.getSource().getBindingContext("reportsModel");
-
-            if (!oContext) {
-                sap.m.MessageToast.show("Report details not found");
-                return;
-            }
-
-            var oReport = oContext.getObject();
-
-            var sRoute = oReport.route;
-
-            if (!sRoute) {
-                sap.m.MessageToast.show("Navigation route not configured");
-                return;
-            }
-
-            // Get application router
-            var oRouter = this.getOwnerComponent().getRouter();
-
-            // Navigate to the selected report
-            oRouter.navTo(sRoute);
-
+            this._sSignature = "";
+            this._layoutTabs();
         }
+
     });
 });

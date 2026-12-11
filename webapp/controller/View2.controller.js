@@ -7,7 +7,7 @@ sap.ui.define([
 ], function (Controller, JSONModel, Filter, FilterOperator, MessageToast) {
     "use strict";
 
-    // View1 tile -> backend Category
+    // HomePage tile -> backend Category
     var SETS = {
         total: { title: "Total Users", category: "TOTAL" },
         active: { title: "Active Users", category: "ACTIVE" },
@@ -15,7 +15,7 @@ sap.ui.define([
         terminated: { title: "Terminated Users", category: "DELETED" }
     };
 
-    return Controller.extend("project1.controller.View2", {
+    return Controller.extend("naxverity.controller.View2", {
 
         onInit: function () {
             this.getView().setModel(new JSONModel({ items: [] }), "usersModel");
@@ -79,7 +79,7 @@ sap.ui.define([
 
         // View2.view.xml lo navButtonPress="onNavBack" vunte error raakunda (arrow hidden)
         onNavBack: function () {
-            this.getOwnerComponent().getRouter().navTo("RouteView1");
+            this.getOwnerComponent().getRouter().navTo("RouteHomePage");
         }
     });
 });

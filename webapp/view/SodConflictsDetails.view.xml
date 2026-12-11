@@ -1,0 +1,75 @@
+<mvc:View
+    controllerName="naxverity.controller.SodConflictsDetails"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <!-- No page header, no back arrow (shell back arrow is used) -->
+    <Page id="sodConflictsPage" showHeader="false">
+
+        <content>
+
+            <VBox id="sodConflictsContent" width="auto"
+                  class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                <!-- HEADING -->
+                <VBox class="sapUiSmallMarginBegin sapUiSmallMarginBottom">
+                    <Title level="H3" class="customHeading"
+                           text="{= 'SoD Conflicts (' + ${conflictsModel>/count} + ')' }"/>
+                    <Text text="{conflictsModel>/subtitle}"/>
+                </VBox>
+
+                <!-- CONFLICTS TABLE (sap.m.Table) -->
+                <Panel width="100%">
+
+                    <Table width="100%"
+                           items="{conflictsModel>/items}"
+                           growing="true"
+                           growingThreshold="30"
+                           class="sapUiSizeCompact"
+                           noDataText="No SoD conflicts found for the selected system">
+
+                        <columns>
+                            <Column width="4%"><Text text="#"/></Column>
+                            <Column width="8%"><Text text="Risk ID"/></Column>
+                            <Column width="20%"><Text text="Risk Description"/></Column>
+                            <Column width="8%"><Text text="Module"/></Column>
+                            <Column width="8%"><Text text="Left T-Code"/></Column>
+                            <Column width="11%"><Text text="Left T-Code Description"/></Column>
+                            <Column width="8%"><Text text="Right T-Code"/></Column>
+                            <Column width="11%"><Text text="Right T-Code Description"/></Column>
+                            <Column width="8%"><Text text="Criticality"/></Column>
+                            <Column width="8%"><Text text="Processing Area"/></Column>
+                            <Column width="6%"><Text text="System"/></Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{conflictsModel>no}"/>
+                                    <Text text="{conflictsModel>riskId}"/>
+                                    <Text text="{conflictsModel>riskDesc}"/>
+                                    <Text text="{conflictsModel>module}"/>
+                                    <Text text="{conflictsModel>leftTcode}"/>
+                                    <Text text="{conflictsModel>leftDesc}"/>
+                                    <Text text="{conflictsModel>rightTcode}"/>
+                                    <Text text="{conflictsModel>rightDesc}"/>
+                                    <ObjectStatus text="{conflictsModel>criticality}"
+                                                  state="{conflictsModel>state}"
+                                                  inverted="true"/>
+                                    <Text text="{conflictsModel>area}"/>
+                                    <Text text="{conflictsModel>system}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+
+                    </Table>
+
+                </Panel>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>
