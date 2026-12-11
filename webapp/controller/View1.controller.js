@@ -2657,6 +2657,222 @@ sap.ui.define([
 
             this._sSignature = "";
             this._layoutTabs();
+        },
+
+        // SOC By Pravallika
+        // ============================================================
+        // REPORTS TAB – ROW 3 CHARTS
+        // ============================================================
+
+        // Reports by Category (donut)
+        _setReportCategoryData: function () {
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { category: "ITGC / Compliance", value: 17 },
+                    { category: "Access & SoD",      value: 7  },
+                    { category: "License & FUE",     value: 6  },
+                    { category: "Remediation",       value: 5  },
+                    { category: "Audit",             value: 5  },
+                    { category: "Others",            value: 8  }
+                ]
+            }), "reportCategoryModel");
+        },
+
+        _configureReportCategoryChart: function () {
+            var oChart = this.byId("rptCategoryChart");
+            if (!oChart) { return; }
+
+            oChart.setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                legendGroup: { layout: { position: "bottom" },labelStyle: {fontSize: "5px"}},
+                plotArea: {
+                    drawingEffect: "normal",
+                    colorPalette: ["#0a6ed1", "#4fc3f7", "#2e7d32", "#f9a825", "#8e24aa", "#9aa5b1"],
+                    dataLabel: {
+                        visible: true,
+                        type: "value",
+                        showTotal: true      // total (48) in the donut centre
+                    }
+                }
+            });
+        },
+
+        // Report Trend (line)
+        _setReportTrendData: function () {
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { month: "Jun", value: 28 },
+                    { month: "Jul", value: 30 },
+                    { month: "Aug", value: 32 },
+                    { month: "Sep", value: 34 },
+                    { month: "Oct", value: 36 },
+                    { month: "Nov", value: 36 }
+                ]
+            }), "reportTrendModel");
+        },
+
+        _configureReportTrendChart: function () {
+            var oChart = this.byId("rptTrendChart");
+            if (!oChart) { return; }
+
+            oChart.setVizProperties({
+                title: { visible: false },
+                legend: { visible: true },
+                legendGroup: { layout: { position: "bottom", alignment: "center" } },
+                plotArea: {
+                    drawingEffect: "normal",
+                    colorPalette: ["#0a6ed1"],
+                    dataLabel: { visible: true },
+                    marker: { visible: true, size: 6 }
+                },
+                valueAxis: {
+                    title: { visible: false },
+                    scale: { fixedRange: true, minValue: 0, maxValue: 50 }
+                },
+                categoryAxis: { title: { visible: false } }
+            });
+        },
+
+        // Compliance Coverage by Domain (bar)
+        _setReportComplianceData: function () {
+            // stored as fractions so "0%" format works
+            this.getView().setModel(new JSONModel({
+                items: [
+                    { domain: "Access Management",     value: 0.98 },
+                    { domain: "Change Management",     value: 0.96 },
+                    { domain: "Segregation of Duties", value: 0.94 },
+                    { domain: "IT Operations",         value: 0.97 },
+                    { domain: "System Configuration",  value: 0.95 },
+                    { domain: "Interfaces & Data",     value: 0.93 }
+                ]
+            }), "reportComplianceModel");
+        },
+
+        _configureReportComplianceChart: function () {
+            var oChart = this.byId("rptComplianceChart");
+            if (!oChart) { return; }
+
+            oChart.setVizProperties({
+                title: { visible: false },
+                legend: { visible: false },
+                plotArea: {
+                    drawingEffect: "normal",
+                    colorPalette: ["#0a6ed1"],
+                    dataLabel: { visible: true, formatString: "0%" },
+                    gap: { groupSpacing: 1.5 }          // thinner bars
+                },
+                valueAxis: {
+                    visible: false,                      // % is already on the labels
+                    title: { visible: false },
+                    scale: { fixedRange: true, minValue: 0, maxValue: 1 }
+                },
+                categoryAxis: { title: { visible: false } }
+            });
+        },
+        // Available reports 
+        _setReportsData: function () {
+            var aReports = [
+                {
+                    id: "RPT001",
+                    name: "User with Debugger Access Reports",
+                    categoryText: "Access Management",
+                    description: "Identifies users having debugger access in SAP systems.",
+                    route: "usrdebaccsrep"
+
+                },
+                {
+                    id: "RPT002",
+                    name: "3-Way Match Report",
+                    categoryText: "P2P",
+                    description: "Displays purchase order, goods receipt and invoice matching details.",
+                    route: "threwaymatchrep"
+                }
+            ];
+
+            var oReportsModel = new sap.ui.model.json.JSONModel({
+                items: aReports,
+                count: aReports.length
+            });
+
+            this.getView().setModel(oReportsModel, "reportsModel");
+        },
+        // Available reports live search
+        onReportLiveSearch: function (oEvent) {
+
+            var sQuery = oEvent.getParameter("newValue");
+
+            if (sQuery === undefined) {
+                sQuery = oEvent.getParameter("query");
+            }
+
+            sQuery = (sQuery || "").trim();
+
+            var oTable = this.byId("rptTable");
+            var oBinding = oTable.getBinding("rows");
+            var oModel = this.getView().getModel("reportsModel");
+
+            // Clear existing filters
+            if (!sQuery) {
+                oBinding.filter([]);
+
+                var aAllReports = oModel.getProperty("/items");
+                oModel.setProperty("/count", aAllReports.length);
+
+                return;
+            }
+
+            // Search across report name, category and description
+            var Filter = sap.ui.model.Filter;
+            var FilterOperator = sap.ui.model.FilterOperator;
+
+            var aFilters = [
+                new Filter("name", FilterOperator.Contains, sQuery),
+                new Filter("categoryText", FilterOperator.Contains, sQuery),
+                new Filter("description", FilterOperator.Contains, sQuery)
+            ];
+
+            var oSearchFilter = new Filter({
+                filters: aFilters,
+                and: false
+            });
+
+            // Apply search filter
+            oBinding.filter([oSearchFilter]);
+
+            // Update filtered record count
+            var iFilteredCount = oBinding.getLength();
+
+            oModel.setProperty("/count", iFilteredCount);
+
+        },
+        // Navigate to selected report
+        onReportOpen: function (oEvent) {
+
+            var oContext = oEvent.getSource().getBindingContext("reportsModel");
+
+            if (!oContext) {
+                sap.m.MessageToast.show("Report details not found");
+                return;
+            }
+
+            var oReport = oContext.getObject();
+
+            var sRoute = oReport.route;
+
+            if (!sRoute) {
+                sap.m.MessageToast.show("Navigation route not configured");
+                return;
+            }
+
+            // Get application router
+            var oRouter = this.getOwnerComponent().getRouter();
+
+            // Navigate to the selected report
+            oRouter.navTo(sRoute);
+
+            this._sSignature = "";
+            this._layoutTabs();
         }
 
     });
