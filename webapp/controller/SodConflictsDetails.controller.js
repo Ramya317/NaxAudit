@@ -23,26 +23,10 @@ sap.ui.define([
         model: "sodModel",
         nav: "conflictsNav",
 
-        entitySet: "/SodConflictdataSet",
-
         // filter property (backend) = key in the conflictsNav model
         filters: [
             { path: "Sysid", navKey: "System" }
         ],
-
-        // backend property names
-        fields: {
-            system: "Sysid",
-            riskId: "RiskId",
-            riskDesc: "RiskDesc",
-            module: "ModuleName",
-            leftTcode: "LeftTcode",
-            leftDesc: "LeftTcodeDesc",
-            rightTcode: "RightTcode",
-            rightDesc: "RightTcodeDesc",
-            criticality: "Criticality",
-            area: "ProcessingArea"
-        },
 
         // Backend criticality code -> display text + ObjectStatus state
         criticality: {
@@ -53,15 +37,17 @@ sap.ui.define([
         }
     };
 
-    return Controller.extend("project1.controller.SodConflictsDetails", {
+    return Controller.extend("naxverity.controller.SodConflictsDetails", {
 
         onInit: function () {
 
             this.getView().setModel(new JSONModel({
-                items: [],
-                count: 0,
                 subtitle: ""
             }), "conflictsModel");
+
+            // SmartTable needs the OData model as default model (for $metadata)
+            this.getView().setModel(
+                this.getOwnerComponent().getModel(CONFLICTS.model));
 
             this.getOwnerComponent()
                 .getRouter()
@@ -94,84 +80,57 @@ sap.ui.define([
             var oNavData = oNav.getData();
 
             this.getView().getModel("conflictsModel").setData({
-                items: [],
-                count: 0,
                 subtitle: "System: " + oNavData.System
             });
 
-            this._readConflicts(oModel, this._getFilters(oNavData));
+            if (this._bReady) {
+                this.byId("conflictsSmartTable").rebindTable();
+            }
         },
 
-        // CONFLICTS.filters -> OData filters
-        _getFilters: function (oNavData) {
+        // SmartTable has read the $metadata
+        onInitialise: function () {
 
-            return CONFLICTS.filters.map(function (f) {
-                return new Filter(f.path, FilterOperator.EQ, oNavData[f.navKey]);
-            });
-        },
+            this._bReady = true;
 
-        // Backend row -> table row
-        _mapConflict: function (o, i) {
-
-            var F = CONFLICTS.fields;
-            var sCode = String(o[F.criticality] || "").trim();
-            var oCrit = CONFLICTS.criticality[sCode.toUpperCase()] ||
-                { text: sCode, state: "None" };
-
-            return {
-                no: String(i + 1),
-                riskId: o[F.riskId] || "",
-                riskDesc: o[F.riskDesc] || "",
-                module: o[F.module] || "",
-                leftTcode: o[F.leftTcode] || "",
-                leftDesc: o[F.leftDesc] || "",
-                rightTcode: o[F.rightTcode] || "",
-                rightDesc: o[F.rightDesc] || "",
-                criticality: oCrit.text,
-                state: oCrit.state,
-                area: o[F.area] || "",
-                system: o[F.system] || ""
-            };
+            if (this.getOwnerComponent().getModel(CONFLICTS.nav)) {
+                this.byId("conflictsSmartTable").rebindTable();
+            }
         },
 
         // GET /SodConflictdataSet?$filter=Sysid eq '<System>'
-        _readConflicts: function (oModel, aFilters) {
+        onBeforeRebindTable: function (oEvent) {
 
-            var oBox = this.byId("sodConflictsContent");
-            var oCm = this.getView().getModel("conflictsModel");
+            var oParams = oEvent.getParameter("bindingParams");
+            var oNavData = this.getOwnerComponent().getModel(CONFLICTS.nav).getData();
 
-            oBox.setBusy(true);
-
-            oModel.read(CONFLICTS.entitySet, {
-
-                filters: aFilters,
-
-                success: function (oResult) {
-
-                    oBox.setBusy(false);
-
-                    var aRows = ((oResult && oResult.results) || [])
-                        .map(this._mapConflict.bind(this));
-
-                    // JSONModel shows 100 rows by default
-                    oCm.setSizeLimit(Math.max(100, aRows.length));
-
-                    oCm.setProperty("/items", aRows);
-                    oCm.setProperty("/count", aRows.length);
-                }.bind(this),
-
-                error: function (oErr) {
-
-                    oBox.setBusy(false);
-
-                    console.error("SodConflictdataSet read failed:", oErr);
-
-                    MessageToast.show(
-                        "Failed to load SoD Conflicts (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
-                    );
-                }
+            CONFLICTS.filters.forEach(function (f) {
+                oParams.filters.push(
+                    new Filter(f.path, FilterOperator.EQ, oNavData[f.navKey]));
             });
+
+            oParams.events = {
+                dataReceived: function (oData) {
+                    if (!oData.getParameter("data")) {
+                        MessageToast.show("Failed to load SoD Conflicts");
+                    }
+                }
+            };
+        },
+
+        formatCriticality: function (v) {
+
+            var sCode = String(v || "").trim();
+            var oCrit = CONFLICTS.criticality[sCode.toUpperCase()];
+
+            return oCrit ? oCrit.text : sCode;
+        },
+
+        formatState: function (v) {
+
+            var oCrit = CONFLICTS.criticality[String(v || "").trim().toUpperCase()];
+
+            return oCrit ? oCrit.state : "None";
         },
 
         // Only used when the page is opened without dashboard data
@@ -184,4 +143,4 @@ sap.ui.define([
 
     });
 
-}); 
+});

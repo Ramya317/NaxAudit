@@ -970,11 +970,17 @@ sap.ui.define([
                 recertCompleted: 0
             }), "sodProvModel");
 
-            // EXCEPTIONS MODEL
+            // EXCEPTIONS MODEL (top 5 on the dashboard)
             this.getView().setModel(new JSONModel({
                 items: [],
                 total: 0
             }), "sodExcModel");
+
+            // ALL EXCEPTIONS MODEL (used by the "View All Exceptions" dialog)
+            this.getView().setModel(new JSONModel({
+                items: [],
+                total: 0
+            }), "sodExcAllModel");
 
 
             this._setupCharts();
@@ -1355,6 +1361,16 @@ sap.ui.define([
             this.getOwnerComponent().getRouter().navTo("RouteSodConflictsDetails");
         },
 
+        onRolesPress: function () {
+            this.getOwnerComponent().setModel(new JSONModel({
+                Ustyp: this._sodVal("sodSelUserType"),
+                CompanyCode: this._sodVal("sodSelCompany"),
+                UserStatus: this._sodVal("sodSelUserStatus")
+            }), "rolesNav");
+
+            this.getOwnerComponent().getRouter().navTo("RouteSodRolesDetails");
+        },
+
         // HIGH RISK ACCESS COUNT
         _readHighRisk: function (oModel, oBox) {
             var aFilters = HIGHRISK_FILTERS.map(function (f) {
@@ -1635,6 +1651,67 @@ sap.ui.define([
                 }.bind(this)
 
             });
+        },
+
+        // ------------------------------------------------------------
+        // VIEW ALL EXCEPTIONS -> dialog (same pattern as the View3 "View All" dialogs)
+        // The Dialog (id="excDialog") is defined in View1.view.xml <dependents>.
+        // ------------------------------------------------------------
+        onViewAllExceptions: function () {
+            var oView = this.getView();
+            var oModel = this.getOwnerComponent().getModel("sodModel");
+            var oDialog = this.byId("excDialog");
+
+            if (!oModel) {
+                MessageToast.show("sodModel not found in manifest.json");
+                return;
+            }
+
+            if (!oView.getModel("sodExcAllModel")) {
+                oView.setModel(new JSONModel({ items: [], total: 0 }), "sodExcAllModel");
+            }
+
+            oDialog.open();
+            oDialog.setBusy(true);
+
+            oModel.read("/ExeceptionidsSet", {
+                success: function (oData) {
+                    var aRes = oData?.results || [];
+
+                    var aRows = aRes.map(function (o, i) {
+                        var sStatus = fmtStatus(Util.pick(o, EXC_FIELDS.status));
+
+                        return {
+                            no: String(i + 1),
+                            id: Util.pick(o, EXC_FIELDS.id),
+                            type: Util.pick(o, EXC_FIELDS.type),
+                            description: Util.pick(o, EXC_FIELDS.description),
+                            owner: Util.pick(o, EXC_FIELDS.owner),
+                            due: fmtDate(Util.pick(o, EXC_FIELDS.due)),
+                            status: sStatus,
+                            state: Util.statusInfo(sStatus)
+                        };
+                    });
+
+                    oView.getModel("sodExcAllModel").setData({
+                        items: aRows,
+                        total: aRows.length
+                    });
+                    oDialog.setBusy(false);
+                },
+
+                error: function (oErr) {
+                    oDialog.setBusy(false);
+                    MessageToast.show(
+                        "Failed to load Exceptions (HTTP " +
+                        (oErr?.statusCode || "?") + ")"
+                    );
+                }
+            });
+        },
+
+        onCloseExcDialog: function () {
+            this.byId("excDialog").close();
         },
 
         // ------------------------------------------------------------

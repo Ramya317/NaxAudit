@@ -18,7 +18,10 @@ sap.ui.define([
     return Controller.extend("naxverity.controller.View2", {
 
         onInit: function () {
-            this.getView().setModel(new JSONModel({ items: [] }), "usersModel");
+            this.getView().setModel(new JSONModel({}), "usersModel");
+
+            // SmartTable needs the OData model as default model
+            this.getView().setModel(this.getOwnerComponent().getModel("sodModel"));
 
             // Page lo back arrow vaddu (shell lo default back arrow already vundi)
             var oPage = this.getView().findAggregatedObjects(true, function (o) {
@@ -34,42 +37,54 @@ sap.ui.define([
         },
 
         _onMatched: function (oEvent) {
-            var oCfg = SETS[oEvent.getParameter("arguments").type] || SETS.total;
+            this._oCfg = SETS[oEvent.getParameter("arguments").type] || SETS.total;
+
+            this.getView().getModel("usersModel")
+                .setData({ title: this._oCfg.title, count: 0 });
+
+            if (this._bReady) {
+                this.byId("usersSmartTable").rebindTable();
+            }
+        },
+
+        // SmartTable has read the $metadata
+        onInitialise: function () {
+            this._bReady = true;
+
+            if (this._oCfg) {
+                this.byId("usersSmartTable").rebindTable();
+            }
+        },
+
+        // /UserDetailSet with Category, Usertype, CompanyCode
+        onBeforeRebindTable: function (oEvent) {
+            var oParams = oEvent.getParameter("bindingParams");
             var oNav = this.getOwnerComponent().getModel("userNav");
             var o = oNav ? oNav.getData() : {};
-            var oView = this.getView();
-            var oUsers = oView.getModel("usersModel");
-            var iRequest = this._iRequest = (this._iRequest || 0) + 1;
+            var oUsers = this.getView().getModel("usersModel");
 
-            oUsers.setData({ title: oCfg.title, count: 0, items: [] });
-            this.byId("usersTable").setFirstVisibleRow(0);
-            oView.setBusy(true);
+            oParams.filters.push(
+                new Filter("Category", FilterOperator.EQ, this._oCfg.category),
+                new Filter("Usertype", FilterOperator.EQ, o.userType || "*"),
+                new Filter("CompanyCode", FilterOperator.EQ, o.company || "*")
+            );
 
-            this.getOwnerComponent().getModel("sodModel").read("/UserDetailSet", {
-                filters: [
-                    new Filter("Category", FilterOperator.EQ, oCfg.category),
-                    new Filter("Usertype", FilterOperator.EQ, o.userType || "*"),
-                    new Filter("CompanyCode", FilterOperator.EQ, o.company || "*")
-                ],
-                success: function (oData) {
-                    if (iRequest !== this._iRequest) {
-                        return;
+            oParams.events = {
+                // page title count
+                change: function (oChange) {
+                    oUsers.setProperty("/count", oChange.getSource().getLength());
+                },
+                dataReceived: function (oData) {
+                    if (!oData.getParameter("data")) {
+                        MessageToast.show("Failed to load users");
                     }
-                    var aRows = oData.results || [];
-
-                    oView.setBusy(false);
-                    oUsers.setData({ title: oCfg.title, count: aRows.length, items: aRows });
-                }.bind(this),
-                error: function (oErr) {
-                    oView.setBusy(false);
-                    MessageToast.show("Failed to load users (HTTP " + oErr.statusCode + ")");
                 }
-            });
+            };
         },
 
         // User ID click chesthe matrame View3
         onUserPress: function (oEvent) {
-            var oUser = oEvent.getSource().getBindingContext("usersModel").getObject();
+            var oUser = oEvent.getSource().getBindingContext().getObject();
 
             this.getOwnerComponent().getRouter().navTo("RouteView3", {
                 system: encodeURIComponent(oUser.SystemName || "SHD"),
