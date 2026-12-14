@@ -1,0 +1,159 @@
+<mvc:View
+    controllerName="naxverity.controller.SodRolesDetails"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:st="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table">
+
+    <Page id="rolesPage" showHeader="false" enableScrolling="true">
+        <content>
+
+            <VBox width="100%" height="calc(100vh - 8rem)" renderType="Bare"
+                  class="sapUiSizeCompact sapUiTinyMargin auditChartCard">
+
+                <st:SmartTable
+                    id="rolesSmartTable"
+                    height="100%"
+                    entitySet="AssignedRoleCountDetailsSet"
+                    tableType="Table"
+                    header="Roles"
+                    showRowCount="true"
+                    showFullScreenButton="true"
+                    useExportToExcel="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    enableAutoBinding="false"
+                    initialise="onInitialise"
+                    beforeRebindTable="onBeforeRebindTable"
+                    class="sapUiSizeCompact">
+
+                    <table:Table
+                        id="rolesUiTable"
+                        selectionMode="MultiToggle"
+                        selectionBehavior="RowSelector"
+                        enableSelectAll="true"
+                        visibleRowCountMode="Auto"
+                        minAutoRowCount="5"
+                        threshold="200"
+                        enableBusyIndicator="true">
+
+                        <table:Column width="14rem" sortProperty="Agr_name" filterProperty="Agr_name">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Agr_name","leadingProperty":"Agr_name","sortProperty":"Agr_name","filterProperty":"Agr_name","columnIndex":"0"}'/>
+                            </table:customData>
+                            <table:label><Label text="Role Name"/></table:label>
+                            <table:template><Text text="{Agr_name}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="16rem" sortProperty="Description" filterProperty="Description">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Description","leadingProperty":"Description","sortProperty":"Description","filterProperty":"Description","columnIndex":"1"}'/>
+                            </table:customData>
+                            <table:label><Label text="Description"/></table:label>
+                            <table:template><Text text="{Description}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="8rem" sortProperty="RoleType" filterProperty="RoleType">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RoleType","leadingProperty":"RoleType","sortProperty":"RoleType","filterProperty":"RoleType","columnIndex":"2"}'/>
+                            </table:customData>
+                            <table:label><Label text="Role Type"/></table:label>
+                            <table:template><Text text="{RoleType}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="12rem" sortProperty="Parent_role" filterProperty="Parent_role">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Parent_role","leadingProperty":"Parent_role","sortProperty":"Parent_role","filterProperty":"Parent_role","columnIndex":"3"}'/>
+                            </table:customData>
+                            <table:label><Label text="Parent Role"/></table:label>
+                            <table:template><Text text="{Parent_role}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="12rem" sortProperty="Child_roles" filterProperty="Child_roles">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Child_roles","leadingProperty":"Child_roles","sortProperty":"Child_roles","filterProperty":"Child_roles","columnIndex":"4"}'/>
+                            </table:customData>
+                            <table:label><Label text="Child Roles"/></table:label>
+                            <table:template><Text text="{Child_roles}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="14rem" sortProperty="Assigned_users" filterProperty="Assigned_users">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Assigned_users","leadingProperty":"Assigned_users","sortProperty":"Assigned_users","filterProperty":"Assigned_users","columnIndex":"5"}'/>
+                            </table:customData>
+                            <table:label><Label text="Assigned Users"/></table:label>
+                            <table:template><Text text="{Assigned_users}" wrapping="false" tooltip="{Assigned_users}"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="14rem" sortProperty="Auth_objects" filterProperty="Auth_objects">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Auth_objects","leadingProperty":"Auth_objects","sortProperty":"Auth_objects","filterProperty":"Auth_objects","columnIndex":"6"}'/>
+                            </table:customData>
+                            <table:label><Label text="Auth Objects"/></table:label>
+                            <table:template><Text text="{Auth_objects}" wrapping="false" tooltip="{Auth_objects}"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="14rem" sortProperty="Critical_access" filterProperty="Critical_access">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Critical_access","leadingProperty":"Critical_access","sortProperty":"Critical_access","filterProperty":"Critical_access","columnIndex":"7"}'/>
+                            </table:customData>
+                            <table:label><Label text="Critical Access"/></table:label>
+                            <table:template><Text text="{Critical_access}" wrapping="false" tooltip="{Critical_access}"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="10rem" sortProperty="Created_by" filterProperty="Created_by">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Created_by","leadingProperty":"Created_by","sortProperty":"Created_by","filterProperty":"Created_by","columnIndex":"8"}'/>
+                            </table:customData>
+                            <table:label><Label text="Created By"/></table:label>
+                            <table:template><Text text="{Created_by}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="Created_on" filterProperty="Created_on">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Created_on","leadingProperty":"Created_on","sortProperty":"Created_on","filterProperty":"Created_on","columnIndex":"9"}'/>
+                            </table:customData>
+                            <table:label><Label text="Created On"/></table:label>
+                            <table:template>
+                                <Text text="{path: 'Created_on', formatter: '.formatDate'}" wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="10rem" sortProperty="Changed_by" filterProperty="Changed_by">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Changed_by","leadingProperty":"Changed_by","sortProperty":"Changed_by","filterProperty":"Changed_by","columnIndex":"10"}'/>
+                            </table:customData>
+                            <table:label><Label text="Changed By"/></table:label>
+                            <table:template><Text text="{Changed_by}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="Changed_on" filterProperty="Changed_on">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Changed_on","leadingProperty":"Changed_on","sortProperty":"Changed_on","filterProperty":"Changed_on","columnIndex":"11"}'/>
+                            </table:customData>
+                            <table:label><Label text="Changed On"/></table:label>
+                            <table:template>
+                                <Text text="{path: 'Changed_on', formatter: '.formatDate'}" wrapping="false"/>
+                            </table:template>
+                        </table:Column>
+
+                    </table:Table>
+                </st:SmartTable>
+            </VBox>
+
+        </content>
+    </Page>
+</mvc:View>
