@@ -159,6 +159,11 @@
             "pattern": "RiskDetail:?query:",
             "name": "RouteRiskDetail",
             "target": "TargetRiskDetail"
+        },
+        {
+            "name": "RouteRiskUsers",
+            "pattern": "RiskUsers:?query:",
+            "target": "TargetRiskUsers"
         }
 
       ],
@@ -224,6 +229,12 @@
             "transition": "slide",
             "viewId": "RiskDetail",
             "viewName": "RiskDetail"
+        },
+        "TargetRiskUsers": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "RiskUsers",
+            "viewName": "RiskUsers"
         }
       }
     },
