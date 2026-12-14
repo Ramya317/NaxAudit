@@ -58,7 +58,7 @@ sap.ui.define([
             }) };
     }
 
-    return Controller.extend("project1.controller.RiskUsers", {
+    return Controller.extend("naxverity.controller.RiskUsers", {
         onInit: function () {
             this.getView().setModel(new JSONModel({ title: "Risk Users", subtitle: "", count: 0, rows: [] }), "riskUsersModel");
             this._oRiskModel = new ODataModel(SERVICE_URL, { useBatch: false });

@@ -80,7 +80,7 @@ sap.ui.define([
         };
     }
 
-    return Controller.extend("project1.controller.RiskDetail", {
+    return Controller.extend("naxverity.controller.RiskDetail", {
         onInit: function () {
             this.getView().setModel(new JSONModel({
                 title: "Risk Assessment Details", subtitle: "", count: 0, rows: []
