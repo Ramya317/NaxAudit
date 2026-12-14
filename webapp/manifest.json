@@ -154,6 +154,11 @@
             "target": [
                 "TargetSodRolesDetails"
             ]
+        },
+        {
+            "pattern": "RiskDetail:?query:",
+            "name": "RouteRiskDetail",
+            "target": "TargetRiskDetail"
         }
 
       ],
@@ -213,8 +218,13 @@
             "clearControlAggregation": false,
             "viewId": "SodRolesDetails",
             "viewName": "SodRolesDetails"
-          }
-
+          },
+        "TargetRiskDetail": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "RiskDetail",
+            "viewName": "RiskDetail"
+        }
       }
     },
     "rootView": {
