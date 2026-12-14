@@ -1,95 +1,158 @@
-<mvc:View controllerName="naxverity.controller.View2"
+<mvc:View
+    controllerName="naxverity.controller.View2"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns:t="sap.ui.table"
-    xmlns="sap.m">
-    <Page id="usersPage" title="{usersModel>/title} ({usersModel>/count})"
-          showNavButton="true" navButtonPress="onNavBack">
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:st="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table">
+
+    <Page id="usersPage" showHeader="false" enableScrolling="true">
         <content>
-            <t:Table id="usersTable" class="sapUiSizeCompact sapUiSmallMargin" width="auto"
-                     rows="{usersModel>/items}" visibleRowCount="15"
-                     selectionMode="None" noData="No users found">
-                <t:columns>
-                <t:Column width="6rem" sortProperty="SystemName" filterProperty="SystemName">
-                    <Label text="System"/>
-                    <t:template>
-                        <Text text="{usersModel>SystemName}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="10rem" sortProperty="Bname" filterProperty="Bname">
-                    <Label text="User ID"/>
-                    <t:template>
-                        <Link text="{usersModel>Bname}" press="onUserPress" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="10rem" sortProperty="Firstname" filterProperty="Firstname">
-                    <Label text="First Name"/>
-                    <t:template>
-                        <Text text="{usersModel>Firstname}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="10rem" sortProperty="Lastname" filterProperty="Lastname">
-                    <Label text="Last Name"/>
-                    <t:template>
-                        <Text text="{usersModel>Lastname}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="18rem" sortProperty="Emailaddress" filterProperty="Emailaddress">
-                    <Label text="Email"/>
-                    <t:template>
-                        <Text text="{usersModel>Emailaddress}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="9rem" sortProperty="Usertype" filterProperty="Usertype">
-                    <Label text="User Type"/>
-                    <t:template>
-                        <Text text="{usersModel>Usertype}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="8rem" sortProperty="Department" filterProperty="Department">
-                    <Label text="Department"/>
-                    <t:template>
-                        <Text text="{usersModel>Department}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="7rem" sortProperty="UserStatus" filterProperty="UserStatus">
-                    <Label text="Status"/>
-                    <t:template>
-                        <ObjectStatus text="{usersModel>UserStatus}"
-                                      state="{= ${usersModel>UserStatus} === 'Active' ? 'Success' : 'Warning' }"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="7rem">
-                    <Label text="Valid From"/>
-                    <t:template>
-                        <Text text="{usersModel>Validfrom}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="7rem">
-                    <Label text="Valid To"/>
-                    <t:template>
-                        <Text text="{usersModel>Validto}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="7rem">
-                    <Label text="Last Logon"/>
-                    <t:template>
-                        <Text text="{usersModel>LastLogon}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="7rem">
-                    <Label text="Created On"/>
-                    <t:template>
-                        <Text text="{usersModel>Createdon}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                <t:Column width="8rem">
-                    <Label text="Deleted Date"/>
-                    <t:template>
-                        <Text text="{usersModel>DeletedDate}" wrapping="false"/>
-                    </t:template>
-                </t:Column>
-                </t:columns>
-            </t:Table>
+
+            <VBox width="100%" height="calc(100vh - 8rem)" renderType="Bare"
+                  class="sapUiSizeCompact sapUiTinyMargin auditChartCard">
+
+                <st:SmartTable
+                    id="usersSmartTable"
+                    height="100%"
+                    entitySet="UserDetailSet"
+                    tableType="Table"
+                    header="{usersModel>/title}"
+                    showRowCount="true"
+                    showFullScreenButton="true"
+                    useExportToExcel="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    enableAutoBinding="false"
+                    initialise="onInitialise"
+                    beforeRebindTable="onBeforeRebindTable"
+                    class="sapUiSizeCompact">
+
+                    <table:Table
+                        id="usersUiTable"
+                        selectionMode="MultiToggle"
+                        selectionBehavior="RowSelector"
+                        enableSelectAll="true"
+                        visibleRowCountMode="Auto"
+                        minAutoRowCount="5"
+                        threshold="200"
+                        enableBusyIndicator="true">
+
+                        <table:Column width="6rem" sortProperty="SystemName" filterProperty="SystemName">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"SystemName","leadingProperty":"SystemName","sortProperty":"SystemName","filterProperty":"SystemName","columnIndex":"0"}'/>
+                            </table:customData>
+                            <table:label><Label text="System"/></table:label>
+                            <table:template><Text text="{SystemName}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="10rem" sortProperty="Bname" filterProperty="Bname">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Bname","leadingProperty":"Bname","sortProperty":"Bname","filterProperty":"Bname","columnIndex":"1"}'/>
+                            </table:customData>
+                            <table:label><Label text="User ID"/></table:label>
+                            <table:template><Link text="{Bname}" wrapping="false" press="onUserPress"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="10rem" sortProperty="Firstname" filterProperty="Firstname">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Firstname","leadingProperty":"Firstname","sortProperty":"Firstname","filterProperty":"Firstname","columnIndex":"2"}'/>
+                            </table:customData>
+                            <table:label><Label text="First Name"/></table:label>
+                            <table:template><Text text="{Firstname}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="10rem" sortProperty="Lastname" filterProperty="Lastname">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Lastname","leadingProperty":"Lastname","sortProperty":"Lastname","filterProperty":"Lastname","columnIndex":"3"}'/>
+                            </table:customData>
+                            <table:label><Label text="Last Name"/></table:label>
+                            <table:template><Text text="{Lastname}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="18rem" sortProperty="Emailaddress" filterProperty="Emailaddress">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Emailaddress","leadingProperty":"Emailaddress","sortProperty":"Emailaddress","filterProperty":"Emailaddress","columnIndex":"4"}'/>
+                            </table:customData>
+                            <table:label><Label text="Email"/></table:label>
+                            <table:template><Text text="{Emailaddress}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="8rem" sortProperty="Usertype" filterProperty="Usertype">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Usertype","leadingProperty":"Usertype","sortProperty":"Usertype","filterProperty":"Usertype","columnIndex":"5"}'/>
+                            </table:customData>
+                            <table:label><Label text="User Type"/></table:label>
+                            <table:template><Text text="{Usertype}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="Department" filterProperty="Department">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Department","leadingProperty":"Department","sortProperty":"Department","filterProperty":"Department","columnIndex":"6"}'/>
+                            </table:customData>
+                            <table:label><Label text="Department"/></table:label>
+                            <table:template><Text text="{Department}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="8rem" sortProperty="UserStatus" filterProperty="UserStatus">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"UserStatus","leadingProperty":"UserStatus","sortProperty":"UserStatus","filterProperty":"UserStatus","columnIndex":"7"}'/>
+                            </table:customData>
+                            <table:label><Label text="Status"/></table:label>
+                            <table:template>
+                                <ObjectStatus text="{UserStatus}"
+                                    state="{= ${UserStatus} === 'Active' ? 'Success' : 'Warning' }"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="Validfrom" filterProperty="Validfrom">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Validfrom","leadingProperty":"Validfrom","sortProperty":"Validfrom","filterProperty":"Validfrom","columnIndex":"8"}'/>
+                            </table:customData>
+                            <table:label><Label text="Valid From"/></table:label>
+                            <table:template><Text text="{Validfrom}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="Validto" filterProperty="Validto">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Validto","leadingProperty":"Validto","sortProperty":"Validto","filterProperty":"Validto","columnIndex":"9"}'/>
+                            </table:customData>
+                            <table:label><Label text="Valid To"/></table:label>
+                            <table:template><Text text="{Validto}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="LastLogon" filterProperty="LastLogon">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"LastLogon","leadingProperty":"LastLogon","sortProperty":"LastLogon","filterProperty":"LastLogon","columnIndex":"10"}'/>
+                            </table:customData>
+                            <table:label><Label text="Last Logon"/></table:label>
+                            <table:template><Text text="{LastLogon}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="Createdon" filterProperty="Createdon">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Createdon","leadingProperty":"Createdon","sortProperty":"Createdon","filterProperty":"Createdon","columnIndex":"11"}'/>
+                            </table:customData>
+                            <table:label><Label text="Created On"/></table:label>
+                            <table:template><Text text="{Createdon}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                    </table:Table>
+                </st:SmartTable>
+            </VBox>
+
         </content>
     </Page>
 </mvc:View>

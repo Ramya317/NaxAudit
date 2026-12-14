@@ -143,11 +143,18 @@
                 "TargetNewUsers"
             ]
         },
-        {
+          {
             "name": "RouteSodConflictsDetails",
             "pattern": "SodConflictsDetails",
             "target": ["TargetSodConflictsDetails"]
-}
+          },
+          {
+            "name": "RouteSodRolesDetails",
+            "pattern": "SodRolesDetails",
+            "target": [
+                "TargetSodRolesDetails"
+            ]
+        }
 
       ],
       "targets": {
@@ -193,13 +200,21 @@
             "viewId": "NewUsers",
             "viewName": "NewUsers"
         },
-        "TargetSodConflictsDetails": {
-         "viewType": "XML",
+          "TargetSodConflictsDetails": {
+            "viewType": "XML",
             "transition": "slide",
             "clearControlAggregation": false,
             "viewId": "SodConflictsDetails",
             "viewName": "SodConflictsDetails"
-}
+          },
+           "TargetSodRolesDetails": {
+            "viewType": "XML",
+            "transition": "slide",
+            "clearControlAggregation": false,
+            "viewId": "SodRolesDetails",
+            "viewName": "SodRolesDetails"
+          }
+
       }
     },
     "rootView": {

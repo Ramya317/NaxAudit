@@ -1,75 +1,143 @@
 <mvc:View
     controllerName="naxverity.controller.SodConflictsDetails"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:st="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table">
 
-    <!-- No page header, no back arrow (shell back arrow is used) -->
-    <Page id="sodConflictsPage" showHeader="false">
-
+    <Page id="sodConflictsPage" showHeader="false" enableScrolling="true">
         <content>
 
-            <VBox id="sodConflictsContent" width="auto"
-                  class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+            <VBox width="100%" height="calc(100vh - 8rem)" renderType="Bare"
+                  class="sapUiSizeCompact sapUiTinyMargin auditChartCard">
 
-                <!-- HEADING -->
-                <VBox class="sapUiSmallMarginBegin sapUiSmallMarginBottom">
-                    <Title level="H3" class="customHeading"
-                           text="{= 'SoD Conflicts (' + ${conflictsModel>/count} + ')' }"/>
-                    <Text text="{conflictsModel>/subtitle}"/>
-                </VBox>
+                <Text text="{conflictsModel>/subtitle}" class="sapUiSmallMarginBegin sapUiTinyMarginTop"/>
 
-                <!-- CONFLICTS TABLE (sap.m.Table) -->
-                <Panel width="100%">
+                <st:SmartTable
+                    id="conflictsSmartTable"
+                    height="100%"
+                    entitySet="SodConflictdataSet"
+                    tableType="Table"
+                    header="SoD Conflicts"
+                    showRowCount="true"
+                    showFullScreenButton="true"
+                    useExportToExcel="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    enableAutoBinding="false"
+                    initialise="onInitialise"
+                    beforeRebindTable="onBeforeRebindTable"
+                    class="sapUiSizeCompact">
 
-                    <Table width="100%"
-                           items="{conflictsModel>/items}"
-                           growing="true"
-                           growingThreshold="30"
-                           class="sapUiSizeCompact"
-                           noDataText="No SoD conflicts found for the selected system">
+                    <table:Table
+                        id="conflictsUiTable"
+                        selectionMode="MultiToggle"
+                        selectionBehavior="RowSelector"
+                        enableSelectAll="true"
+                        visibleRowCountMode="Auto"
+                        minAutoRowCount="5"
+                        threshold="200"
+                        enableBusyIndicator="true">
 
-                        <columns>
-                            <Column width="4%"><Text text="#"/></Column>
-                            <Column width="8%"><Text text="Risk ID"/></Column>
-                            <Column width="20%"><Text text="Risk Description"/></Column>
-                            <Column width="8%"><Text text="Module"/></Column>
-                            <Column width="8%"><Text text="Left T-Code"/></Column>
-                            <Column width="11%"><Text text="Left T-Code Description"/></Column>
-                            <Column width="8%"><Text text="Right T-Code"/></Column>
-                            <Column width="11%"><Text text="Right T-Code Description"/></Column>
-                            <Column width="8%"><Text text="Criticality"/></Column>
-                            <Column width="8%"><Text text="Processing Area"/></Column>
-                            <Column width="6%"><Text text="System"/></Column>
-                        </columns>
+                        <table:Column width="8rem" sortProperty="RiskId" filterProperty="RiskId">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RiskId","leadingProperty":"RiskId","sortProperty":"RiskId","filterProperty":"RiskId","columnIndex":"0"}'/>
+                            </table:customData>
+                            <table:label><Label text="Risk ID"/></table:label>
+                            <table:template><Text text="{RiskId}" wrapping="false"/></table:template>
+                        </table:Column>
 
-                        <items>
-                            <ColumnListItem>
-                                <cells>
-                                    <Text text="{conflictsModel>no}"/>
-                                    <Text text="{conflictsModel>riskId}"/>
-                                    <Text text="{conflictsModel>riskDesc}"/>
-                                    <Text text="{conflictsModel>module}"/>
-                                    <Text text="{conflictsModel>leftTcode}"/>
-                                    <Text text="{conflictsModel>leftDesc}"/>
-                                    <Text text="{conflictsModel>rightTcode}"/>
-                                    <Text text="{conflictsModel>rightDesc}"/>
-                                    <ObjectStatus text="{conflictsModel>criticality}"
-                                                  state="{conflictsModel>state}"
-                                                  inverted="true"/>
-                                    <Text text="{conflictsModel>area}"/>
-                                    <Text text="{conflictsModel>system}"/>
-                                </cells>
-                            </ColumnListItem>
-                        </items>
+                        <table:Column width="20rem" sortProperty="RiskDesc" filterProperty="RiskDesc">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RiskDesc","leadingProperty":"RiskDesc","sortProperty":"RiskDesc","filterProperty":"RiskDesc","columnIndex":"1"}'/>
+                            </table:customData>
+                            <table:label><Label text="Risk Description"/></table:label>
+                            <table:template><Text text="{RiskDesc}" wrapping="false" tooltip="{RiskDesc}"/></table:template>
+                        </table:Column>
 
-                    </Table>
+                        <table:Column width="9rem" sortProperty="ModuleName" filterProperty="ModuleName">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"ModuleName","leadingProperty":"ModuleName","sortProperty":"ModuleName","filterProperty":"ModuleName","columnIndex":"2"}'/>
+                            </table:customData>
+                            <table:label><Label text="Module"/></table:label>
+                            <table:template><Text text="{ModuleName}" wrapping="false"/></table:template>
+                        </table:Column>
 
-                </Panel>
+                        <table:Column width="9rem" sortProperty="LeftTcode" filterProperty="LeftTcode">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"LeftTcode","leadingProperty":"LeftTcode","sortProperty":"LeftTcode","filterProperty":"LeftTcode","columnIndex":"3"}'/>
+                            </table:customData>
+                            <table:label><Label text="Left T-Code"/></table:label>
+                            <table:template><Text text="{LeftTcode}" wrapping="false"/></table:template>
+                        </table:Column>
 
+                        <table:Column width="14rem" sortProperty="LeftTcodeDesc" filterProperty="LeftTcodeDesc">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"LeftTcodeDesc","leadingProperty":"LeftTcodeDesc","sortProperty":"LeftTcodeDesc","filterProperty":"LeftTcodeDesc","columnIndex":"4"}'/>
+                            </table:customData>
+                            <table:label><Label text="Left T-Code Description"/></table:label>
+                            <table:template><Text text="{LeftTcodeDesc}" wrapping="false" tooltip="{LeftTcodeDesc}"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="9rem" sortProperty="RightTcode" filterProperty="RightTcode">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RightTcode","leadingProperty":"RightTcode","sortProperty":"RightTcode","filterProperty":"RightTcode","columnIndex":"5"}'/>
+                            </table:customData>
+                            <table:label><Label text="Right T-Code"/></table:label>
+                            <table:template><Text text="{RightTcode}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="14rem" sortProperty="RightTcodeDesc" filterProperty="RightTcodeDesc">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RightTcodeDesc","leadingProperty":"RightTcodeDesc","sortProperty":"RightTcodeDesc","filterProperty":"RightTcodeDesc","columnIndex":"6"}'/>
+                            </table:customData>
+                            <table:label><Label text="Right T-Code Description"/></table:label>
+                            <table:template><Text text="{RightTcodeDesc}" wrapping="false" tooltip="{RightTcodeDesc}"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="8rem" sortProperty="Criticality" filterProperty="Criticality">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Criticality","leadingProperty":"Criticality","sortProperty":"Criticality","filterProperty":"Criticality","columnIndex":"7"}'/>
+                            </table:customData>
+                            <table:label><Label text="Criticality"/></table:label>
+                            <table:template>
+                                <ObjectStatus text="{path: 'Criticality', formatter: '.formatCriticality'}"
+                                              state="{path: 'Criticality', formatter: '.formatState'}"
+                                              inverted="true"/>
+                            </table:template>
+                        </table:Column>
+
+                        <table:Column width="10rem" sortProperty="ProcessingArea" filterProperty="ProcessingArea">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"ProcessingArea","leadingProperty":"ProcessingArea","sortProperty":"ProcessingArea","filterProperty":"ProcessingArea","columnIndex":"8"}'/>
+                            </table:customData>
+                            <table:label><Label text="Processing Area"/></table:label>
+                            <table:template><Text text="{ProcessingArea}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column width="6rem" sortProperty="Sysid" filterProperty="Sysid">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Sysid","leadingProperty":"Sysid","sortProperty":"Sysid","filterProperty":"Sysid","columnIndex":"9"}'/>
+                            </table:customData>
+                            <table:label><Label text="System"/></table:label>
+                            <table:template><Text text="{Sysid}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                    </table:Table>
+                </st:SmartTable>
             </VBox>
 
         </content>
-
     </Page>
-
 </mvc:View>

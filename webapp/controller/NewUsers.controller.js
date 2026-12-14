@@ -22,25 +22,8 @@ sap.ui.define([
         model: "sodModel",
         nav: "newUsersNav",
 
-        entitySet: "/NewUsersDetailsSet",
-
         // filter property = key in the newUsersNav model (data sent by the SoD dashboard)
-        filters: ["System", "CompanyCode", "Usertype", "Userstatus", "DateFrom", "DateTo"],
-
-        // backend property names
-        fields: {
-            userId: "Userid",
-            firstName: "Firstname",
-            lastName: "Lastname",
-            email: "Emailaddress",
-            status: "Userstatus",
-            userType: "Usertype",
-            department: "Department",
-            createdOn: "Createdon",
-            validFrom: "Validfrom",
-            validTo: "Validto",
-            system: "System"
-        }
+        filters: ["System", "CompanyCode", "Usertype", "Userstatus", "DateFrom", "DateTo"]
     };
 
     // Status text -> ObjectStatus state (anything else = "None")
@@ -54,10 +37,12 @@ sap.ui.define([
         onInit: function () {
 
             this.getView().setModel(new JSONModel({
-                items: [],
-                count: 0,
                 rangeText: ""
             }), "newUsersModel");
+
+            // SmartTable needs the OData model as default model
+            this.getView().setModel(
+                this.getOwnerComponent().getModel(NEWUSERS.model));
 
             this.getOwnerComponent()
                 .getRouter()
@@ -78,10 +63,9 @@ sap.ui.define([
 
             var oComponent = this.getOwnerComponent();
             var oNav = oComponent.getModel(NEWUSERS.nav);
-            var oModel = oComponent.getModel(NEWUSERS.model);
 
             // opened directly (no data from the dashboard)
-            if (!oNav || !oModel) {
+            if (!oNav || !oComponent.getModel(NEWUSERS.model)) {
                 MessageToast.show("Open New Users from the SoD dashboard");
                 this._goHome();
                 return;
@@ -90,82 +74,52 @@ sap.ui.define([
             var oNavData = oNav.getData();
 
             this.getView().getModel("newUsersModel").setData({
-                items: [],
-                count: 0,
                 rangeText: "Date Range: " + oNavData.DateFrom + " \u2013 " + oNavData.DateTo
             });
 
-            this._readUsers(oModel, this._getFilters(oNavData));
+            if (this._bReady) {
+                this.byId("newUsersSmartTable").rebindTable();
+            }
         },
 
-        // NEWUSERS.filters -> OData filters
-        _getFilters: function (oNavData) {
+        // SmartTable has read the $metadata
+        onInitialise: function () {
 
-            return NEWUSERS.filters.map(function (sKey) {
-                return new Filter(sKey, FilterOperator.EQ, oNavData[sKey]);
-            });
-        },
+            this._bReady = true;
 
-        // Backend row -> table row
-        _mapUser: function (o, i) {
-
-            var F = NEWUSERS.fields;
-            var sStatus = o[F.status] || "";
-
-            return {
-                no: String(i + 1),
-                userId: o[F.userId] || "",
-                name: ((o[F.firstName] || "") + " " + (o[F.lastName] || "")).trim(),
-                email: o[F.email] || "",
-                status: sStatus,
-                state: STATUS_STATES[sStatus] || "None",
-                userType: o[F.userType] || "",
-                department: o[F.department] || "",
-                createdOn: o[F.createdOn] || "",
-                validFrom: o[F.validFrom] || "",
-                validTo: o[F.validTo] || "",
-                system: o[F.system] || ""
-            };
+            if (this.getOwnerComponent().getModel(NEWUSERS.nav)) {
+                this.byId("newUsersSmartTable").rebindTable();
+            }
         },
 
         // GET /NewUsersDetailsSet?$filter=...
-        _readUsers: function (oModel, aFilters) {
+        onBeforeRebindTable: function (oEvent) {
 
-            var oBox = this.byId("sodNewUsersContent");
-            var oNuModel = this.getView().getModel("newUsersModel");
+            var oParams = oEvent.getParameter("bindingParams");
+            var oNavData = this.getOwnerComponent().getModel(NEWUSERS.nav).getData();
 
-            oBox.setBusy(true);
-
-            oModel.read(NEWUSERS.entitySet, {
-
-                filters: aFilters,
-
-                success: function (oResult) {
-
-                    oBox.setBusy(false);
-
-                    var aRows = ((oResult && oResult.results) || [])
-                        .map(this._mapUser.bind(this));
-
-                    // JSONModel shows 100 rows by default
-                    oNuModel.setSizeLimit(Math.max(100, aRows.length));
-
-                    oNuModel.setProperty("/items", aRows);
-                    oNuModel.setProperty("/count", aRows.length);
-                }.bind(this),
-
-                error: function (oErr) {
-
-                    oBox.setBusy(false);
-
-                    console.error("NewUsersDetails read failed:", oErr);
-
-                    MessageToast.show(
-                        "Failed to load New Users (HTTP " +
-                        ((oErr && oErr.statusCode) || "?") + ")"
-                    );
-                }
+            NEWUSERS.filters.forEach(function (sKey) {
+                oParams.filters.push(
+                    new Filter(sKey, FilterOperator.EQ, oNavData[sKey]));
             });
+
+            oParams.events = {
+                dataReceived: function (oData) {
+                    if (!oData.getParameter("data")) {
+                        MessageToast.show("Failed to load New Users");
+                    }
+                }
+            };
+        },
+
+        formatName: function (sFirst, sLast) {
+
+            return ((sFirst || "") + " " + (sLast || "")).trim();
+        },
+
+        formatState: function (sStatus) {
+
+            return STATUS_STATES[sStatus] || "None";
         },
 
         // Only used when the page is opened without dashboard data

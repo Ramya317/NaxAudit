@@ -1172,7 +1172,7 @@
                         </GenericTile>
 
                         <!-- 5. Roles -->
-                        <GenericTile id="sodTileRoles" header="Roles"
+                        <GenericTile id="sodTileRoles" header="Roles" press="onRolesPress"
                                      frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="sodTcRoles">
                                 <HBox id="sodBoxRoles" alignItems="Center">
@@ -1385,13 +1385,14 @@
                             <HBox id="sodExcFooter" justifyContent="Center"
                                   class="sapUiSmallMarginTop">
                                 <Link id="sodExcViewAll"
-                                      text="{= 'View All Exceptions (' + ${sodExcModel>/total} + ') →' }"/>
+                                      text="{= 'View All Exceptions (' + ${sodExcModel>/total} + ') →' }" press="onViewAllExceptions"/>
                             </HBox>
 
                         </Panel>
                     </FlexBox>
 
                 </VBox>
+                
 
                 <!-- SOD : NEW USERS DETAILS (navigated view) -->
                 <VBox id="sodNewUsersContent" visible="false" width="auto"
@@ -2670,5 +2671,60 @@
                 <!-- End of Content -->
             </VBox>
         </content>
+
+        <!-- ADDED: "View All Exceptions" dialog (opened by onViewAllExceptions, closed by onCloseExcDialog) -->
+        <dependents>
+            <Dialog
+                id="excDialog"
+                title="{= 'Access &amp; SoD Exceptions (' + ${sodExcAllModel>/total} + ')' }"
+                contentWidth="70rem"
+                contentHeight="28rem"
+                resizable="true"
+                draggable="true"
+                class="sapUiSizeCompact">
+
+                <content>
+                    <Table
+                        id="excDialogTable"
+                        items="{sodExcAllModel>/items}"
+                        growing="true"
+                        growingThreshold="100"
+                        sticky="ColumnHeaders"
+                        noDataText="No exceptions found">
+
+                        <columns>
+                            <Column id="edColNo" width="3rem"><Text id="edHNo" text="#"/></Column>
+                            <Column id="edColId" width="9rem"><Text id="edHId" text="Exception ID"/></Column>
+                            <Column id="edColType" width="8rem"><Text id="edHType" text="Type"/></Column>
+                            <Column id="edColDesc"><Text id="edHDesc" text="Description"/></Column>
+                            <Column id="edColOwner" width="10rem"><Text id="edHOwner" text="Owner"/></Column>
+                            <Column id="edColDue" width="9rem"><Text id="edHDue" text="Due Date"/></Column>
+                            <Column id="edColStat" width="8rem"><Text id="edHStat" text="Status"/></Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem id="edItem">
+                                <cells>
+                                    <Text id="edCNo" text="{sodExcAllModel>no}"/>
+                                    <Text id="edCId" text="{sodExcAllModel>id}"/>
+                                    <Text id="edCType" text="{sodExcAllModel>type}"/>
+                                    <Text id="edCDesc" text="{sodExcAllModel>description}"/>
+                                    <Text id="edCOwner" text="{sodExcAllModel>owner}"/>
+                                    <Text id="edCDue" text="{sodExcAllModel>due}"/>
+                                    <ObjectStatus id="edCStat"
+                                                  text="{sodExcAllModel>status}"
+                                                  state="{sodExcAllModel>state}"
+                                                  inverted="true"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </content>
+
+                <endButton>
+                    <Button id="edCloseBtn" text="Close" press="onCloseExcDialog"/>
+                </endButton>
+            </Dialog>
+        </dependents>
     </Page>
 </mvc:View>
