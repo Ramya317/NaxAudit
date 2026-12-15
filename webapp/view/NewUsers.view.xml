@@ -43,7 +43,7 @@
                                     value='\{"columnKey":"Userid","leadingProperty":"Userid","sortProperty":"Userid","filterProperty":"Userid","columnIndex":"0"}'/>
                             </table:customData>
                             <table:label><Label text="User ID"/></table:label>
-                            <table:template><Text text="{Userid}" wrapping="false"/></table:template>
+                            <table:template><Link text="{Userid}" wrapping="false" press="onUserPress"/></table:template>
                         </table:Column>
 
                         <table:Column width="14rem" sortProperty="Firstname" filterProperty="Firstname">

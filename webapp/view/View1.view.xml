@@ -1255,7 +1255,7 @@
                                     <ColumnListItem id="hrItem">
                                         <cells>
                                             <Text id="hrCNo" text="{sodHighRiskModel>no}"/>
-                                            <Text id="hrCUser" text="{sodHighRiskModel>userId}"/>
+                                            <Link id="hrCUser" text="{sodHighRiskModel>userId}" press="onHighRiskUserPress"/>
                                             <Text id="hrCName" text="{sodHighRiskModel>name}"/>
                                             <Text id="hrCAccess" text="{sodHighRiskModel>access}"/>
                                             <Text id="hrCSys" text="{sodHighRiskModel>system}"/>

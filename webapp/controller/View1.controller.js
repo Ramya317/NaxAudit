@@ -1370,6 +1370,17 @@ sap.ui.define([
 
             this.getOwnerComponent().getRouter().navTo("RouteSodRolesDetails");
         },
+                // Top 5 High-Risk User ID click -> View3
+        onHighRiskUserPress: function (oEvent) {
+            var oUser = oEvent.getSource()
+                .getBindingContext("sodHighRiskModel")
+                .getObject();
+
+            this.getOwnerComponent().getRouter().navTo("RouteView3", {
+                system: encodeURIComponent(oUser.system || this._sodVal("sodSelSystem")),
+                userId: encodeURIComponent(oUser.userId)
+            });
+        },
 
         // HIGH RISK ACCESS COUNT
         _readHighRisk: function (oModel, oBox) {
