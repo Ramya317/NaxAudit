@@ -298,5 +298,9 @@
     flex: 0 0 auto !important;
 }
 
+/* User dashboard sod &risks-kip card-risk exposer score tile*/
 
-
+.sodScoreTile .cmTileStatus,
+.sodScoreTile .cmTileStatus .sapMObjStatusText {
+    font-size: 1.5rem !important;
+}

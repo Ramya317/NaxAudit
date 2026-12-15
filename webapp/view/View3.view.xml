@@ -408,7 +408,7 @@
 
                 </VBox>
 
-                <!-- ROLES AND ACCESS -->
+                <!-- ROLES AND ACCESS  TAB start-->
 
                 <VBox id="rolesContent"
                       width="auto"
@@ -1027,6 +1027,8 @@
                     </FlexBox>
 
                 </VBox>
+        <!-- ===== Role and access  TAB - end ===== -->
+                
 
                 <!-- REMAINING TABS -->
 
@@ -1038,9 +1040,86 @@
                       visible="false"
                       width="auto"/>
 
+        <!-- ===== SoD & Risks TAB - START ===== -->
+
                 <VBox id="sodContent"
                       visible="false"
-                      width="auto"/>
+                      width="auto"
+                     class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+    <!-- SoD & Risks TAB : KPI TILES - START -->
+    <FlexBox id="sodRiskKpiTiles"
+         width="100%"
+         direction="Row"
+         wrap="Wrap"
+         justifyContent="Start"
+         alignItems="Start"
+         class="auditBoldTiles">
+
+    <GenericTile id="sodRiskTileConflicts"
+                 header="SoD Conflicts"
+                 frameType="OneByHalf"
+                 class="sapUiTinyMargin">
+        <TileContent>
+            <ObjectStatus icon="sap-icon://shield" text="3"
+                          state="Error" class="cmTileStatus"/>
+        </TileContent>
+    </GenericTile>
+
+    <GenericTile id="sodRiskTileHigh"
+                 header="High Risk"
+                 frameType="OneByHalf"
+                 class="sapUiTinyMargin">
+        <TileContent>
+            <ObjectStatus icon="sap-icon://alert" text="2"
+                          state="Error" class="cmTileStatus"/>
+        </TileContent>
+    </GenericTile>
+
+    <GenericTile id="sodRiskTileMedium"
+                 header="Medium Risk"
+                 frameType="OneByHalf"
+                 class="sapUiTinyMargin">
+        <TileContent>
+            <ObjectStatus icon="sap-icon://dimension" text="1"
+                          state="Warning" class="cmTileStatus"/>
+        </TileContent>
+    </GenericTile>
+
+    <GenericTile id="sodRiskTileScore"
+                 header="Risk Score"
+                 frameType="OneByHalf"
+                 class="sapUiTinyMargin sodScoreTile">
+        <TileContent>
+            <ObjectStatus icon="sap-icon://group" text="82/100"
+                          state="Warning" class="cmTileStatus"/>
+        </TileContent>
+    </GenericTile>
+
+    <GenericTile id="sodRiskTileFindings"
+                 header="Open Findings"
+                 frameType="OneByHalf"
+                 class="sapUiTinyMargin">
+        <TileContent>
+            <ObjectStatus icon="sap-icon://target-group" text="2"
+                          state="Warning" class="cmTileStatus"/>
+        </TileContent>
+    </GenericTile>
+
+    <GenericTile id="sodRiskTileMitigation"
+                 header="Mitigation"
+                 frameType="OneByHalf"
+                 class="sapUiTinyMargin">
+        <TileContent>
+            <ObjectStatus icon="sap-icon://accept" text="1 / 3"
+                          state="Success" class="cmTileStatus"/>
+        </TileContent>
+    </GenericTile>
+
+</FlexBox>
+</VBox>
+<!-- ===== SoD & Risks TAB - END ===== -->
+
 
                 <VBox id="activityContent"
                       visible="false"
@@ -1059,6 +1138,7 @@
                       width="auto"/>
 
             </VBox>
+
 
         </content>
 

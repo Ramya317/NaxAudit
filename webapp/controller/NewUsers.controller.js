@@ -121,6 +121,15 @@ sap.ui.define([
 
             return STATUS_STATES[sStatus] || "None";
         },
+                // User ID click -> View3
+        onUserPress: function (oEvent) {
+            var oUser = oEvent.getSource().getBindingContext().getObject();
+
+            this.getOwnerComponent().getRouter().navTo("RouteView3", {
+                system: encodeURIComponent(oUser.System || "SHD"),
+                userId: encodeURIComponent(oUser.Userid)
+            });
+        },
 
         // Only used when the page is opened without dashboard data
         _goHome: function () {
