@@ -59,7 +59,7 @@
                             <fb:FilterGroupItem id="fiSystem" groupName="G1" name="system"
                                                 label="System" visibleInFilterBar="true">
                                 <fb:control>
-                                    <Select id="selSystem" selectedKey="prd">
+                                    <Select id="selSystem1" selectedKey="prd">
                                         <core:Item id="_IDGenItem" key="prd" text="S/4HANA PRD"/>
                                     </Select>
                                 </fb:control>
@@ -1029,8 +1029,17 @@
                         <HBox id="sodHeaderRight" alignItems="Center" wrap="Wrap">
                             <ObjectStatus id="sodDemoStatus" text="ILLUSTRATIVE DEMO DATA"
                                           state="Information" class="sapUiTinyMarginEnd"/>
-                            <ObjectStatus id="sodLastRefresh"
-                                          text="Last Refresh: 15 Nov 2026, 10:24 AM" state="Success"/>
+                           <!-- ===== SAP Security & SoD TAB : Refresh button + last refresh time - START ===== -->
+            <Button id="sodRefreshBtn"
+                    icon="sap-icon://refresh"
+                    type="Transparent"
+                    tooltip="Refresh"
+                    press="onSodRefresh"
+                    class="sapUiTinyMarginEnd"/>
+                    <ObjectStatus id="sodLastRefresh"
+                        text="Last Refresh: -"
+                        state="Success"/>
+                    <!-- ===== SAP Security & SoD TAB : Refresh button + last refresh time - END ===== -->
                         </HBox>
                     </FlexBox>
 
@@ -2596,8 +2605,6 @@
                                 <table:Table
                                     id="rptTable"
                                     width="100%"
-                                    visibleRowCount="{= ${reportsModel>/items}.length === 0 ? 5 : Math.min(${reportsModel>/items}.length, 10) }"                                
-                                    rowHeight="40"
                                     selectionMode="None"
                                     enableColumnReordering="false"
                                     alternateRowColors="false"

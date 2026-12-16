@@ -1146,14 +1146,33 @@ sap.ui.define([
             this._readExceptions(oBox, oModel);
         },
 
+               // ===== SAP Security & SoD TAB : data load finished, update last refresh time - START =====
         _sodDone: function (oBox) {
             this._iSodBusy = Math.max((this._iSodBusy || 1) - 1, 0);
 
-            if (this._iSodBusy === 0 && oBox) {
-                oBox.setBusy(false);
+            if (this._iSodBusy === 0) {
+                if (oBox) {
+                    oBox.setBusy(false);
+                }
+                this._setSodRefreshTime();
             }
         },
+        // ===== SAP Security & SoD TAB : data load finished, update last refresh time - END =====
+                // ===== SAP Security & SoD TAB : Refresh button - START =====
+        // Refresh button -> reloads only the SoD tab data
+        onSodRefresh: function () {
+            this._loadSodData();
+        },
 
+        // Shows the date and time of the latest refresh next to the button
+        _setSodRefreshTime: function () {
+            var sTime = DateFormat.getDateTimeInstance({
+                pattern: "dd MMM yyyy, hh:mm a"
+            }).format(new Date());
+
+            this.byId("sodLastRefresh").setText("Last Refresh: " + sTime);
+        },
+        // ===== SAP Security & SoD TAB : Refresh button - END =====
         // TOTAL / ACTIVE / DORMANT / TERMINATED USERS
         _readSod: function (oModel, oBox) {
             var aFilters = SOD_FILTERS.map(function (f) {

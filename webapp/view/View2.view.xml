@@ -9,7 +9,7 @@
     <Page id="usersPage" showHeader="false" enableScrolling="true">
         <content>
 
-            <VBox width="100%" height="calc(100vh - 8rem)" renderType="Bare"
+            <VBox id="_IDGenVBox18" width="100%" height="calc(100vh - 8rem)" renderType="Bare"
                   class="sapUiSizeCompact sapUiTinyMargin auditChartCard">
 
                 <st:SmartTable
@@ -17,10 +17,9 @@
                     height="100%"
                     entitySet="UserDetailSet"
                     tableType="Table"
-                    header="{usersModel>/title}"
+                    header="{usersModel/title}"
                     showRowCount="true"
                     showFullScreenButton="true"
-                    useExportToExcel="true"
                     useTablePersonalisation="true"
                     useVariantManagement="false"
                     enableAutoBinding="false"
@@ -33,120 +32,118 @@
                         selectionMode="MultiToggle"
                         selectionBehavior="RowSelector"
                         enableSelectAll="true"
-                        visibleRowCountMode="Auto"
-                        minAutoRowCount="5"
                         threshold="200"
                         enableBusyIndicator="true">
 
-                        <table:Column width="6rem" sortProperty="SystemName" filterProperty="SystemName">
+                        <table:Column id="_IDGenColumn43" width="6rem" sortProperty="SystemName" filterProperty="SystemName">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"SystemName","leadingProperty":"SystemName","sortProperty":"SystemName","filterProperty":"SystemName","columnIndex":"0"}'/>
                             </table:customData>
-                            <table:label><Label text="System"/></table:label>
-                            <table:template><Text text="{SystemName}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel15" text="System"/></table:label>
+                            <table:template><Text id="_IDGenText72" text="{SystemName}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="10rem" sortProperty="Bname" filterProperty="Bname">
+                        <table:Column id="_IDGenColumn44" width="10rem" sortProperty="Bname" filterProperty="Bname">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Bname","leadingProperty":"Bname","sortProperty":"Bname","filterProperty":"Bname","columnIndex":"1"}'/>
                             </table:customData>
-                            <table:label><Label text="User ID"/></table:label>
-                            <table:template><Link text="{Bname}" wrapping="false" press="onUserPress"/></table:template>
+                            <table:label><Label id="_IDGenLabel16" text="User ID"/></table:label>
+                            <table:template><Link id="_IDGenLink1" text="{Bname}" wrapping="false" press="onUserPress"/></table:template>
                         </table:Column>
 
-                        <table:Column width="10rem" sortProperty="Firstname" filterProperty="Firstname">
+                        <table:Column id="_IDGenColumn45" width="10rem" sortProperty="Firstname" filterProperty="Firstname">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Firstname","leadingProperty":"Firstname","sortProperty":"Firstname","filterProperty":"Firstname","columnIndex":"2"}'/>
                             </table:customData>
-                            <table:label><Label text="First Name"/></table:label>
-                            <table:template><Text text="{Firstname}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel17" text="First Name"/></table:label>
+                            <table:template><Text id="_IDGenText73" text="{Firstname}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="10rem" sortProperty="Lastname" filterProperty="Lastname">
+                        <table:Column id="_IDGenColumn46" width="10rem" sortProperty="Lastname" filterProperty="Lastname">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Lastname","leadingProperty":"Lastname","sortProperty":"Lastname","filterProperty":"Lastname","columnIndex":"3"}'/>
                             </table:customData>
-                            <table:label><Label text="Last Name"/></table:label>
-                            <table:template><Text text="{Lastname}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel18" text="Last Name"/></table:label>
+                            <table:template><Text id="_IDGenText74" text="{Lastname}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="18rem" sortProperty="Emailaddress" filterProperty="Emailaddress">
+                        <table:Column id="_IDGenColumn47" width="18rem" sortProperty="Emailaddress" filterProperty="Emailaddress">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Emailaddress","leadingProperty":"Emailaddress","sortProperty":"Emailaddress","filterProperty":"Emailaddress","columnIndex":"4"}'/>
                             </table:customData>
-                            <table:label><Label text="Email"/></table:label>
-                            <table:template><Text text="{Emailaddress}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel19" text="Email"/></table:label>
+                            <table:template><Text id="_IDGenText75" text="{Emailaddress}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="8rem" sortProperty="Usertype" filterProperty="Usertype">
+                        <table:Column id="_IDGenColumn48" width="8rem" sortProperty="Usertype" filterProperty="Usertype">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Usertype","leadingProperty":"Usertype","sortProperty":"Usertype","filterProperty":"Usertype","columnIndex":"5"}'/>
                             </table:customData>
-                            <table:label><Label text="User Type"/></table:label>
-                            <table:template><Text text="{Usertype}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel20" text="User Type"/></table:label>
+                            <table:template><Text id="_IDGenText76" text="{Usertype}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="Department" filterProperty="Department">
+                        <table:Column id="_IDGenColumn49" width="9rem" sortProperty="Department" filterProperty="Department">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Department","leadingProperty":"Department","sortProperty":"Department","filterProperty":"Department","columnIndex":"6"}'/>
                             </table:customData>
-                            <table:label><Label text="Department"/></table:label>
-                            <table:template><Text text="{Department}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel21" text="Department"/></table:label>
+                            <table:template><Text id="_IDGenText77" text="{Department}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="8rem" sortProperty="UserStatus" filterProperty="UserStatus">
+                        <table:Column id="_IDGenColumn50" width="8rem" sortProperty="UserStatus" filterProperty="UserStatus">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"UserStatus","leadingProperty":"UserStatus","sortProperty":"UserStatus","filterProperty":"UserStatus","columnIndex":"7"}'/>
                             </table:customData>
-                            <table:label><Label text="Status"/></table:label>
+                            <table:label><Label id="_IDGenLabel22" text="Status"/></table:label>
                             <table:template>
-                                <ObjectStatus text="{UserStatus}"
+                                <ObjectStatus id="_IDGenObjectStatus23" text="{UserStatus}"
                                     state="{= ${UserStatus} === 'Active' ? 'Success' : 'Warning' }"/>
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="Validfrom" filterProperty="Validfrom">
+                        <table:Column id="_IDGenColumn51" width="9rem" sortProperty="Validfrom" filterProperty="Validfrom">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Validfrom","leadingProperty":"Validfrom","sortProperty":"Validfrom","filterProperty":"Validfrom","columnIndex":"8"}'/>
                             </table:customData>
-                            <table:label><Label text="Valid From"/></table:label>
-                            <table:template><Text text="{Validfrom}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel23" text="Valid From"/></table:label>
+                            <table:template><Text id="_IDGenText78" text="{Validfrom}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="Validto" filterProperty="Validto">
+                        <table:Column id="_IDGenColumn52" width="9rem" sortProperty="Validto" filterProperty="Validto">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Validto","leadingProperty":"Validto","sortProperty":"Validto","filterProperty":"Validto","columnIndex":"9"}'/>
                             </table:customData>
-                            <table:label><Label text="Valid To"/></table:label>
-                            <table:template><Text text="{Validto}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel24" text="Valid To"/></table:label>
+                            <table:template><Text id="_IDGenText79" text="{Validto}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="LastLogon" filterProperty="LastLogon">
+                        <table:Column id="_IDGenColumn53" width="9rem" sortProperty="LastLogon" filterProperty="LastLogon">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"LastLogon","leadingProperty":"LastLogon","sortProperty":"LastLogon","filterProperty":"LastLogon","columnIndex":"10"}'/>
                             </table:customData>
-                            <table:label><Label text="Last Logon"/></table:label>
-                            <table:template><Text text="{LastLogon}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel25" text="Last Logon"/></table:label>
+                            <table:template><Text id="_IDGenText80" text="{LastLogon}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="Createdon" filterProperty="Createdon">
+                        <table:Column id="_IDGenColumn54" width="9rem" sortProperty="Createdon" filterProperty="Createdon">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Createdon","leadingProperty":"Createdon","sortProperty":"Createdon","filterProperty":"Createdon","columnIndex":"11"}'/>
                             </table:customData>
-                            <table:label><Label text="Created On"/></table:label>
-                            <table:template><Text text="{Createdon}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel26" text="Created On"/></table:label>
+                            <table:template><Text id="_IDGenText81" text="{Createdon}" wrapping="false"/></table:template>
                         </table:Column>
 
                     </table:Table>

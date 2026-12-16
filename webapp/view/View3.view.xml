@@ -7,1141 +7,485 @@
     xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
     xmlns="sap.m">
 
-    <Page id="userAccessPage"
-          title="{v3>/pageTitle}"
-          showNavButton="false">
+    <Page id="userAccessPage" title="{v3>/pageTitle}" showNavButton="false">
 
         <dependents>
 
-            <Dialog id="allRolesDialog"
-                    title="{v3>/rolesTitle}"
-                    contentWidth="62rem"
-                    verticalScrolling="true"
-                    horizontalScrolling="false"
-                    class="sapUiSizeCompact">
-
-                <Table id="allRolesTable"
-                       items="{v3>/roles}"
-                       mode="SingleSelectMaster"
-                       selectionChange="onAllRoleSelect"
-                       sticky="ColumnHeaders">
-
+            <Dialog id="allRolesDialog" title="{v3>/rolesTitle}" contentWidth="62rem"
+                    verticalScrolling="true" horizontalScrolling="false" class="sapUiSizeCompact">
+                <Table id="allRolesTable" items="{v3>/roles}" mode="SingleSelectMaster"
+                       selectionChange="onAllRoleSelect" sticky="ColumnHeaders">
                     <columns>
-                        <Column width="2.5rem">
-                            <Text text="#"/>
-                        </Column>
-                        <Column width="16rem">
-                            <Text text="Role"/>
-                        </Column>
-                        <Column>
-                            <Text text="Description"/>
-                        </Column>
-                        <Column width="5rem">
-                            <Text text="Type"/>
-                        </Column>
-                        <Column width="7rem">
-                            <Text text="Assigned On"/>
-                        </Column>
-                        <Column width="5.5rem">
-                            <Text text="Status"/>
-                        </Column>
+                        <Column id="_IDGenColumn11" width="2.5rem"><Text id="_IDGenText9" text="#"/></Column>
+                        <Column id="_IDGenColumn12" width="16rem"><Text id="_IDGenText10" text="Role"/></Column>
+                        <Column id="_IDGenColumn13"><Text id="_IDGenText11" text="Description"/></Column>
+                        <Column id="_IDGenColumn14" width="5rem"><Text id="_IDGenText12" text="Type"/></Column>
+                        <Column id="_IDGenColumn15" width="7rem"><Text id="_IDGenText13" text="Assigned On"/></Column>
+                        <Column id="_IDGenColumn16" width="5.5rem"><Text id="_IDGenText14" text="Status"/></Column>
                     </columns>
-
                     <items>
-                        <ColumnListItem vAlign="Middle">
+                        <ColumnListItem id="_IDGenColumnListItem" vAlign="Middle">
                             <cells>
-                                <Text text="{v3>no}"/>
-                                <Text text="{v3>name}"/>
-                                <Text text="{v3>desc}"/>
-                                <Text text="{v3>type}"/>
-                                <Text text="{v3>assignedOn}"/>
-                                <ObjectStatus
-                                    text="{v3>status}"
-                                    state="{v3>state}"
-                                    inverted="true"/>
+                                <Text id="_IDGenText15" text="{v3>no}"/>
+                                <Text id="_IDGenText16" text="{v3>name}"/>
+                                <Text id="_IDGenText17" text="{v3>desc}"/>
+                                <Text id="_IDGenText18" text="{v3>type}"/>
+                                <Text id="_IDGenText19" text="{v3>assignedOn}"/>
+                                <ObjectStatus id="_IDGenObjectStatus1" text="{v3>status}" state="{v3>state}" inverted="true"/>
                             </cells>
                         </ColumnListItem>
                     </items>
-
                 </Table>
-
-                <endButton>
-                    <Button text="Close"
-                            press="onCloseRolesDialog"/>
-                </endButton>
-
+                <endButton><Button id="_IDGenButton" text="Close" press="onCloseRolesDialog"/></endButton>
             </Dialog>
 
-            <Dialog id="allCompDialog"
-                    title="{v3>/comp/title}"
-                    contentWidth="52rem"
-                    verticalScrolling="true"
-                    horizontalScrolling="false"
-                    class="sapUiSizeCompact">
-
-                <Table id="allCompTable"
-                       items="{v3>/comp/items}"
-                       noDataText="{v3>/comp/empty}"
-                       sticky="ColumnHeaders">
-
+            <Dialog id="allCompDialog" title="{v3>/comp/title}" contentWidth="52rem"
+                    verticalScrolling="true" horizontalScrolling="false" class="sapUiSizeCompact">
+                <Table id="allCompTable" items="{v3>/comp/items}" noDataText="{v3>/comp/empty}" sticky="ColumnHeaders">
                     <columns>
-                        <Column width="2.5rem">
-                            <Text text="#"/>
-                        </Column>
-                        <Column width="18rem">
-                            <Text text="Included Role"/>
-                        </Column>
-                        <Column>
-                            <Text text="Description"/>
-                        </Column>
+                        <Column id="_IDGenColumn17" width="2.5rem"><Text id="_IDGenText20" text="#"/></Column>
+                        <Column id="_IDGenColumn18" width="18rem"><Text id="_IDGenText21" text="Included Role"/></Column>
+                        <Column id="_IDGenColumn19"><Text id="_IDGenText22" text="Description"/></Column>
                     </columns>
-
                     <items>
-                        <ColumnListItem vAlign="Middle">
+                        <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
                             <cells>
-                                <Text text="{v3>no}"/>
-                                <Text text="{v3>role}"/>
-                                <Text text="{v3>desc}"/>
+                                <Text id="_IDGenText23" text="{v3>no}"/>
+                                <Text id="_IDGenText24" text="{v3>role}"/>
+                                <Text id="_IDGenText25" text="{v3>desc}"/>
                             </cells>
                         </ColumnListItem>
                     </items>
-
                 </Table>
-
-                <endButton>
-                    <Button text="Close"
-                            press="onCloseCompDialog"/>
-                </endButton>
-
+                <endButton><Button id="_IDGenButton1" text="Close" press="onCloseCompDialog"/></endButton>
             </Dialog>
 
-            <Dialog id="allSensDialog"
-                    title="Sensitive Transactions"
-                    contentWidth="62rem"
-                    verticalScrolling="true"
-                    horizontalScrolling="false"
-                    class="sapUiSizeCompact">
-
-                <Table id="allSensTable"
-                       items="{v3>/sens/items}"
-                       noDataText="{v3>/sens/empty}"
-                       sticky="ColumnHeaders">
-
+            <Dialog id="allSensDialog" title="Sensitive Transactions" contentWidth="62rem"
+                    verticalScrolling="true" horizontalScrolling="false" class="sapUiSizeCompact">
+                <Table id="allSensTable" items="{v3>/sens/items}" noDataText="{v3>/sens/empty}" sticky="ColumnHeaders">
                     <columns>
-                        <Column width="2.5rem">
-                            <Text text="#"/>
-                        </Column>
-                        <Column width="9rem">
-                            <Text text="Transaction Code"/>
-                        </Column>
-                        <Column>
-                            <Text text="Description"/>
-                        </Column>
-                        <Column width="16rem">
-                            <Text text="Role(s)"/>
-                        </Column>
-                        <Column width="6rem">
-                            <Text text="Risk"/>
-                        </Column>
+                        <Column id="_IDGenColumn20" width="2.5rem"><Text id="_IDGenText26" text="#"/></Column>
+                        <Column id="_IDGenColumn21" width="9rem"><Text id="_IDGenText27" text="Transaction Code"/></Column>
+                        <Column id="_IDGenColumn22"><Text id="_IDGenText28" text="Description"/></Column>
+                        <Column id="_IDGenColumn23" width="16rem"><Text id="_IDGenText29" text="Role(s)"/></Column>
+                        <Column id="_IDGenColumn24" width="6rem"><Text id="_IDGenText30" text="Risk"/></Column>
                     </columns>
-
                     <items>
-                        <ColumnListItem vAlign="Middle">
+                        <ColumnListItem id="_IDGenColumnListItem2" vAlign="Middle">
                             <cells>
-                                <Text text="{v3>no}"/>
-                                <Text text="{v3>tcode}"/>
-                                <Text text="{v3>desc}"/>
-                                <Text text="{v3>role}"/>
-                                <ObjectStatus
-                                    text="{v3>risk}"
-                                    state="{v3>state}"
-                                    inverted="true"/>
+                                <Text id="_IDGenText31" text="{v3>no}"/>
+                                <Text id="_IDGenText32" text="{v3>tcode}"/>
+                                <Text id="_IDGenText33" text="{v3>desc}"/>
+                                <Text id="_IDGenText34" text="{v3>role}"/>
+                                <ObjectStatus id="_IDGenObjectStatus2" text="{v3>risk}" state="{v3>state}" inverted="true"/>
                             </cells>
                         </ColumnListItem>
                     </items>
-
                 </Table>
-
-                <endButton>
-                    <Button text="Close"
-                            press="onCloseSensDialog"/>
-                </endButton>
-
+                <endButton><Button id="_IDGenButton2" text="Close" press="onCloseSensDialog"/></endButton>
             </Dialog>
 
         </dependents>
 
         <headerContent>
-
-            <Button id="btnUserHistory"
-                    text="User History"
-                    icon="sap-icon://history"/>
-
-            <Button id="btnSimulateAccess"
-                    text="Simulate Access Change"
-                    icon="sap-icon://simulate"/>
-
-            <Button id="btnAiMitigation"
-                    text="AI Mitigation"
-                    icon="sap-icon://activate"/>
-
-            <Button id="btnExport"
-                    text="Export"
-                    icon="sap-icon://download"/>
-
+            <Button id="btnUserHistory" text="User History" icon="sap-icon://history"/>
+            <Button id="btnSimulateAccess" text="Simulate Access Change" icon="sap-icon://simulate"/>
+            <Button id="btnAiMitigation" text="AI Mitigation" icon="sap-icon://activate"/>
+            <Button id="btnExport" text="Export" icon="sap-icon://download"/>
         </headerContent>
 
         <content>
 
-            <VBox id="mainVBox" width="100%">
+            <VBox id="mainVBox1" width="100%">
 
-                <!-- USER INFORMATION -->
-
-                <VBox id="userAccessContent"
-                      width="auto"
+                <!-- ===== USER INFORMATION - START ===== -->
+                <VBox id="userAccessContent" width="auto"
                       class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+                    <FlexBox id="userDetailsRow" width="100%" wrap="Wrap" alignItems="Stretch" class="cmRow">
 
-                    <FlexBox id="userDetailsRow"
-                             width="100%"
-                             wrap="Wrap"
-                             alignItems="Stretch"
-                             class="cmRow">
-
-                        <VBox id="userProfileContainer"
-                              justifyContent="Center"
-                              class="cmCard sapUiTinyMarginEnd">
-
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="1"
-                                    baseSize="0"
-                                    minWidth="260px"/>
-                            </layoutData>
-
-                            <HBox alignItems="Center"
-                                  class="sapUiSmallMargin">
-
-                                <Avatar id="userAvatar"
-                                        src="sap-icon://employee"
-                                        displaySize="M"
-                                        class="sapUiSmallMarginEnd"/>
-
-                                <VBox>
-
-                                    <HBox alignItems="Center">
-
-                                        <Title
-                                            text="{v3>/user/id}"
-                                            level="H4"
-                                            class="sapUiTinyMarginEnd"/>
-
-                                        <ObjectStatus
-                                            text="{v3>/user/status}"
-                                            state="{v3>/user/state}"
-                                            inverted="true"/>
-
+                        <VBox id="userProfileContainer" justifyContent="Center" class="cmCard sapUiTinyMarginEnd">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData1" growFactor="1" baseSize="0" minWidth="260px"/></layoutData>
+                            <HBox id="_IDGenHBox" alignItems="Center" class="sapUiSmallMargin">
+                                <Avatar id="userAvatar" src="sap-icon://employee" displaySize="M" class="sapUiSmallMarginEnd"/>
+                                <VBox id="_IDGenVBox1">
+                                    <HBox id="_IDGenHBox1" alignItems="Center">
+                                        <Title id="_IDGenTitle" text="{v3>/user/id}" level="H4" class="sapUiTinyMarginEnd"/>
+                                        <ObjectStatus id="_IDGenObjectStatus3" text="{v3>/user/status}" state="{v3>/user/state}" inverted="true"/>
                                     </HBox>
-
-                                    <Text text="{v3>/user/name}"/>
-
-                                    <Text text="{v3>/user/department}"/>
-
+                                    <Text id="_IDGenText35" text="{v3>/user/name}"/>
+                                    <Text id="_IDGenText36" text="{v3>/user/department}"/>
                                 </VBox>
-
                             </HBox>
-
                         </VBox>
 
-                        <VBox id="userInformationContainer"
-                              justifyContent="Center"
-                              class="cmCard">
+                        <VBox id="userInformationContainer" justifyContent="Center" class="cmCard">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData2" growFactor="4" baseSize="0" minWidth="600px"/></layoutData>
+                            <FlexBox id="userInformationRow" wrap="NoWrap" alignItems="Center"
+                                     justifyContent="SpaceBetween" class="sapUiSmallMargin">
 
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="4"
-                                    baseSize="0"
-                                    minWidth="600px"/>
-                            </layoutData>
-
-                            <FlexBox id="userInformationRow"
-                                     wrap="NoWrap"
-                                     alignItems="Center"
-                                     justifyContent="SpaceBetween"
-                                     class="sapUiSmallMargin">
-
-                                <VBox items="{v3>/info/col1}"
-                                      class="sapUiSmallMarginEnd">
-
-                                    <HBox class="sapUiTinyMarginBottom">
-
-                                        <Label text="{v3>label}"
-                                               width="6.5rem"/>
-
-                                        <Text text="{v3>value}"/>
-
+                                <VBox id="_IDGenVBox3" items="{v3>/info/col1}" class="sapUiSmallMarginEnd">
+                                    <HBox id="_IDGenHBox2" class="sapUiTinyMarginBottom">
+                                        <Label id="_IDGenLabel10" text="{v3>label}" width="6.5rem"/>
+                                        <Text id="_IDGenText37" text="{v3>value}"/>
                                     </HBox>
-
                                 </VBox>
 
-                                <VBox items="{v3>/info/col2}"
-                                      class="sapUiSmallMarginEnd">
-
-                                    <HBox class="sapUiTinyMarginBottom">
-
-                                        <Label text="{v3>label}"
-                                               width="11rem"/>
-
-                                        <Text text="{v3>value}"/>
-
+                                <VBox id="_IDGenVBox4" items="{v3>/info/col2}" class="sapUiSmallMarginEnd">
+                                    <HBox id="_IDGenHBox3" class="sapUiTinyMarginBottom">
+                                        <Label id="_IDGenLabel11" text="{v3>label}" width="11rem"/>
+                                        <Text id="_IDGenText38" text="{v3>value}"/>
                                     </HBox>
-
                                 </VBox>
 
-                                <HBox alignItems="Start">
-
-                                    <HBox alignItems="Start"
-                                          class="sapUiSmallMarginEnd">
-
-                                        <core:Icon
-                                            src="sap-icon://product"
-                                            color="#0a6ed1"
-                                            class="sapUiTinyMarginEnd"/>
-
-                                        <VBox>
-
-                                            <Label
-                                                text="Current License"
-                                                design="Bold"/>
-
-                                            <ObjectStatus
-                                                text="{v3>/info/col3/0/value}"
-                                                state="Information"/>
-
+                                <HBox id="_IDGenHBox4" alignItems="Start">
+                                    <HBox id="_IDGenHBox5" alignItems="Start" class="sapUiSmallMarginEnd">
+                                        <core:Icon id="_IDGenIcon" src="sap-icon://product" color="#0a6ed1" class="sapUiTinyMarginEnd"/>
+                                        <VBox id="_IDGenVBox5">
+                                            <Label id="_IDGenLabel12" text="Current License" design="Bold"/>
+                                            <ObjectStatus id="_IDGenObjectStatus4" text="{v3>/info/col3/0/value}" state="Information"/>
                                         </VBox>
-
                                     </HBox>
-
-                                    <HBox alignItems="Start"
-                                          class="sapUiSmallMarginEnd">
-
-                                        <core:Icon
-                                            src="sap-icon://appointment-2"
-                                            color="#0a6ed1"
-                                            class="sapUiTinyMarginEnd"/>
-
-                                        <VBox>
-
-                                            <Label
-                                                text="Access Review"
-                                                design="Bold"/>
-
-                                            <ObjectStatus
-                                                text="{v3>/info/col3/1/value}"
-                                                state="Warning"/>
-
+                                    <HBox id="_IDGenHBox6" alignItems="Start" class="sapUiSmallMarginEnd">
+                                        <core:Icon id="_IDGenIcon1" src="sap-icon://appointment-2" color="#0a6ed1" class="sapUiTinyMarginEnd"/>
+                                        <VBox id="_IDGenVBox6">
+                                            <Label id="_IDGenLabel13" text="Access Review" design="Bold"/>
+                                            <ObjectStatus id="_IDGenObjectStatus5" text="{v3>/info/col3/1/value}" state="Warning"/>
                                         </VBox>
-
                                     </HBox>
-
-                                    <HBox alignItems="Start">
-
-                                        <core:Icon
-                                            src="sap-icon://shield"
-                                            color="#0a6ed1"
-                                            class="sapUiTinyMarginEnd"/>
-
-                                        <VBox>
-
-                                            <Label
-                                                text="Overall Assurance"
-                                                design="Bold"/>
-
-                                            <ObjectStatus
-                                                text="{v3>/info/col3/2/value}"
-                                                state="Warning"/>
-
+                                    <HBox id="_IDGenHBox7" alignItems="Start">
+                                        <core:Icon id="_IDGenIcon2" src="sap-icon://shield" color="#0a6ed1" class="sapUiTinyMarginEnd"/>
+                                        <VBox id="_IDGenVBox7">
+                                            <Label id="_IDGenLabel14" text="Overall Assurance" design="Bold"/>
+                                            <ObjectStatus id="_IDGenObjectStatus6" text="{v3>/info/col3/2/value}" state="Warning"/>
                                         </VBox>
-
                                     </HBox>
-
                                 </HBox>
-
                             </FlexBox>
-
                         </VBox>
-
                     </FlexBox>
-
                 </VBox>
+                <!-- ===== USER INFORMATION - END ===== -->
 
-                <!-- NAVIGATION TABS -->
-
-                <VBox id="_IDGenVBox"
-                      width="auto"
+                <!-- ===== NAVIGATION TABS - START ===== -->
+                <VBox id="_IDGenVBo" width="auto"
                       class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiTinyMarginTop">
-
-                    <HBox id="tabsRow"
-                          alignItems="Center"
-                          width="100%">
-
-                        <SegmentedButton
-                            id="mainNavigation"
-                            width="auto"
-                            selectionChange="onTabChange"
-                            class="sapUiSizeCompact">
-
-                            <layoutData>
-                                <FlexItemData growFactor="1"/>
-                            </layoutData>
-
+                    <HBox id="tabsRow1" alignItems="Center" width="100%">
+                        <SegmentedButton id="mainNavigation1" width="auto" selectionChange="onTabChange" class="sapUiSizeCompact">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData3" growFactor="1"/></layoutData>
                         </SegmentedButton>
-
-                        <Button id="moreButton"
-                                text="More"
-                                icon="sap-icon://slim-arrow-down"
-                                iconFirst="false"
-                                visible="false"
-                                press="onMorePress"
-                                class="sapUiSizeCompact sapUiTinyMarginBegin"/>
-
+                        <Button id="moreButton1" text="More" icon="sap-icon://slim-arrow-down" iconFirst="false"
+                                visible="false" press="onMorePress" class="sapUiSizeCompact sapUiTinyMarginBegin"/>
                     </HBox>
-
                 </VBox>
+                <!-- ===== NAVIGATION TABS - END ===== -->
 
-                <!-- ROLES AND ACCESS  TAB start-->
-
-                <VBox id="rolesContent"
-                      width="auto"
+                <!-- ===== Roles & Access TAB - START ===== -->
+                <VBox id="rolesContent" width="auto"
                       class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
 
-                    <!-- KPI TILES -->
-
-                    <FlexBox id="roleKpiTiles"
-                             width="100%"
-                             direction="Row"
-                             wrap="Wrap"
-                             justifyContent="Start"
-                             alignItems="Start"
-                             class="auditBoldTiles">
-
-                        <GenericTile id="roleTileAssigned"
-                                     header="Assigned Roles"
-                                     frameType="OneByHalf"
-                                     class="sapUiTinyMargin">
-
-                            <TileContent>
-                                <ObjectStatus
-                                    icon="sap-icon://group"
-                                    text="{= ${v3>/tiles/assigned} || '0' }"
-                                    state="Information"
-                                    class="cmTileStatus"/>
+                    <FlexBox id="roleKpiTiles" width="100%" direction="Row" wrap="Wrap"
+                             justifyContent="Start" alignItems="Start" class="auditBoldTiles">
+                        <GenericTile id="roleTileAssigned" header="Assigned Roles" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent">
+                                <ObjectStatus id="_IDGenObjectStatus7" icon="sap-icon://group" text="{= ${v3>/tiles/assigned} || '0' }" state="Information" class="cmTileStatus"/>
                             </TileContent>
-
                         </GenericTile>
-
-                        <GenericTile id="roleTileSingle"
-                                     header="Single Roles"
-                                     frameType="OneByHalf"
-                                     class="sapUiTinyMargin">
-
-                            <TileContent>
-                                <ObjectStatus
-                                    icon="sap-icon://role"
-                                    text="{= ${v3>/tiles/single} || '0' }"
-                                    state="Information"
-                                    class="cmTileStatus"/>
+                        <GenericTile id="roleTileSingle" header="Single Roles" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent1">
+                                <ObjectStatus id="_IDGenObjectStatus8" icon="sap-icon://role" text="{= ${v3>/tiles/single} || '0' }" state="Information" class="cmTileStatus"/>
                             </TileContent>
-
                         </GenericTile>
-
-                        <GenericTile id="roleTileComposite"
-                                     header="Composite Roles"
-                                     frameType="OneByHalf"
-                                     class="sapUiTinyMargin">
-
-                            <TileContent>
-                                <ObjectStatus
-                                    icon="sap-icon://hierarchy"
-                                    text="{= ${v3>/tiles/composite} || '0' }"
-                                    state="Information"
-                                    class="cmTileStatus"/>
+                        <GenericTile id="roleTileComposite" header="Composite Roles" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent2">
+                                <ObjectStatus id="_IDGenObjectStatus9" icon="sap-icon://hierarchy" text="{= ${v3>/tiles/composite} || '0' }" state="Information" class="cmTileStatus"/>
                             </TileContent>
-
                         </GenericTile>
-
-                        <GenericTile id="roleTileSensitive"
-                                     header="Sensitive Transactions"
-                                     frameType="OneByHalf"
-                                     class="sapUiTinyMargin">
-
-                            <TileContent>
-                                <ObjectStatus
-                                    icon="sap-icon://alert"
-                                    text="{= ${v3>/tiles/sensitive} || '0' }"
-                                    state="Error"
-                                    class="cmTileStatus"/>
+                        <GenericTile id="roleTileSensitive" header="Sensitive Transactions" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent3">
+                                <ObjectStatus id="_IDGenObjectStatus10" icon="sap-icon://alert" text="{= ${v3>/tiles/sensitive} || '0' }" state="Error" class="cmTileStatus"/>
                             </TileContent>
-
                         </GenericTile>
-
-                        <GenericTile id="roleTileCritical"
-                                     header="Critical Authorizations"
-                                     frameType="OneByHalf"
-                                     class="sapUiTinyMargin">
-
-                            <TileContent>
-                                <ObjectStatus
-                                    icon="sap-icon://org-chart"
-                                    text="{= ${v3>/tiles/critical} || '0' }"
-                                    state="Error"
-                                    class="cmTileStatus"/>
+                        <GenericTile id="roleTileCritical" header="Critical Authorizations" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent4">
+                                <ObjectStatus id="_IDGenObjectStatus11" icon="sap-icon://org-chart" text="{= ${v3>/tiles/critical} || '0' }" state="Error" class="cmTileStatus"/>
                             </TileContent>
-
                         </GenericTile>
-
-                        <GenericTile id="roleTileJustification"
-                                     header="Access Justification"
-                                     frameType="OneByHalf"
-                                     class="sapUiTinyMargin">
-
-                            <TileContent>
-                                <ObjectStatus
-                                    icon="sap-icon://accept"
-                                    text="{= ${v3>/tiles/justification} || '0' }"
-                                    state="Success"
-                                    class="cmTileStatus"/>
+                        <GenericTile id="roleTileJustification" header="Access Justification" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent5">
+                                <ObjectStatus id="_IDGenObjectStatus12" icon="sap-icon://accept" text="{= ${v3>/tiles/justification} || '0' }" state="Success" class="cmTileStatus"/>
                             </TileContent>
-
                         </GenericTile>
-
                     </FlexBox>
 
-                    <!-- THREE CARDS -->
-
-                    <FlexBox id="rolesRow"
-                             width="100%"
-                             wrap="Wrap"
-                             alignItems="Start"
-                             class="sapUiTinyMarginTop">
+                    <FlexBox id="rolesRow" width="100%" wrap="Wrap" alignItems="Start" class="sapUiTinyMarginTop">
 
                         <!-- ASSIGNED ROLES -->
-
-                        <VBox id="assignedRolesCard"
-                              height="18rem"
-                              class="cmCard sapUiTinyMarginEnd">
-
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="1"
-                                    baseSize="0"
-                                    minWidth="320px"/>
-                            </layoutData>
-
-                            <VBox class="sapUiTinyMargin">
-
-                                <HBox justifyContent="SpaceBetween"
-                                      alignItems="Center"
-                                      class="sapUiTinyMarginBottom">
-
-                                    <Title id="assignedRolesTitle"
-                                           text="{v3>/rolesTitle}"
-                                           level="H5"
-                                           class="cmCardTitle"/>
-
-                                    <Link id="assignedRolesViewAll"
-                                          text="{v3>/rolesViewAll}"
-                                          visible="{= !!${v3>/rolesViewAll} }"
-                                          press="onViewAllRoles"/>
-
+                        <VBox id="assignedRolesCard" height="18rem" class="cmCard sapUiTinyMarginEnd">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData4" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
+                            <VBox id="_IDGenVBox8" class="sapUiTinyMargin">
+                                <HBox id="_IDGenHBox8" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
+                                    <Title id="assignedRolesTitle" text="{v3>/rolesTitle}" level="H5" class="cmCardTitle"/>
+                                    <Link id="assignedRolesViewAll" text="{v3>/rolesViewAll}"
+                                          visible="{= !!${v3>/rolesViewAll} }" press="onViewAllRoles"/>
                                 </HBox>
-
-                                <ScrollContainer
-                                    height="15rem"
-                                    width="100%"
-                                    vertical="true"
-                                    horizontal="false">
-
-                                    <Table id="assignedRolesTable"
-                                           items="{v3>/rolesTop}"
-                                           mode="SingleSelectMaster"
-                                           selectionChange="onRoleSelect"
-                                           updateFinished="onRolesUpdated"
-                                           noDataText="No roles assigned"
-                                           class="sapUiSizeCompact">
-
+                                <ScrollContainer id="_IDGenScrollContainer" height="15rem" width="100%" vertical="true" horizontal="false">
+                                    <Table id="assignedRolesTable" items="{v3>/rolesTop}" mode="SingleSelectMaster"
+                                           selectionChange="onRoleSelect" updateFinished="onRolesUpdated"
+                                           noDataText="No roles assigned" class="sapUiSizeCompact">
                                         <columns>
-
-                                            <Column width="1.5rem">
-                                                <Text text="#"/>
-                                            </Column>
-
-                                            <Column>
-                                                <Text text="Role"/>
-                                            </Column>
-
-                                            <Column width="3.5rem">
-                                                <Text text="Type"/>
-                                            </Column>
-
-                                            <Column width="5.5rem">
-                                                <Text text="Assigned On"/>
-                                            </Column>
-
-                                            <Column width="4rem">
-                                                <Text text="Status"/>
-                                            </Column>
-
+                                            <Column id="_IDGenColumn25" width="1.5rem"><Text id="_IDGenText39" text="#"/></Column>
+                                            <Column id="_IDGenColumn26"><Text id="_IDGenText40" text="Role"/></Column>
+                                            <Column id="_IDGenColumn27" width="3.5rem"><Text id="_IDGenText41" text="Type"/></Column>
+                                            <Column id="_IDGenColumn28" width="5.5rem"><Text id="_IDGenText42" text="Assigned On"/></Column>
+                                            <Column id="_IDGenColumn29" width="4rem"><Text id="_IDGenText43" text="Status"/></Column>
                                         </columns>
-
                                         <items>
-
-                                            <ColumnListItem vAlign="Middle">
-
+                                            <ColumnListItem id="_IDGenColumnListItem3" vAlign="Middle">
                                                 <cells>
-
-                                                    <Text text="{v3>no}"/>
-
-                                                    <VBox>
-
-                                                        <Text
-                                                            text="{v3>name}"
-                                                            tooltip="{v3>name}"
-                                                            wrapping="true"
-                                                            maxLines="2"/>
-
-                                                        <Text
-                                                            text="{v3>desc}"
-                                                            tooltip="{v3>desc}"
-                                                            wrapping="false"/>
-
+                                                    <Text id="_IDGenText44" text="{v3>no}"/>
+                                                    <VBox id="_IDGenVBox9">
+                                                        <Text id="_IDGenText45" text="{v3>name}" tooltip="{v3>name}" wrapping="true" maxLines="2"/>
+                                                        <Text id="_IDGenText46" text="{v3>desc}" tooltip="{v3>desc}" wrapping="false"/>
                                                     </VBox>
-
-                                                    <Text text="{v3>type}"/>
-
-                                                    <Text
-                                                        text="{v3>assignedOn}"
-                                                        tooltip="{v3>assignedOn}"
-                                                        wrapping="false"/>
-
-                                                    <ObjectStatus
-                                                        text="{v3>status}"
-                                                        state="{v3>state}"
-                                                        inverted="true"/>
-
+                                                    <Text id="_IDGenText47" text="{v3>type}"/>
+                                                    <Text id="_IDGenText48" text="{v3>assignedOn}" tooltip="{v3>assignedOn}" wrapping="false"/>
+                                                    <ObjectStatus id="_IDGenObjectStatus13" text="{v3>status}" state="{v3>state}" inverted="true"/>
                                                 </cells>
-
                                             </ColumnListItem>
-
                                         </items>
-
                                     </Table>
-
                                 </ScrollContainer>
-
                             </VBox>
-
                         </VBox>
 
                         <!-- ROLE COMPOSITION -->
-
-                        <VBox id="compositionCard"
-                              height="18rem"
-                              class="cmCard sapUiTinyMarginEnd">
-
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="1"
-                                    baseSize="0"
-                                    minWidth="320px"/>
-                            </layoutData>
-
-                            <VBox class="sapUiTinyMargin">
-
-                                <HBox justifyContent="SpaceBetween"
-                                      alignItems="Center"
-                                      class="sapUiTinyMarginBottom">
-
-                                    <Title id="compositionTitle"
-                                           text="{v3>/comp/title}"
-                                           tooltip="{v3>/comp/title}"
-                                           level="H5"
-                                           wrapping="false"
-                                           class="cmCardTitle">
-
-                                        <layoutData>
-                                            <FlexItemData
-                                                growFactor="1"
-                                                shrinkFactor="1"
-                                                minWidth="0"/>
-                                        </layoutData>
-
+                        <VBox id="compositionCard" height="18rem" class="cmCard sapUiTinyMarginEnd">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData5" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
+                            <VBox id="_IDGenVBox10" class="sapUiTinyMargin">
+                                <HBox id="_IDGenHBox9" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
+                                    <Title id="compositionTitle" text="{v3>/comp/title}" tooltip="{v3>/comp/title}"
+                                           level="H5" wrapping="false" class="cmCardTitle">
+                                        <layoutData><FlexItemData id="_IDGenFlexItemData6" growFactor="1" shrinkFactor="1" minWidth="0"/></layoutData>
                                     </Title>
-
-                                    <Link id="compositionViewAll"
-                                          text="{v3>/comp/viewAll}"
-                                          visible="{= !!${v3>/comp/viewAll} }"
-                                          press="onViewAllComp">
-
-                                        <layoutData>
-                                            <FlexItemData shrinkFactor="0"/>
-                                        </layoutData>
-
+                                    <Link id="compositionViewAll" text="{v3>/comp/viewAll}"
+                                          visible="{= !!${v3>/comp/viewAll} }" press="onViewAllComp">
+                                        <layoutData><FlexItemData id="_IDGenFlexItemData7" shrinkFactor="0"/></layoutData>
                                     </Link>
-
                                 </HBox>
-
-                                <ScrollContainer
-                                    height="15rem"
-                                    width="100%"
-                                    vertical="true"
-                                    horizontal="false">
-
-                                    <Table id="compositionTable"
-                                           items="{v3>/comp/itemsTop}"
-                                           noDataText="{v3>/comp/empty}"
-                                           class="sapUiSizeCompact">
-
+                                <ScrollContainer id="_IDGenScrollContainer1" height="15rem" width="100%" vertical="true" horizontal="false">
+                                    <Table id="compositionTable" items="{v3>/comp/itemsTop}"
+                                           noDataText="{v3>/comp/empty}" class="sapUiSizeCompact">
                                         <columns>
-
-                                            <Column width="1.5rem">
-                                                <Text text="#"/>
-                                            </Column>
-
-                                            <Column>
-                                                <Text text="Included Role"/>
-                                            </Column>
-
-                                            <Column>
-                                                <Text text="Description"/>
-                                            </Column>
-
+                                            <Column id="_IDGenColumn30" width="1.5rem"><Text id="_IDGenText49" text="#"/></Column>
+                                            <Column id="_IDGenColumn31"><Text id="_IDGenText50" text="Included Role"/></Column>
+                                            <Column id="_IDGenColumn32"><Text id="_IDGenText51" text="Description"/></Column>
                                         </columns>
-
                                         <items>
-
-                                            <ColumnListItem vAlign="Middle">
-
+                                            <ColumnListItem id="_IDGenColumnListItem4" vAlign="Middle">
                                                 <cells>
-
-                                                    <Text text="{v3>no}"/>
-
-                                                    <Text
-                                                        text="{v3>role}"
-                                                        tooltip="{v3>role}"
-                                                        wrapping="true"
-                                                        maxLines="2"/>
-
-                                                    <Text
-                                                        text="{v3>desc}"
-                                                        tooltip="{v3>desc}"
-                                                        wrapping="true"
-                                                        maxLines="2"/>
-
+                                                    <Text id="_IDGenText52" text="{v3>no}"/>
+                                                    <Text id="_IDGenText53" text="{v3>role}" tooltip="{v3>role}" wrapping="true" maxLines="2"/>
+                                                    <Text id="_IDGenText54" text="{v3>desc}" tooltip="{v3>desc}" wrapping="true" maxLines="2"/>
                                                 </cells>
-
                                             </ColumnListItem>
-
                                         </items>
-
                                     </Table>
-
                                 </ScrollContainer>
-
                             </VBox>
-
                         </VBox>
 
-                        <!-- ROLE TYPE DISTRIBUTION (VizFrame donut only) -->
-
-                        <VBox id="distributionCard"
-                              height="18rem"
-                              class="cmCard">
-
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="1"
-                                    baseSize="0"
-                                    minWidth="320px"/>
-                            </layoutData>
-
-                            <VBox class="sapUiTinyMargin">
-
-                                <Title id="distributionTitle"
-                                       text="Role Type Distribution"
-                                       level="H5"
-                                       class="cmCardTitle"/>
-
-                                <viz:VizFrame
-                                    id="roleDonut"
-                                    vizType="donut"
-                                    width="100%"
-                                    height="14.5rem"
-                                    uiConfig="{applicationSet:'fiori'}">
-
+                        <!-- ROLE TYPE DISTRIBUTION -->
+                        <VBox id="distributionCard" height="18rem" class="cmCard">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData8" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
+                            <VBox id="_IDGenVBox11" class="sapUiTinyMargin">
+                                <Title id="distributionTitle" text="Role Type Distribution" level="H5" class="cmCardTitle"/>
+                                <viz:VizFrame id="roleDonut" vizType="donut" width="100%" height="14.5rem" uiConfig="{applicationSet:'fiori'}">
                                     <viz:dataset>
-
-                                        <viz.data:FlattenedDataset
-                                            data="{v3>/dist/items}">
-
+                                        <viz.data:FlattenedDataset id="_IDGenFlattenedDataset" data="{v3>/dist/items}">
                                             <viz.data:dimensions>
-
-                                                <viz.data:DimensionDefinition
-                                                    name="Role Type"
-                                                    value="{v3>type}"/>
-
+                                                <viz.data:DimensionDefinition id="_IDGenDimensionDefinition" name="Role Type" value="{v3>type}"/>
                                             </viz.data:dimensions>
-
                                             <viz.data:measures>
-
-                                                <viz.data:MeasureDefinition
-                                                    name="Count"
-                                                    value="{v3>count}"/>
-
+                                                <viz.data:MeasureDefinition id="_IDGenMeasureDefinition" name="Count" value="{v3>count}"/>
                                             </viz.data:measures>
-
                                         </viz.data:FlattenedDataset>
-
                                     </viz:dataset>
-
                                     <viz:feeds>
-
-                                        <viz.feeds:FeedItem
-                                            uid="size"
-                                            type="Measure"
-                                            values="Count"/>
-
-                                        <viz.feeds:FeedItem
-                                            uid="color"
-                                            type="Dimension"
-                                            values="Role Type"/>
-
+                                        <viz.feeds:FeedItem id="_IDGenFeedItem" uid="size" type="Measure" values="Count"/>
+                                        <viz.feeds:FeedItem id="_IDGenFeedItem1" uid="color" type="Dimension" values="Role Type"/>
                                     </viz:feeds>
-
                                 </viz:VizFrame>
-
                             </VBox>
-
                         </VBox>
-
                     </FlexBox>
 
-                    <!-- SENSITIVE TRANSACTIONS + AUTHORIZATION ANALYSIS -->
+                    <FlexBox id="sensitiveRow" width="100%" wrap="Wrap" alignItems="Start" class="sapUiTinyMarginTop">
 
-                    <FlexBox id="sensitiveRow"
-                             width="100%"
-                             wrap="Wrap"
-                             alignItems="Start"
-                             class="sapUiTinyMarginTop">
-
-                        <!-- SENSITIVE TRANSACTIONS (same pattern as Assigned Roles) -->
-
-                        <VBox id="sensitiveCard"
-                              height="18rem"
-                              class="cmCard sapUiTinyMarginEnd">
-
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="1"
-                                    baseSize="0"
-                                    minWidth="320px"/>
-                            </layoutData>
-
-                            <VBox class="sapUiTinyMargin">
-
-                                <HBox justifyContent="SpaceBetween"
-                                      alignItems="Center"
-                                      class="sapUiTinyMarginBottom">
-
-                                    <Title id="sensitiveTitle"
-                                           text="{v3>/sens/title}"
-                                           level="H5"
-                                           class="cmCardTitle"/>
-
-                                    <Link id="sensitiveViewAll"
-                                          text="{v3>/sens/viewAll}"
-                                          visible="{= !!${v3>/sens/viewAll} }"
-                                          press="onViewAllSens"/>
-
+                        <!-- SENSITIVE TRANSACTIONS -->
+                        <VBox id="sensitiveCard" height="18rem" class="cmCard sapUiTinyMarginEnd">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData9" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
+                            <VBox id="_IDGenVBox12" class="sapUiTinyMargin">
+                                <HBox id="_IDGenHBox10" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
+                                    <Title id="sensitiveTitle" text="{v3>/sens/title}" level="H5" class="cmCardTitle"/>
+                                    <Link id="sensitiveViewAll" text="{v3>/sens/viewAll}"
+                                          visible="{= !!${v3>/sens/viewAll} }" press="onViewAllSens"/>
                                 </HBox>
-
-                                <ScrollContainer
-                                    height="15rem"
-                                    width="100%"
-                                    vertical="true"
-                                    horizontal="false">
-
-                                    <Table id="sensitiveTable"
-                                           items="{v3>/sens/itemsTop}"
-                                           noDataText="{v3>/sens/empty}"
-                                           class="sapUiSizeCompact">
-
+                                <ScrollContainer id="_IDGenScrollContainer2" height="15rem" width="100%" vertical="true" horizontal="false">
+                                    <Table id="sensitiveTable" items="{v3>/sens/itemsTop}"
+                                           noDataText="{v3>/sens/empty}" class="sapUiSizeCompact">
                                         <columns>
-
-                                            <Column width="1.5rem">
-                                                <Text text="#"/>
-                                            </Column>
-
-                                            <Column width="5rem">
-                                                <Text text="Transaction Code"/>
-                                            </Column>
-
-                                            <Column>
-                                                <Text text="Description"/>
-                                            </Column>
-
-                                            <Column>
-                                                <Text text="Role(s)"/>
-                                            </Column>
-
-                                            <Column width="4.5rem">
-                                                <Text text="Risk"/>
-                                            </Column>
-
+                                            <Column id="_IDGenColumn33" width="1.5rem"><Text id="_IDGenText55" text="#"/></Column>
+                                            <Column id="_IDGenColumn34" width="5rem"><Text id="_IDGenText56" text="Transaction Code"/></Column>
+                                            <Column id="_IDGenColumn35"><Text id="_IDGenText57" text="Description"/></Column>
+                                            <Column id="_IDGenColumn36"><Text id="_IDGenText58" text="Role(s)"/></Column>
+                                            <Column id="_IDGenColumn37" width="4.5rem"><Text id="_IDGenText59" text="Risk"/></Column>
                                         </columns>
-
                                         <items>
-
-                                            <ColumnListItem vAlign="Middle">
-
+                                            <ColumnListItem id="_IDGenColumnListItem5" vAlign="Middle">
                                                 <cells>
-
-                                                    <Text text="{v3>no}"/>
-
-                                                    <Text text="{v3>tcode}"
-                                                          tooltip="{v3>tcode}"/>
-
-                                                    <Text
-                                                        text="{v3>desc}"
-                                                        tooltip="{v3>desc}"
-                                                        wrapping="true"
-                                                        maxLines="2"/>
-
-                                                    <Text
-                                                        text="{v3>role}"
-                                                        tooltip="{v3>role}"
-                                                        wrapping="true"
-                                                        maxLines="2"/>
-
-                                                    <ObjectStatus
-                                                        text="{v3>risk}"
-                                                        state="{v3>state}"
-                                                        inverted="true"/>
-
+                                                    <Text id="_IDGenText60" text="{v3>no}"/>
+                                                    <Text id="_IDGenText61" text="{v3>tcode}" tooltip="{v3>tcode}"/>
+                                                    <Text id="_IDGenText62" text="{v3>desc}" tooltip="{v3>desc}" wrapping="true" maxLines="2"/>
+                                                    <Text id="_IDGenText63" text="{v3>role}" tooltip="{v3>role}" wrapping="true" maxLines="2"/>
+                                                    <ObjectStatus id="_IDGenObjectStatus14" text="{v3>risk}" state="{v3>state}" inverted="true"/>
                                                 </cells>
-
                                             </ColumnListItem>
-
                                         </items>
-
                                     </Table>
-
                                 </ScrollContainer>
-
                             </VBox>
-
                         </VBox>
 
-                        <!-- AUTHORIZATION ANALYSIS (VizFrame column chart) -->
-
-                        <VBox id="authCard"
-                              height="18rem"
-                              class="cmCard sapUiTinyMarginEnd">
-
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="1"
-                                    baseSize="0"
-                                    minWidth="320px"/>
-                            </layoutData>
-
-                            <VBox class="sapUiTinyMargin">
-
-                                <Title id="authTitle"
-                                       text="Authorization Analysis"
-                                       level="H5"
-                                       class="cmCardTitle"/>
-
-                                <viz:VizFrame
-                                    id="authChart"
-                                    vizType="column"
-                                    width="100%"
-                                    height="14.5rem"
-                                    uiConfig="{applicationSet:'fiori'}">
-
+                        <!-- AUTHORIZATION ANALYSIS -->
+                        <VBox id="authCard" height="18rem" class="cmCard sapUiTinyMarginEnd">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData10" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
+                            <VBox id="_IDGenVBox13" class="sapUiTinyMargin">
+                                <Title id="authTitle" text="Authorization Analysis" level="H5" class="cmCardTitle"/>
+                                <viz:VizFrame id="authChart" vizType="column" width="100%" height="14.5rem" uiConfig="{applicationSet:'fiori'}">
                                     <viz:dataset>
-
-                                        <viz.data:FlattenedDataset
-                                            data="{v3>/auth/items}">
-
+                                        <viz.data:FlattenedDataset id="_IDGenFlattenedDataset1" data="{v3>/auth/items}">
                                             <viz.data:dimensions>
-
-                                                <viz.data:DimensionDefinition
-                                                    name="Auth Object"
-                                                    value="{v3>authobject}"/>
-
+                                                <viz.data:DimensionDefinition id="_IDGenDimensionDefinition1" name="Auth Object" value="{v3>authobject}"/>
                                             </viz.data:dimensions>
-
                                             <viz.data:measures>
-
-                                                <viz.data:MeasureDefinition
-                                                    name="Count"
-                                                    value="{v3>count}"/>
-
+                                                <viz.data:MeasureDefinition id="_IDGenMeasureDefinition1" name="Count" value="{v3>count}"/>
                                             </viz.data:measures>
-
                                         </viz.data:FlattenedDataset>
-
                                     </viz:dataset>
-
                                     <viz:feeds>
-
-                                        <viz.feeds:FeedItem
-                                            uid="valueAxis"
-                                            type="Measure"
-                                            values="Count"/>
-
-                                        <viz.feeds:FeedItem
-                                            uid="categoryAxis"
-                                            type="Dimension"
-                                            values="Auth Object"/>
-
+                                        <viz.feeds:FeedItem id="_IDGenFeedItem2" uid="valueAxis" type="Measure" values="Count"/>
+                                        <viz.feeds:FeedItem id="_IDGenFeedItem3" uid="categoryAxis" type="Dimension" values="Auth Object"/>
                                     </viz:feeds>
-
                                 </viz:VizFrame>
-
                             </VBox>
-
                         </VBox>
 
-                        <!-- spacer so cards keep the same width as the cards above -->
-
-                        <VBox>
-                            <layoutData>
-                                <FlexItemData
-                                    growFactor="1"
-                                    baseSize="0"
-                                    minWidth="320px"/>
-                            </layoutData>
+                        <!-- spacer so cards keep the same width -->
+                        <VBox id="_IDGenVBox14">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData11" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
                         </VBox>
-
                     </FlexBox>
+                </VBox>
+                <!-- ===== Roles & Access TAB - END ===== -->
+
+                <!-- ===== REMAINING TABS (part 1) - START ===== -->
+                <VBox id="overviewContent" visible="false" width="auto"/>
+                <VBox id="criticalContent" visible="false" width="auto"/>
+                <!-- ===== REMAINING TABS (part 1) - END ===== -->
+
+                <!-- ===== SoD & Risks TAB - START ===== -->
+                <VBox id="sodContent1" visible="false" width="auto"
+                      class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                    <!-- SoD & Risks TAB : KPI TILES - START -->
+                    <FlexBox id="sodRiskKpiTiles" width="100%" direction="Row" wrap="Wrap"
+                             justifyContent="Start" alignItems="Start" class="auditBoldTiles">
+                        <GenericTile id="sodRiskTileConflicts" header="SoD Conflicts" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent6">
+                                <ObjectStatus id="_IDGenObjectStatus15" icon="sap-icon://shield" text="3" state="Error" class="cmTileStatus"/>
+                            </TileContent>
+                        </GenericTile>
+                        <GenericTile id="sodRiskTileHigh" header="High Risk" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent7">
+                                <ObjectStatus id="_IDGenObjectStatus16" icon="sap-icon://alert" text="2" state="Error" class="cmTileStatus"/>
+                            </TileContent>
+                        </GenericTile>
+                        <GenericTile id="sodRiskTileMedium" header="Medium Risk" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent8">
+                                <ObjectStatus id="_IDGenObjectStatus17" icon="sap-icon://dimension" text="1" state="Warning" class="cmTileStatus"/>
+                            </TileContent>
+                        </GenericTile>
+                        <GenericTile id="sodRiskTileScore" header="Risk Score" frameType="OneByHalf" class="sapUiTinyMargin sodScoreTile">
+                            <TileContent id="_IDGenTileContent9">
+                                <ObjectStatus id="_IDGenObjectStatus18" icon="sap-icon://group" text="82/100" state="Warning" class="cmTileStatus"/>
+                            </TileContent>
+                        </GenericTile>
+                        <GenericTile id="sodRiskTileFindings" header="Open Findings" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent10">
+                                <ObjectStatus id="_IDGenObjectStatus19" icon="sap-icon://target-group" text="2" state="Warning" class="cmTileStatus"/>
+                            </TileContent>
+                        </GenericTile>
+                        <GenericTile id="sodRiskTileMitigation" header="Mitigation" frameType="OneByHalf" class="sapUiTinyMargin">
+                            <TileContent id="_IDGenTileContent11">
+                                <ObjectStatus id="_IDGenObjectStatus20" icon="sap-icon://accept" text="1 / 3" state="Success" class="cmTileStatus"/>
+                            </TileContent>
+                        </GenericTile>
+                    </FlexBox>
+                    <!-- SoD & Risks TAB : KPI TILES - END -->
+
+                    <!-- SoD & Risks TAB : SoD Conflicts card - START -->
+                    <FlexBox id="sodRiskRow2" width="100%" wrap="Wrap" alignItems="Start" class="sapUiTinyMarginTop">
+
+                        <VBox id="sodConflictsCard" class="cmCard sapUiTinyMarginEnd">
+                            <layoutData><FlexItemData id="_IDGenFlexItemData12" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
+                            <VBox id="_IDGenVBox15" class="sapUiTinyMargin">
+                                <HBox id="_IDGenHBox11" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
+                                    <Title id="sodConflictsTitle"
+                                           text="{= 'SoD Conflicts (' + ${sodRisk>/conflicts}.length + ')' }"
+                                           level="H5" class="cmCardTitle"/>
+                                    <Link id="sodConflictsViewAll" text="View All &#8594;"/>
+                                </HBox>
+                                <Table id="sodConflictsTable" items="{sodRisk>/conflicts}"
+                                       noDataText="No SoD conflicts" class="sapUiSizeCompact">
+                                    <columns>
+                                        <Column id="_IDGenColumn38" width="1.5rem"><Text id="_IDGenText64" text="#"/></Column>
+                                        <Column id="_IDGenColumn39"><Text id="_IDGenText65" text="Conflict Rule"/></Column>
+                                        <Column id="_IDGenColumn40"><Text id="_IDGenText66" text="Conflicting Functions"/></Column>
+                                        <Column id="_IDGenColumn41" width="5rem"><Text id="_IDGenText67" text="Risk Level"/></Column>
+                                        <Column id="_IDGenColumn42" width="6rem"><Text id="_IDGenText68" text="Status"/></Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem id="_IDGenColumnListItem6" vAlign="Middle">
+                                            <cells>
+                                                <Text id="_IDGenText69" text="{sodRisk>no}"/>
+                                                <Text id="_IDGenText70" text="{sodRisk>rule}"/>
+                                                <Text id="_IDGenText71" text="{sodRisk>functions}" wrapping="true" maxLines="2"/>
+                                                <ObjectStatus id="_IDGenObjectStatus21" text="{sodRisk>risk}" state="{sodRisk>riskState}" inverted="true"/>
+                                                <ObjectStatus id="_IDGenObjectStatus22" text="{sodRisk>status}" state="{sodRisk>statusState}" inverted="true"/>
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </VBox>
+                        </VBox>
+
+                        <!-- spacers: next cards (Risk Distribution, Risk by Business Process) -->
+                        <VBox id="_IDGenVBox16"><layoutData><FlexItemData id="_IDGenFlexItemData13" growFactor="1" baseSize="0" minWidth="320px"/></layoutData></VBox>
+                        <VBox id="_IDGenVBox17"><layoutData><FlexItemData id="_IDGenFlexItemData14" growFactor="1" baseSize="0" minWidth="320px"/></layoutData></VBox>
+                    </FlexBox>
+                    <!-- SoD & Risks TAB : SoD Conflicts card - END -->
 
                 </VBox>
-        <!-- ===== Role and access  TAB - end ===== -->
-                
+                <!-- ===== SoD & Risks TAB - END ===== -->
 
-                <!-- REMAINING TABS -->
-
-                <VBox id="overviewContent"
-                      visible="false"
-                      width="auto"/>
-
-                <VBox id="criticalContent"
-                      visible="false"
-                      width="auto"/>
-
-        <!-- ===== SoD & Risks TAB - START ===== -->
-
-                <VBox id="sodContent"
-                      visible="false"
-                      width="auto"
-                     class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
-
-    <!-- SoD & Risks TAB : KPI TILES - START -->
-    <FlexBox id="sodRiskKpiTiles"
-         width="100%"
-         direction="Row"
-         wrap="Wrap"
-         justifyContent="Start"
-         alignItems="Start"
-         class="auditBoldTiles">
-
-    <GenericTile id="sodRiskTileConflicts"
-                 header="SoD Conflicts"
-                 frameType="OneByHalf"
-                 class="sapUiTinyMargin">
-        <TileContent>
-            <ObjectStatus icon="sap-icon://shield" text="3"
-                          state="Error" class="cmTileStatus"/>
-        </TileContent>
-    </GenericTile>
-
-    <GenericTile id="sodRiskTileHigh"
-                 header="High Risk"
-                 frameType="OneByHalf"
-                 class="sapUiTinyMargin">
-        <TileContent>
-            <ObjectStatus icon="sap-icon://alert" text="2"
-                          state="Error" class="cmTileStatus"/>
-        </TileContent>
-    </GenericTile>
-
-    <GenericTile id="sodRiskTileMedium"
-                 header="Medium Risk"
-                 frameType="OneByHalf"
-                 class="sapUiTinyMargin">
-        <TileContent>
-            <ObjectStatus icon="sap-icon://dimension" text="1"
-                          state="Warning" class="cmTileStatus"/>
-        </TileContent>
-    </GenericTile>
-
-    <GenericTile id="sodRiskTileScore"
-                 header="Risk Score"
-                 frameType="OneByHalf"
-                 class="sapUiTinyMargin sodScoreTile">
-        <TileContent>
-            <ObjectStatus icon="sap-icon://group" text="82/100"
-                          state="Warning" class="cmTileStatus"/>
-        </TileContent>
-    </GenericTile>
-
-    <GenericTile id="sodRiskTileFindings"
-                 header="Open Findings"
-                 frameType="OneByHalf"
-                 class="sapUiTinyMargin">
-        <TileContent>
-            <ObjectStatus icon="sap-icon://target-group" text="2"
-                          state="Warning" class="cmTileStatus"/>
-        </TileContent>
-    </GenericTile>
-
-    <GenericTile id="sodRiskTileMitigation"
-                 header="Mitigation"
-                 frameType="OneByHalf"
-                 class="sapUiTinyMargin">
-        <TileContent>
-            <ObjectStatus icon="sap-icon://accept" text="1 / 3"
-                          state="Success" class="cmTileStatus"/>
-        </TileContent>
-    </GenericTile>
-
-</FlexBox>
-</VBox>
-<!-- ===== SoD & Risks TAB - END ===== -->
-
-
-                <VBox id="activityContent"
-                      visible="false"
-                      width="auto"/>
-
-                <VBox id="itgcContent"
-                      visible="false"
-                      width="auto"/>
-
-                <VBox id="licenseContent"
-                      visible="false"
-                      width="auto"/>
-
-                <VBox id="mitigationContent"
-                      visible="false"
-                      width="auto"/>
+                <!-- ===== REMAINING TABS (part 2) - START ===== -->
+                <VBox id="activityContent" visible="false" width="auto"/>
+                <VBox id="itgcContent" visible="false" width="auto"/>
+                <VBox id="licenseContent" visible="false" width="auto"/>
+                <VBox id="mitigationContent" visible="false" width="auto"/>
+                <!-- ===== REMAINING TABS (part 2) - END ===== -->
 
             </VBox>
-
-
         </content>
-
     </Page>
-
 </mvc:View>
