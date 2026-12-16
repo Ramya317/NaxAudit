@@ -32,6 +32,23 @@ sap.ui.define([
         { key: "mitigation", text: "Mitigation & Actions" }
     ];
 
+    // Tab key -> content VBox id in the view (sod is "sodContent1" in the view)
+    var CONTENT_IDS = {
+        overview: "overviewContent",
+        roles: "rolesContent",
+        critical: "criticalContent",
+        sod: "sodContent1",
+        activity: "activityContent",
+        itgc: "itgcContent",
+        license: "licenseContent",
+        mitigation: "mitigationContent"
+    };
+
+    // Ids of the tab bar controls in the view
+    var TABS_HOST_ID = "_IDGenVBo";
+    var TABS_SEGMENT_ID = "mainNavigation1";
+    var TABS_MORE_ID = "moreButton1";
+
     var CLIENT = "100";
     var TAB_PADDING = 48;
     var MORE_WIDTH = 90;
@@ -350,6 +367,16 @@ sap.ui.define([
             oModel.setSizeLimit(10000);
 
             this.getView().setModel(oModel, "v3");
+
+            // ===== SoD & Risks TAB : hard-coded SoD Conflicts data - START =====
+            this.getView().setModel(new JSONModel({
+                conflicts: [
+                    { no: "1", rule: "SOD-FI-001", functions: "AP Creation vs. AP Payment", risk: "High", riskState: "Error", status: "In Progress", statusState: "Information" },
+                    { no: "2", rule: "SOD-FI-002", functions: "GL Post vs. GL Approval", risk: "High", riskState: "Error", status: "Open", statusState: "Information" },
+                    { no: "3", rule: "SOD-MM-007", functions: "Vendor Master vs. Payment", risk: "Medium", riskState: "Warning", status: "Open", statusState: "Information" }
+                ]
+            }), "sodRisk");
+            // ===== SoD & Risks TAB : hard-coded SoD Conflicts data - END =====
 
             this._sSelected = DEFAULT_TAB;
             this._iCount = TABS.length;
@@ -1854,7 +1881,7 @@ sap.ui.define([
             this._sResizeId =
                 ResizeHandler.register(
 
-                    this.byId("_IDGenVBox"),
+                    this.byId(TABS_HOST_ID),
 
                     function () {
 
@@ -1901,7 +1928,7 @@ sap.ui.define([
         _layoutTabs: function () {
 
             var oHost =
-                this.byId("_IDGenVBox")
+                this.byId(TABS_HOST_ID)
                     .getDomRef();
 
             if (!oHost || !oHost.clientWidth) {
@@ -1965,7 +1992,7 @@ sap.ui.define([
             ) / iNatural;
 
             var oSeg =
-                this.byId("mainNavigation");
+                this.byId(TABS_SEGMENT_ID);
 
             var sSignature =
                 iAvail + "|" +
@@ -2010,7 +2037,7 @@ sap.ui.define([
                 this._sSelected
             );
 
-            this.byId("moreButton")
+            this.byId(TABS_MORE_ID)
                 .setVisible(bMore);
         },
 
@@ -2030,8 +2057,13 @@ sap.ui.define([
 
             TABS.forEach(function (t) {
 
-                this.byId(t.key + "Content")
-                    .setVisible(t.key === sKey);
+                var oContent =
+                    this.byId(CONTENT_IDS[t.key]);
+
+                if (oContent) {
+
+                    oContent.setVisible(t.key === sKey);
+                }
 
                 if (t.key === sKey) {
 
