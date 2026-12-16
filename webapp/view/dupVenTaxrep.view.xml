@@ -1,0 +1,207 @@
+
+<mvc:View
+    controllerName="naxverity.controller.dupVenTaxrep"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns="sap.m"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table"
+    height="100%">
+
+    <Page id="_IDGenPage" title="Duplicate Vendor Tax Numbers" enableScrolling="true">
+        <content>
+
+            <!-- FILTER BAR -->
+            <fb:FilterBar id="_IDGenFilterBar"
+                useToolbar="false"
+                showGoOnFB="true"
+                showFilterConfiguration="false"
+                showClearOnFB="false"
+                search="onFilterSearch">
+
+                <fb:filterGroupItems>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem" groupName="G1" name="Country" label="Country" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput"
+                                
+                                showValueHelp="true"
+                                valueHelpRequest="onCountryCodeVH"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <!-- <fb:FilterGroupItem groupName="G1" name="System" label="System" visibleInFilterBar="true">
+                        <fb:control>
+                            <Select selectedKey="SHD">
+                                <core:Item key="SHD" text="SHD"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem> -->
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem1" groupName="G1" name="Vendor" label="Vendor" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput1"
+                                
+                                showValueHelp="true"
+                                valueHelpRequest="onVendorHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem2" groupName="G1" name="TaxType" label="Tax Type" visibleInFilterBar="true">
+                        <fb:control>
+                            <Select id="_IDGenSelect" selectedKey="All">
+                                <core:Item id="_IDGenItem4" key="All" text="All"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem3" groupName="G1" name="TaxNumber" label="Tax Number" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput2"
+                                
+                                showValueHelp="true"
+                                valueHelpRequest="onTaxNumHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem4" groupName="G1" name="CompanyCode" label="Company Code" visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput3"
+                                
+                                showValueHelp="true"
+                                valueHelpRequest="onCompCodeValueH"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+
+            <!-- KPI TILES -->
+            <FlexBox id="_IDGenFlexBox"
+                width="100%"
+                direction="Row"
+                wrap="Wrap"
+                justifyContent="Start"
+                alignItems="Start"
+                class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
+
+                <GenericTile id="_IDGenGenericTile" header="Total Vendors" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressTotVenTile">
+                    <TileContent id="_IDGenTileContent">
+                        <HBox id="_IDGenHBox" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus" icon="sap-icon://list" state="Information" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent" value="{VenDisModel>/TotalVendors}" valueColor="Neutral" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="_IDGenGenericTile1" header="Vendors With Duplicate Tax Numbers" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressVenWithDupTaxNumTile">
+                    <TileContent id="_IDGenTileContent1">
+                        <HBox id="_IDGenHBox1" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus1" icon="sap-icon://accept" state="Success" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent1" value="{VenDisModel>/DupVendors}" valueColor="Good" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="_IDGenGenericTile2" header="Duplicate Tax Numbers" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressDuptaxNumTile">
+                    <TileContent id="_IDGenTileContent2">
+                        <HBox id="_IDGenHBox2" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus2" icon="sap-icon://pending" state="Warning" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent2" value="{VenDisModel>/DupTaxNumbers}" valueColor="Critical" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="_IDGenGenericTile3" header="Max vendors for a single tax number" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressMaxVenSInTaxTile">
+                    <TileContent id="_IDGenTileContent3">
+                        <HBox id="_IDGenHBox3" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus3" icon="sap-icon://alert" state="Error" class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent3" value="{VenDisModel>/MaxVendors}" valueColor="Error" withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+            </FlexBox>
+
+            <!-- CHARTS ROW -->
+            <FlexBox id="_IDGenFlexBox1"
+                renderType="Bare"
+                class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
+
+                <VBox id="_IDGenVBox1" renderType="Bare" class="auditChartCard poMatchCard" width="600px">
+                    <Title id="_IDGenTitle" text="Vendor Distribution" level="H4" class="auditChartTitle"/>
+
+                    <viz:VizFrame id="VenDisVizFrame" vizType="donut" width="570px" height="220px" selectData="onVendorDistributionSelect">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset" data="{VenDisModel>/items}">
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition" name="Vendors" value="{VenDisModel>VendorType}"/>
+                                </viz.data:dimensions>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition" name="DupTaxNumbers" value="{VenDisModel>VendorCount}"/>
+                                </viz.data:measures>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem" uid="size" type="Measure" values="DupTaxNumbers"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem1" uid="color" type="Dimension" values="Vendors"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                </VBox>
+
+                <VBox id="_IDGenVBox2" renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+                    <Title id="_IDGenTitle1" text="Top 5 Duplicate Tax Numbers By Vendors" level="H4" class="auditChartTitle"/>
+
+                    <viz:VizFrame id="top5VizFrame"
+                        vizType="bar"
+                        width="100%"
+                        height="220px"
+                        selectData="onTop5TaxNumberSelect">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset1" data="{top5countModel>/items}">
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition1" name="Tax Number" value="{top5countModel>TaxNumber}"/>
+                                </viz.data:dimensions>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition1" name="Duplicate Count" value="{top5countModel>DupCount}"/>
+                                </viz.data:measures>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem2" uid="valueAxis" type="Measure" values="Duplicate Count"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem3" uid="categoryAxis" type="Dimension" values="Tax Number"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                </VBox>
+
+            </FlexBox>
+
+            <!-- DETAILS TABLE -->
+            <VBox id="_IDGenVBox3" width="100%" renderType="Bare" class="sapUiTinyMargin auditChartCard">
+
+                
+                <smartTable:SmartTable
+                    id="_IDGenSmartTable"
+                    entitySet="DuplicateTaxVenderDetailSet"
+                    tableType="Table"
+                    header="Duplicate Vendor Tax Number Details"
+                    showRowCount="true"
+                    enableExport="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    persistencyKey="DupVenTaxNum"
+                    enableAutoBinding="true"
+                    initiallyVisibleFields="Vendor,VendorName,Country,PostalCode,Region,Partner,TaxType,TaxNumber,DupCount,Remark"
+                    initialise="onSmartTableInit"
+                    beforeRebindTable="onBeforeRebindTable">
+
+                </smartTable:SmartTable>
+
+            </VBox>
+
+        </content>
+    </Page>
+</mvc:View>

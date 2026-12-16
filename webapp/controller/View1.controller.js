@@ -2891,6 +2891,13 @@ sap.ui.define([
                     categoryText: "P2P",
                     description: "Displays purchase order, goods receipt and invoice matching details.",
                     route: "threwaymatchrep"
+                },
+                {
+                    id: "RPT003",
+                    name: "Duplicate Vendor Tax Numbers",
+                    categoryText: "P2P",
+                    description: "Identifies vendors with duplicate tax registration numbers to help detect duplicate vendor records and potential vendor master data inconsistencies.",
+                    route: "dupVenTaxrep"
                 }
             ];
 

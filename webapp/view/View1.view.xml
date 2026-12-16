@@ -2502,7 +2502,7 @@
                                                         class="sapUiTinyMarginEnd"/>
                                             <!-- <NumericContent value="{rptViewModel>/total}" valueColor="Neutral"
                                                             withMargin="false"/> -->
-                                                <NumericContent value="2" valueColor="Neutral"
+                                                <NumericContent value="3" valueColor="Neutral"
                                                             withMargin="false"/>
                                         </HBox>
                                     </TileContent>

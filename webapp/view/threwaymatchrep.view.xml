@@ -11,11 +11,11 @@
     xmlns:table="sap.ui.table"
     height="100%">
 
-    <Page title="3-Way Match Report" enableScrolling="true">
+    <Page id="_IDGenPage1" title="3-Way Match Report" enableScrolling="true">
         <content>
 
             <!-- FILTER BAR -->
-            <fb:FilterBar
+            <fb:FilterBar id="_IDGenFilterBar1"
                 useToolbar="false"
                 showGoOnFB="true"
                 showFilterConfiguration="false"
@@ -24,7 +24,7 @@
 
                 <fb:filterGroupItems>
 
-                    <fb:FilterGroupItem groupName="G1" name="CompanyCode" label="Company Code" visibleInFilterBar="true">
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem5" groupName="G1" name="CompanyCode" label="Company Code" visibleInFilterBar="true">
                         <fb:control>
                             <Input id="inpCompanyCode"
                                 placeholder="Select Company Code"
@@ -33,15 +33,15 @@
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem groupName="G1" name="System" label="System" visibleInFilterBar="true">
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem6" groupName="G1" name="System" label="System" visibleInFilterBar="true">
                         <fb:control>
                             <Select id="selSystem" selectedKey="SHD">
-                                <core:Item key="SHD" text="SHD"/>
+                                <core:Item id="_IDGenItem5" key="SHD" text="SHD"/>
                             </Select>
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem groupName="G1" name="PONumber" label="PO Number" visibleInFilterBar="true">
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem7" groupName="G1" name="PONumber" label="PO Number" visibleInFilterBar="true">
                         <fb:control>
                             <Input id="inpPoNumber"
                                 placeholder="Select PO Number"
@@ -50,7 +50,7 @@
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem groupName="G1" name="Material" label="Material" visibleInFilterBar="true">
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem8" groupName="G1" name="Material" label="Material" visibleInFilterBar="true">
                         <fb:control>
                             <Input id="inpMaterial"
                                 placeholder="Select Material"
@@ -59,7 +59,7 @@
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem groupName="G1" name="Supplier" label="Supplier" visibleInFilterBar="true">
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem9" groupName="G1" name="Supplier" label="Supplier" visibleInFilterBar="true">
                         <fb:control>
                             <Input id="inpSupplier"
                                 placeholder="Select Supplier"
@@ -72,7 +72,7 @@
             </fb:FilterBar>
 
             <!-- KPI TILES -->
-            <FlexBox
+            <FlexBox id="_IDGenFlexBox2"
                 width="100%"
                 direction="Row"
                 wrap="Wrap"
@@ -81,45 +81,45 @@
                 class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
 
                 <GenericTile id="totalPOItemsTile" header="Total PO Items" frameType="OneByHalf" class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus icon="sap-icon://list" state="Information" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGenTileContent4">
+                        <HBox id="_IDGenHBox4" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus4" icon="sap-icon://list" state="Information" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="totalPOItemsValue" value="{kpiModel>/TotalItems}" valueColor="Neutral" withMargin="false"/>
                         </HBox>
                     </TileContent>
                 </GenericTile>
 
                 <GenericTile id="fullyMatchedTile" header="Fully Matched" frameType="OneByHalf" class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus icon="sap-icon://accept" state="Success" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGenTileContent5">
+                        <HBox id="_IDGenHBox5" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus5" icon="sap-icon://accept" state="Success" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="fullyMatchedValue" value="{kpiModel>/MatchedItems}" valueColor="Good" withMargin="false"/>
                         </HBox>
                     </TileContent>
                 </GenericTile>
 
                 <GenericTile id="pendingMatchTile" header="Pending Match" frameType="OneByHalf" class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus icon="sap-icon://pending" state="Warning" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGenTileContent6">
+                        <HBox id="_IDGenHBox6" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus6" icon="sap-icon://pending" state="Warning" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="pendingMatchValue" value="{kpiModel>/PendingItems}" valueColor="Critical" withMargin="false"/>
                         </HBox>
                     </TileContent>
                 </GenericTile>
 
                 <GenericTile id="exceptionsTile" header="Exceptions" frameType="OneByHalf" class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus icon="sap-icon://alert" state="Error" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGenTileContent7">
+                        <HBox id="_IDGenHBox7" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus7" icon="sap-icon://alert" state="Error" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="exceptionsValue" value="{kpiModel>/ExceptionItems}" valueColor="Error" withMargin="false"/>
                         </HBox>
                     </TileContent>
                 </GenericTile>
 
                 <GenericTile id="blockedInvoicesTile" header="Blocked Invoices" frameType="OneByHalf" class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus icon="sap-icon://status-negative" state="Error" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGenTileContent8">
+                        <HBox id="_IDGenHBox8" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus8" icon="sap-icon://status-negative" state="Error" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="blockedInvoicesValue" value="{kpiModel>/BlockedValue}" valueColor="Error" withMargin="false"/>
                         </HBox>
                     </TileContent>
@@ -135,41 +135,41 @@
 
                     <viz:VizFrame id="poMatchChart" vizType="donut" width="570px" height="220px">
                         <viz:dataset>
-                            <viz.data:FlattenedDataset data="{poMatchModel>/items}">
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset3" data="{poMatchModel>/items}">
                                 <viz.data:dimensions>
-                                    <viz.data:DimensionDefinition name="Status" value="{poMatchModel>label}"/>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition2" name="Status" value="{poMatchModel>label}"/>
                                 </viz.data:dimensions>
                                 <viz.data:measures>
-                                    <viz.data:MeasureDefinition name="PO Items" value="{poMatchModel>count}"/>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition2" name="PO Items" value="{poMatchModel>count}"/>
                                 </viz.data:measures>
                             </viz.data:FlattenedDataset>
                         </viz:dataset>
                         <viz:feeds>
-                            <viz.feeds:FeedItem uid="size" type="Measure" values="PO Items"/>
-                            <viz.feeds:FeedItem uid="color" type="Dimension" values="Status"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem4" uid="size" type="Measure" values="PO Items"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem5" uid="color" type="Dimension" values="Status"/>
                         </viz:feeds>
                     </viz:VizFrame>
                 </VBox>
 
-                <VBox renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
-                    <Title text="Exception Value by Reason" level="H4" class="auditChartTitle"/>
+                <VBox id="_IDGenVBox4" renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+                    <Title id="_IDGenTitle2" text="Exception Value by Reason" level="H4" class="auditChartTitle"/>
 
                     <viz:VizFrame id="ThreeWayExceptionChart" vizType="bar"
                         width="100%" height="220px"
                         uiConfig="{applicationSet:'fiori'}">
                         <viz:dataset>
-                            <viz.data:FlattenedDataset data="{exceptionReasonModel>/items}">
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset4" data="{exceptionReasonModel>/items}">
                                 <viz.data:dimensions>
-                                    <viz.data:DimensionDefinition name="Reason" value="{exceptionReasonModel>reason}"/>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition3" name="Reason" value="{exceptionReasonModel>reason}"/>
                                 </viz.data:dimensions>
                                 <viz.data:measures>
-                                    <viz.data:MeasureDefinition name="Exception Value" value="{exceptionReasonModel>value}"/>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition3" name="Exception Value" value="{exceptionReasonModel>value}"/>
                                 </viz.data:measures>
                             </viz.data:FlattenedDataset>
                         </viz:dataset>
                         <viz:feeds>
-                            <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Exception Value"/>
-                            <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Reason"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem6" uid="valueAxis" type="Measure" values="Exception Value"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem7" uid="categoryAxis" type="Dimension" values="Reason"/>
                         </viz:feeds>
                     </viz:VizFrame>
                 </VBox>
@@ -177,7 +177,7 @@
             </FlexBox>
 
             <!-- DETAILS TABLE (SmartTable + sap.ui.table.Table, multi-select) -->
-            <VBox width="100%" renderType="Bare" class="sapUiTinyMargin auditChartCard">
+            <VBox id="_IDGenVBox5" width="100%" renderType="Bare" class="sapUiTinyMargin auditChartCard">
 
                 <smartTable:SmartTable
                     id="matchSmartTable"
@@ -197,8 +197,8 @@
                     dataReceived="onDataReceived">
 
                     <smartTable:customToolbar>
-                        <OverflowToolbar design="Transparent">
-                            <ToolbarSpacer/>
+                        <OverflowToolbar id="_IDGenOverflowToolbar" design="Transparent">
+                            <ToolbarSpacer id="_IDGenToolbarSpacer1"/>
                             <Button id="btnViewPO" text="View PO" type="Transparent" enabled="false" press="onViewPO"/>
                             <Button id="btnViewGR" text="View GR" type="Transparent" enabled="false" press="onViewGR"/>
                             <Button id="btnViewInvoice" text="View Invoice" type="Transparent" enabled="false" press="onViewInvoice"/>
@@ -228,11 +228,11 @@
                             </table:customData>
 
                             <table:label>
-                                <Label text="PO Number"/>
+                                <Label id="_IDGenLabel1" text="PO Number"/>
                             </table:label>
 
                             <table:template>
-                                <Link
+                                <Link id="_IDGenLink1"
                                     text="{PoNumber}"
                                     wrapping="false"
                                     press="onPoNumberPress"/>
