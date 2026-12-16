@@ -90,8 +90,8 @@
                 class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
 
                 <GenericTile id="_IDGenGenericTile" header="Total Vendors" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressTotVenTile">
-                    <TileContent id="_IDGenTileContent">
-                        <HBox id="_IDGenHBox" alignItems="Center">
+                    <TileContent id="_IDGeleContent">
+                        <HBox id="_IDGBox" alignItems="Center">
                             <ObjectStatus id="_IDGenObjectStatus" icon="sap-icon://list" state="Information" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="_IDGenNumericContent" value="{VenDisModel>/TotalVendors}" valueColor="Neutral" withMargin="false"/>
                         </HBox>
@@ -99,27 +99,27 @@
                 </GenericTile>
 
                 <GenericTile id="_IDGenGenericTile1" header="Vendors With Duplicate Tax Numbers" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressVenWithDupTaxNumTile">
-                    <TileContent id="_IDGenTileContent1">
-                        <HBox id="_IDGenHBox1" alignItems="Center">
-                            <ObjectStatus id="_IDGenObjectStatus1" icon="sap-icon://accept" state="Success" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGeContent1">
+                        <HBox id="_IDGeBox1" alignItems="Center">
+                            <ObjectStatus id="_IDGejectStatus1" icon="sap-icon://accept" state="Success" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="_IDGenNumericContent1" value="{VenDisModel>/DupVendors}" valueColor="Good" withMargin="false"/>
                         </HBox>
                     </TileContent>
                 </GenericTile>
 
                 <GenericTile id="_IDGenGenericTile2" header="Duplicate Tax Numbers" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressDuptaxNumTile">
-                    <TileContent id="_IDGenTileContent2">
-                        <HBox id="_IDGenHBox2" alignItems="Center">
-                            <ObjectStatus id="_IDGenObjectStatus2" icon="sap-icon://pending" state="Warning" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGenTiltent2">
+                        <HBox id="_IDGeBox2" alignItems="Center">
+                            <ObjectStatus id="_IDGenectStatus2" icon="sap-icon://pending" state="Warning" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="_IDGenNumericContent2" value="{VenDisModel>/DupTaxNumbers}" valueColor="Critical" withMargin="false"/>
                         </HBox>
                     </TileContent>
                 </GenericTile>
 
                 <GenericTile id="_IDGenGenericTile3" header="Max vendors for a single tax number" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressMaxVenSInTaxTile">
-                    <TileContent id="_IDGenTileContent3">
-                        <HBox id="_IDGenHBox3" alignItems="Center">
-                            <ObjectStatus id="_IDGenObjectStatus3" icon="sap-icon://alert" state="Error" class="sapUiTinyMarginEnd"/>
+                    <TileContent id="_IDGenTilntent3">
+                        <HBox id="_IDGHBox3" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjecatus3" icon="sap-icon://alert" state="Error" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="_IDGenNumericContent3" value="{VenDisModel>/MaxVendors}" valueColor="Error" withMargin="false"/>
                         </HBox>
                     </TileContent>
@@ -131,23 +131,23 @@
                 renderType="Bare"
                 class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
 
-                <VBox id="_IDGenVBox1" renderType="Bare" class="auditChartCard poMatchCard" width="600px">
-                    <Title id="_IDGenTitle" text="Vendor Distribution" level="H4" class="auditChartTitle"/>
+                <VBox id="_IDGBox1" renderType="Bare" class="auditChartCard poMatchCard" width="600px">
+                    <Title id="_IDGetle" text="Vendor Distribution" level="H4" class="auditChartTitle"/>
 
                     <viz:VizFrame id="VenDisVizFrame" vizType="donut" width="570px" height="220px" selectData="onVendorDistributionSelect">
                         <viz:dataset>
-                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset" data="{VenDisModel>/items}">
+                            <viz.data:FlattenedDataset id="_IDGenFlatedDataset" data="{VenDisModel>/items}">
                                 <viz.data:dimensions>
-                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition" name="Vendors" value="{VenDisModel>VendorType}"/>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensfinition" name="Vendors" value="{VenDisModel>VendorType}"/>
                                 </viz.data:dimensions>
                                 <viz.data:measures>
-                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition" name="DupTaxNumbers" value="{VenDisModel>VendorCount}"/>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasDefinition" name="DupTaxNumbers" value="{VenDisModel>VendorCount}"/>
                                 </viz.data:measures>
                             </viz.data:FlattenedDataset>
                         </viz:dataset>
                         <viz:feeds>
-                            <viz.feeds:FeedItem id="_IDGenFeedItem" uid="size" type="Measure" values="DupTaxNumbers"/>
-                            <viz.feeds:FeedItem id="_IDGenFeedItem1" uid="color" type="Dimension" values="Vendors"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItm" uid="size" type="Measure" values="DupTaxNumbers"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedIem1" uid="color" type="Dimension" values="Vendors"/>
                         </viz:feeds>
                     </viz:VizFrame>
                 </VBox>
@@ -161,18 +161,18 @@
                         height="220px"
                         selectData="onTop5TaxNumberSelect">
                         <viz:dataset>
-                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset1" data="{top5countModel>/items}">
+                            <viz.data:FlattenedDataset id="_IDGenFlatDataset1" data="{top5countModel>/items}">
                                 <viz.data:dimensions>
-                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition1" name="Tax Number" value="{top5countModel>TaxNumber}"/>
+                                    <viz.data:DimensionDefinition id="_IDGenDimeefinition1" name="Tax Number" value="{top5countModel>TaxNumber}"/>
                                 </viz.data:dimensions>
                                 <viz.data:measures>
-                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition1" name="Duplicate Count" value="{top5countModel>DupCount}"/>
+                                    <viz.data:MeasureDefinition id="_IDGenMeefinition1" name="Duplicate Count" value="{top5countModel>DupCount}"/>
                                 </viz.data:measures>
                             </viz.data:FlattenedDataset>
                         </viz:dataset>
                         <viz:feeds>
-                            <viz.feeds:FeedItem id="_IDGenFeedItem2" uid="valueAxis" type="Measure" values="Duplicate Count"/>
-                            <viz.feeds:FeedItem id="_IDGenFeedItem3" uid="categoryAxis" type="Dimension" values="Tax Number"/>
+                            <viz.feeds:FeedItem id="_IDGenFItem2" uid="valueAxis" type="Measure" values="Duplicate Count"/>
+                            <viz.feeds:FeedItem id="_IDGendItem3" uid="categoryAxis" type="Dimension" values="Tax Number"/>
                         </viz:feeds>
                     </viz:VizFrame>
                 </VBox>
@@ -180,7 +180,7 @@
             </FlexBox>
 
             <!-- DETAILS TABLE -->
-            <VBox id="_IDGenVBox3" width="100%" renderType="Bare" class="sapUiTinyMargin auditChartCard">
+            <VBox id="_IDGenVox3" width="100%" renderType="Bare" class="sapUiTinyMargin auditChartCard">
 
                 
                 <smartTable:SmartTable

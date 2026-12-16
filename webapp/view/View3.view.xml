@@ -130,33 +130,33 @@
                                     </HBox>
                                 </VBox>
 
-                                <VBox id="_IDGenVBox4" items="{v3>/info/col2}" class="sapUiSmallMarginEnd">
+                                <VBox id="_IDGBox4" items="{v3>/info/col2}" class="sapUiSmallMarginEnd">
                                     <HBox id="_IDGenHBox3" class="sapUiTinyMarginBottom">
                                         <Label id="_IDGenLabel11" text="{v3>label}" width="11rem"/>
                                         <Text id="_IDGenText38" text="{v3>value}"/>
                                     </HBox>
                                 </VBox>
 
-                                <HBox id="_IDGenHBox4" alignItems="Start">
-                                    <HBox id="_IDGenHBox5" alignItems="Start" class="sapUiSmallMarginEnd">
+                                <HBox id="_IDGenHx4" alignItems="Start">
+                                    <HBox id="_IDGeBox5" alignItems="Start" class="sapUiSmallMarginEnd">
                                         <core:Icon id="_IDGenIcon" src="sap-icon://product" color="#0a6ed1" class="sapUiTinyMarginEnd"/>
-                                        <VBox id="_IDGenVBox5">
+                                        <VBox id="_IDGVBox5">
                                             <Label id="_IDGenLabel12" text="Current License" design="Bold"/>
-                                            <ObjectStatus id="_IDGenObjectStatus4" text="{v3>/info/col3/0/value}" state="Information"/>
+                                            <ObjectStatus id="_IDGenjectStatus4" text="{v3>/info/col3/0/value}" state="Information"/>
                                         </VBox>
                                     </HBox>
-                                    <HBox id="_IDGenHBox6" alignItems="Start" class="sapUiSmallMarginEnd">
+                                    <HBox id="_IDGHBox6" alignItems="Start" class="sapUiSmallMarginEnd">
                                         <core:Icon id="_IDGenIcon1" src="sap-icon://appointment-2" color="#0a6ed1" class="sapUiTinyMarginEnd"/>
                                         <VBox id="_IDGenVBox6">
                                             <Label id="_IDGenLabel13" text="Access Review" design="Bold"/>
-                                            <ObjectStatus id="_IDGenObjectStatus5" text="{v3>/info/col3/1/value}" state="Warning"/>
+                                            <ObjectStatus id="_IDGejectStatus5" text="{v3>/info/col3/1/value}" state="Warning"/>
                                         </VBox>
                                     </HBox>
-                                    <HBox id="_IDGenHBox7" alignItems="Start">
+                                    <HBox id="_IDGeHBox7" alignItems="Start">
                                         <core:Icon id="_IDGenIcon2" src="sap-icon://shield" color="#0a6ed1" class="sapUiTinyMarginEnd"/>
                                         <VBox id="_IDGenVBox7">
                                             <Label id="_IDGenLabel14" text="Overall Assurance" design="Bold"/>
-                                            <ObjectStatus id="_IDGenObjectStatus6" text="{v3>/info/col3/2/value}" state="Warning"/>
+                                            <ObjectStatus id="_IDGenObjeStatus6" text="{v3>/info/col3/2/value}" state="Warning"/>
                                         </VBox>
                                     </HBox>
                                 </HBox>
@@ -187,12 +187,12 @@
                              justifyContent="Start" alignItems="Start" class="auditBoldTiles">
                         <GenericTile id="roleTileAssigned" header="Assigned Roles" frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="_IDGenTileContent">
-                                <ObjectStatus id="_IDGenObjectStatus7" icon="sap-icon://group" text="{= ${v3>/tiles/assigned} || '0' }" state="Information" class="cmTileStatus"/>
+                                <ObjectStatus id="_IDGenObjStatus7" icon="sap-icon://group" text="{= ${v3>/tiles/assigned} || '0' }" state="Information" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>
                         <GenericTile id="roleTileSingle" header="Single Roles" frameType="OneByHalf" class="sapUiTinyMargin">
                             <TileContent id="_IDGenTileContent1">
-                                <ObjectStatus id="_IDGenObjectStatus8" icon="sap-icon://role" text="{= ${v3>/tiles/single} || '0' }" state="Information" class="cmTileStatus"/>
+                                <ObjectStatus id="_IDGenObjeStatus8" icon="sap-icon://role" text="{= ${v3>/tiles/single} || '0' }" state="Information" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>
                         <GenericTile id="roleTileComposite" header="Composite Roles" frameType="OneByHalf" class="sapUiTinyMargin">
@@ -206,12 +206,12 @@
                             </TileContent>
                         </GenericTile>
                         <GenericTile id="roleTileCritical" header="Critical Authorizations" frameType="OneByHalf" class="sapUiTinyMargin">
-                            <TileContent id="_IDGenTileContent4">
+                            <TileContent id="_IDGenTContent4">
                                 <ObjectStatus id="_IDGenObjectStatus11" icon="sap-icon://org-chart" text="{= ${v3>/tiles/critical} || '0' }" state="Error" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>
                         <GenericTile id="roleTileJustification" header="Access Justification" frameType="OneByHalf" class="sapUiTinyMargin">
-                            <TileContent id="_IDGenTileContent5">
+                            <TileContent id="_IDGenTContent5">
                                 <ObjectStatus id="_IDGenObjectStatus12" icon="sap-icon://accept" text="{= ${v3>/tiles/justification} || '0' }" state="Success" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>
@@ -223,7 +223,7 @@
                         <VBox id="assignedRolesCard" height="18rem" class="cmCard sapUiTinyMarginEnd">
                             <layoutData><FlexItemData id="_IDGenFlexItemData4" growFactor="1" baseSize="0" minWidth="320px"/></layoutData>
                             <VBox id="_IDGenVBox8" class="sapUiTinyMargin">
-                                <HBox id="_IDGenHBox8" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
+                                <HBox id="_IDHBox8" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginBottom">
                                     <Title id="assignedRolesTitle" text="{v3>/rolesTitle}" level="H5" class="cmCardTitle"/>
                                     <Link id="assignedRolesViewAll" text="{v3>/rolesViewAll}"
                                           visible="{= !!${v3>/rolesViewAll} }" press="onViewAllRoles"/>
@@ -401,17 +401,17 @@
                     <FlexBox id="sodRiskKpiTiles" width="100%" direction="Row" wrap="Wrap"
                              justifyContent="Start" alignItems="Start" class="auditBoldTiles">
                         <GenericTile id="sodRiskTileConflicts" header="SoD Conflicts" frameType="OneByHalf" class="sapUiTinyMargin">
-                            <TileContent id="_IDGenTileContent6">
+                            <TileContent id="_IDGenContent6">
                                 <ObjectStatus id="_IDGenObjectStatus15" icon="sap-icon://shield" text="3" state="Error" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>
                         <GenericTile id="sodRiskTileHigh" header="High Risk" frameType="OneByHalf" class="sapUiTinyMargin">
-                            <TileContent id="_IDGenTileContent7">
+                            <TileContent id="_IDGenTileCon7">
                                 <ObjectStatus id="_IDGenObjectStatus16" icon="sap-icon://alert" text="2" state="Error" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>
                         <GenericTile id="sodRiskTileMedium" header="Medium Risk" frameType="OneByHalf" class="sapUiTinyMargin">
-                            <TileContent id="_IDGenTileContent8">
+                            <TileContent id="_IDGenTileCon">
                                 <ObjectStatus id="_IDGenObjectStatus17" icon="sap-icon://dimension" text="1" state="Warning" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>

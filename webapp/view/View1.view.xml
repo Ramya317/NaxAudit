@@ -2405,20 +2405,20 @@
                         <VBox id="rptSideWrap" renderType="Bare" class="rptSideWrap">
                             <tnt:SideNavigation id="rptSideNav" selectedKey="AllReports"
                                                 expanded="true" itemSelect="onNavReportItemSelected">
-                                <tnt:NavigationList>
-                                    <tnt:NavigationListItem key="AllReports" text="All Reports"
+                                <tnt:NavigationList id="_IDGenNavigationList1">
+                                    <tnt:NavigationListItem id="_IDGenNavigationListItem" key="AllReports" text="All Reports"
                                                             icon="sap-icon://list"/>
-                                    <tnt:NavigationListItem key="ReportsTypes" text="Report Types"
+                                    <tnt:NavigationListItem id="_IDGenNavigationListItem1" key="ReportsTypes" text="Report Types"
                                                             icon="sap-icon://folder-blank" expanded="true">
-                                        <tnt:NavigationListItem key="ExecutiveReports" text="Executive Reports"/>
-                                        <tnt:NavigationListItem key="ITGCCompliance" text="ITGC / Compliance"/>
-                                        <tnt:NavigationListItem key="AccessSOD" text="Access &amp; SoD"/>
-                                        <tnt:NavigationListItem key="LicenseFUE" text="License &amp; FUE"/>
-                                        <tnt:NavigationListItem key="Remediation" text="Remediation"/>
-                                        <tnt:NavigationListItem key="AuditReports" text="Audit Reports"/>
-                                        <tnt:NavigationListItem key="RiskReports" text="Risk Reports"/>
-                                        <tnt:NavigationListItem key="OperationsUsage" text="Operations &amp; Usage"/>
-                                        <tnt:NavigationListItem key="CustomReports" text="Custom Reports"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem2" key="ExecutiveReports" text="Executive Reports"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem3" key="ITGCCompliance" text="ITGC / Compliance"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem4" key="AccessSOD" text="Access &amp; SoD"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem5" key="LicenseFUE" text="License &amp; FUE"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem6" key="Remediation" text="Remediation"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem7" key="AuditReports" text="Audit Reports"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem8" key="RiskReports" text="Risk Reports"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem9" key="OperationsUsage" text="Operations &amp; Usage"/>
+                                        <tnt:NavigationListItem id="_IDGenNavigationListItem10" key="CustomReports" text="Custom Reports"/>
                                     </tnt:NavigationListItem>
                                 </tnt:NavigationList>
                             </tnt:SideNavigation>
@@ -2436,11 +2436,11 @@
                                     <Text id="rptSectionDesc" text="{rptViewModel>/description}"/>
                                 </VBox>
                                 <HBox id="rptActions" alignItems="Center">
-                                    <Button icon="sap-icon://download" type="Transparent" tooltip="Download"
+                                    <Button id="_IDGenButton3" icon="sap-icon://download" type="Transparent" tooltip="Download"
                                             press="onDownloadReport"/>
-                                    <Button icon="sap-icon://appointment-2" type="Transparent" tooltip="Schedule"/>
-                                    <Button icon="sap-icon://favorite" type="Transparent" tooltip="Favorites"/>
-                                    <Button icon="sap-icon://action-settings" type="Transparent" tooltip="Settings"/>
+                                    <Button id="_IDGenButton4" icon="sap-icon://appointment-2" type="Transparent" tooltip="Schedule"/>
+                                    <Button id="_IDGenButton5" icon="sap-icon://favorite" type="Transparent" tooltip="Favorites"/>
+                                    <Button id="_IDGenButton6" icon="sap-icon://action-settings" type="Transparent" tooltip="Settings"/>
                                 </HBox>
                             </FlexBox>
 
@@ -2454,7 +2454,7 @@
                                                             label="System" visibleInFilterBar="true">
                                             <fb:control>
                                                 <Select id="rptSelSystem" selectedKey="shd">
-                                                    <core:Item key="shd" text="SHD"/>
+                                                    <core:Item id="_IDGenItem6" key="shd" text="SHD"/>
                                                 </Select>
                                             </fb:control>
                                         </fb:FilterGroupItem>
@@ -2463,14 +2463,14 @@
                                                             label="Domain" visibleInFilterBar="true">
                                             <fb:control>
                                                 <Select id="rptSelDomain" selectedKey="All">
-                                                    <core:Item key="All" text="All"/>
-                                                    <core:Item key="Access Management" text="Access Management"/>
-                                                    <core:Item key="Change Management" text="Change Management"/>
-                                                    <core:Item key="Segregation of Duties" text="Segregation of Duties"/>
-                                                    <core:Item key="IT Operations" text="IT Operations"/>
-                                                    <core:Item key="System Configuration" text="System Configuration"/>
-                                                    <core:Item key="Licensing" text="Licensing"/>
-                                                    <core:Item key="Audit &amp; Risk" text="Audit &amp; Risk"/>
+                                                    <core:Item id="_IDGenItem7" key="All" text="All"/>
+                                                    <core:Item id="_IDGenItem8" key="Access Management" text="Access Management"/>
+                                                    <core:Item id="_IDGenItem9" key="Change Management" text="Change Management"/>
+                                                    <core:Item id="_IDGenItem10" key="Segregation of Duties" text="Segregation of Duties"/>
+                                                    <core:Item id="_IDGenItem11" key="IT Operations" text="IT Operations"/>
+                                                    <core:Item id="_IDGenItem12" key="System Configuration" text="System Configuration"/>
+                                                    <core:Item id="_IDGenItem13" key="Licensing" text="Licensing"/>
+                                                    <core:Item id="_IDGenItem14" key="Audit &amp; Risk" text="Audit &amp; Risk"/>
                                                 </Select>
                                             </fb:control>
                                         </fb:FilterGroupItem>
@@ -2479,10 +2479,10 @@
                                                             label="Format" visibleInFilterBar="true">
                                             <fb:control>
                                                 <Select id="rptSelFormat" selectedKey="All">
-                                                    <core:Item key="All" text="All"/>
-                                                    <core:Item key="PDF" text="PDF"/>
-                                                    <core:Item key="Excel" text="Excel"/>
-                                                    <core:Item key="CSV" text="CSV"/>
+                                                    <core:Item id="_IDGenItem15" key="All" text="All"/>
+                                                    <core:Item id="_IDGenItem16" key="PDF" text="PDF"/>
+                                                    <core:Item id="_IDGenItem17" key="Excel" text="Excel"/>
+                                                    <core:Item id="_IDGenItem18" key="CSV" text="CSV"/>
                                                 </Select>
                                             </fb:control>
                                         </fb:FilterGroupItem>
@@ -2496,13 +2496,13 @@
 
                                 <GenericTile id="rptTileTotal" header="Total Reports"
                                             frameType="OneByHalf" class="sapUiTinyMargin">
-                                    <TileContent>
-                                        <HBox alignItems="Center">
-                                            <ObjectStatus icon="sap-icon://document-text" state="Information"
+                                    <TileContent id="_IDGenTileContent12">
+                                        <HBox id="_IDGenHBox12" alignItems="Center">
+                                            <ObjectStatus id="_IDGenObjectStatus23" icon="sap-icon://document-text" state="Information"
                                                         class="sapUiTinyMarginEnd"/>
                                             <!-- <NumericContent value="{rptViewModel>/total}" valueColor="Neutral"
                                                             withMargin="false"/> -->
-                                                <NumericContent value="3" valueColor="Neutral"
+                                                <NumericContent id="_IDGenNumericContent4" value="3" valueColor="Neutral"
                                                             withMargin="false"/>
                                         </HBox>
                                     </TileContent>
@@ -2510,11 +2510,11 @@
 
                                 <GenericTile id="rptTileScheduled" header="Scheduled Reports"
                                             frameType="OneByHalf" class="sapUiTinyMargin">
-                                    <TileContent>
-                                        <HBox alignItems="Center">
-                                            <ObjectStatus icon="sap-icon://accept" state="Success"
+                                    <TileContent id="_IDGenTileContent13">
+                                        <HBox id="_IDGenHBox13" alignItems="Center">
+                                            <ObjectStatus id="_IDGenObjectStatus24" icon="sap-icon://accept" state="Success"
                                                         class="sapUiTinyMarginEnd"/>
-                                            <NumericContent value="{rptViewModel>/scheduled}" valueColor="Good"
+                                            <NumericContent id="_IDGenNumericContent5" value="{rptViewModel>/scheduled}" valueColor="Good"
                                                             withMargin="false"/>
                                         </HBox>
                                     </TileContent>
@@ -2526,73 +2526,73 @@
                                     visible="{rptViewModel>/isAll}">
 
                                 <VBox id="rptCatCard" renderType="Bare" class="rptCard rptChartCard">
-                                    <Title text="Reports by Category" level="H5" titleStyle="H6"
+                                    <Title id="_IDGenTitle3" text="Reports by Category" level="H5" titleStyle="H6"
                                         class="cmCardTitle"/>
                                     <viz:VizFrame id="rptCategoryChart" vizType="donut"
                                                 width="100%" height="260px" >
                                         <viz:dataset>
-                                            <viz.data:FlattenedDataset data="{reportCategoryModel>/items}">
+                                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset2" data="{reportCategoryModel>/items}">
                                                 <viz.data:dimensions>
-                                                    <viz.data:DimensionDefinition name="Category"
+                                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition4" name="Category"
                                                         value="{reportCategoryModel>category}"/>
                                                 </viz.data:dimensions>
                                                 <viz.data:measures>
-                                                    <viz.data:MeasureDefinition name="Reports"
+                                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition4" name="Reports"
                                                         value="{reportCategoryModel>value}"/>
                                                 </viz.data:measures>
                                             </viz.data:FlattenedDataset>
                                         </viz:dataset>
                                         <viz:feeds>
-                                            <viz.feeds:FeedItem uid="size" type="Measure" values="Reports"/>
-                                            <viz.feeds:FeedItem uid="color" type="Dimension" values="Category"/>
+                                            <viz.feeds:FeedItem id="_IDGenFeedItem8" uid="size" type="Measure" values="Reports"/>
+                                            <viz.feeds:FeedItem id="_IDGenFeedItem9" uid="color" type="Dimension" values="Category"/>
                                         </viz:feeds>
                                     </viz:VizFrame>
                                 </VBox>
 
                                 <VBox id="rptTrendCard" renderType="Bare" class="rptCard rptChartCard">
-                                    <Title text="Report Trend (Last 6 Months)" level="H5" titleStyle="H6"
+                                    <Title id="_IDGenTitle4" text="Report Trend (Last 6 Months)" level="H5" titleStyle="H6"
                                         class="cmCardTitle"/>
                                     <viz:VizFrame id="rptTrendChart" vizType="line"
                                                 width="100%" height="260px" uiConfig="{applicationSet:'fiori'}">
                                         <viz:dataset>
-                                            <viz.data:FlattenedDataset data="{reportTrendModel>/items}">
+                                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset5" data="{reportTrendModel>/items}">
                                                 <viz.data:dimensions>
-                                                    <viz.data:DimensionDefinition name="Month"
+                                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition5" name="Month"
                                                         value="{reportTrendModel>month}"/>
                                                 </viz.data:dimensions>
                                                 <viz.data:measures>
-                                                    <viz.data:MeasureDefinition name="Reports Generated"
+                                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition5" name="Reports Generated"
                                                         value="{reportTrendModel>value}"/>
                                                 </viz.data:measures>
                                             </viz.data:FlattenedDataset>
                                         </viz:dataset>
                                         <viz:feeds>
-                                            <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Reports Generated"/>
-                                            <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Month"/>
+                                            <viz.feeds:FeedItem id="_IDGenFeedItem10" uid="valueAxis" type="Measure" values="Reports Generated"/>
+                                            <viz.feeds:FeedItem id="_IDGenFeedItem11" uid="categoryAxis" type="Dimension" values="Month"/>
                                         </viz:feeds>
                                     </viz:VizFrame>
                                 </VBox>
 
                                 <VBox id="rptCompCard" renderType="Bare" class="rptCard rptChartCard">
-                                    <Title text="Compliance Coverage by Domain" level="H5" titleStyle="H6"
+                                    <Title id="_IDGenTitle5" text="Compliance Coverage by Domain" level="H5" titleStyle="H6"
                                         class="cmCardTitle"/>
                                     <viz:VizFrame id="rptComplianceChart" vizType="bar"
                                                 width="100%" height="260px" uiConfig="{applicationSet:'fiori'}">
                                         <viz:dataset>
-                                            <viz.data:FlattenedDataset data="{reportComplianceModel>/items}">
+                                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset6" data="{reportComplianceModel>/items}">
                                                 <viz.data:dimensions>
-                                                    <viz.data:DimensionDefinition name="Domain"
+                                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition6" name="Domain"
                                                         value="{reportComplianceModel>domain}"/>
                                                 </viz.data:dimensions>
                                                 <viz.data:measures>
-                                                    <viz.data:MeasureDefinition name="Coverage"
+                                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition6" name="Coverage"
                                                         value="{reportComplianceModel>value}"/>
                                                 </viz.data:measures>
                                             </viz.data:FlattenedDataset>
                                         </viz:dataset>
                                         <viz:feeds>
-                                            <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Coverage"/>
-                                            <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Domain"/>
+                                            <viz.feeds:FeedItem id="_IDGenFeedItem12" uid="valueAxis" type="Measure" values="Coverage"/>
+                                            <viz.feeds:FeedItem id="_IDGenFeedItem13" uid="categoryAxis" type="Dimension" values="Domain"/>
                                         </viz:feeds>
                                     </viz:VizFrame>
                                 </VBox>
@@ -2613,16 +2613,16 @@
 
                                     <!-- HEADER TOOLBAR -->
                                     <table:extension>
-                                        <OverflowToolbar>
+                                        <OverflowToolbar id="_IDGenOverflowToolbar1">
                                             <Title
                                                 id="rptTableTitle"
                                                 text="{= 'Available Reports (' + ${reportsModel>/count} + ')' }"
                                                 level="H4"/>
 
-                                        <ToolbarSpacer/>
+                                        <ToolbarSpacer id="_IDGenToolbarSpacer"/>
 
 
-                                            <ToolbarSpacer/>
+                                            <ToolbarSpacer id="_IDGenToolbarSpacer2"/>
 
                                             <SearchField
                                                 id="rptSearch"
@@ -2638,35 +2638,35 @@
                                     <table:columns>
 
                                         <!-- REPORT NAME -->
-                                        <table:Column width="19rem">
-                                            <Label text="Report Name"/>
+                                        <table:Column id="_IDGenColumn" width="19rem">
+                                            <Label id="_IDGenLabel" text="Report Name"/>
                                             <table:template>
-                                                <Link
+                                                <Link id="_IDGenLink"
                                                     text="{reportsModel>name}"
                                                     press="onReportOpen"/>
                                             </table:template>
                                         </table:Column>
 
                                         <!-- CATEGORY -->
-                                        <table:Column width="11rem">
-                                            <Label text="Category"/>
+                                        <table:Column id="_IDGenColumn1" width="11rem">
+                                            <Label id="_IDGenLabel2" text="Category"/>
                                             <table:template>
-                                                <Text text="{reportsModel>categoryText}"/>
+                                                <Text id="_IDGenText" text="{reportsModel>categoryText}"/>
                                             </table:template>
                                         </table:Column>
 
                                         <!-- DESCRIPTION -->
-                                        <table:Column width="10rem">
-                                            <Label text="Description"/>
+                                        <table:Column id="_IDGenColumn2" width="10rem">
+                                            <Label id="_IDGenLabel3" text="Description"/>
                                             <table:template>
-                                                <Text text="{reportsModel>description}"/>
+                                                <Text id="_IDGenText1" text="{reportsModel>description}"/>
                                             </table:template>
                                         </table:Column>
                                     </table:columns>
 
                                     <!-- NO DATA -->
                                     <table:noData>
-                                        <IllustratedMessage
+                                        <IllustratedMessage id="_IDGenIllustratedMessage"
                                             title="No Reports Found"
                                             description="No reports found for the selected filters."/>
                                     </table:noData>
