@@ -164,6 +164,42 @@
             "name": "RouteRiskUsers",
             "pattern": "RiskUsers:?query:",
             "target": "TargetRiskUsers"
+        },
+        {
+            "name": "dupVenTaxrep",
+            "pattern": "dupVenTaxrep",
+            "target": "dupVenTaxrep"
+        },
+        
+        {
+            "name": "TotVenDet",
+            "pattern": "TotVenDet",
+            "target": "TotVenDet"
+        },
+        {
+            "name": "venWithDupTaxNum",
+            "pattern": "venWithDupTaxNum",
+            "target": "venWithDupTaxNum"
+        },
+        {
+            "name": "dupTaxNumDet",
+            "pattern": "dupTaxNumDet",
+            "target": "dupTaxNumDet"
+        },
+        {
+            "name": "maxVenDet",
+            "pattern": "maxVenDet",
+            "target": "maxVenDet"
+        },
+        {
+            "name": "venDisDet",
+            "pattern": "venDisDet/{vendorType}",
+            "target": "venDisDet"
+        },
+        {
+            "name": "top5DupTaxNumDet",
+            "pattern": "top5DupTaxNumDet/{TaxNum}",
+            "target": "top5DupTaxNumDet"
         }
 
       ],
@@ -235,6 +271,48 @@
             "transition": "slide",
             "viewId": "RiskUsers",
             "viewName": "RiskUsers"
+        },
+        "dupVenTaxrep": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "dupVenTaxrep",
+            "viewName": "dupVenTaxrep"
+        },
+        "TotVenDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "TotVenDet",
+            "viewName": "TotVenDet"
+        },
+        "venWithDupTaxNum": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "venWithDupTaxNum",
+            "viewName": "venWithDupTaxNum"
+        },
+        "dupTaxNumDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "dupTaxNumDet",
+            "viewName": "dupTaxNumDet"
+        },
+        "maxVenDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "maxVenDet",
+            "viewName": "maxVenDet"
+        },
+        "venDisDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "venDisDet",
+            "viewName": "venDisDet"
+        },
+        "top5DupTaxNumDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "top5DupTaxNumDet",
+            "viewName": "top5DupTaxNumDet"
         }
       }
     },

@@ -1,0 +1,32 @@
+
+<mvc:View
+    controllerName="naxverity.controller.venWithDupTaxNum"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    height="100%">
+
+    <Page id="_IDGenPage4" enableScrolling="true">
+        <content>
+
+            <smartTable:SmartTable id="_IDGenSmartTable2"
+                entitySet="DuplicateTaxVenderDetailSet"
+                tableType="Table"
+                header="Vendors With Duplicate Tax Numbers"
+                showRowCount="true"
+                enableExport="true"
+                useTablePersonalisation="true"
+                useVariantManagement="false"
+                persistencyKey="venWithDupTaxNum_Total"
+                enableAutoBinding="false"
+                initiallyVisibleFields="Vendor,VendorName,Country,City,PostalCode,Remark"
+                ignoredFields="Region,Partner,TaxType,TaxNumber,DupCount"
+                initialise="onSmartTableInit"
+                beforeRebindTable="onBeforeRebindTable">
+
+            </smartTable:SmartTable>
+
+        </content>
+    </Page>
+
+</mvc:View>

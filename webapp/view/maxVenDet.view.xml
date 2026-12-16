@@ -1,0 +1,32 @@
+
+<mvc:View
+    controllerName="naxverity.controller.maxVenDet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    height="100%">
+
+    <Page id="_IDGenPage6" enableScrolling="true">
+        <content>
+
+            <smartTable:SmartTable id="_IDGenSmartTable4"
+                entitySet="DuplicateTaxVenderDetailSet"
+                tableType="Table"
+                header="Maximum Vendors for a Single Tax Number"
+                showRowCount="true"
+                enableExport="true"
+                useTablePersonalisation="true"
+                useVariantManagement="false"
+                persistencyKey="DupVenTaxNum_Total"
+                enableAutoBinding="false"
+                initiallyVisibleFields="Vendor,VendorName,Country,PostalCode,Partner,TaxType,TaxNumber,DupCount,Remark"
+                ignoredFields=""
+                initialise="onSmartTableInit"
+                beforeRebindTable="onBeforeRebindTable">
+
+            </smartTable:SmartTable>
+
+        </content>
+    </Page>
+
+</mvc:View>
