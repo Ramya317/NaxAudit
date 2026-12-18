@@ -1602,6 +1602,9 @@ sap.ui.define([
         },
 
         // ROLE CHANGES
+               // ROLE CHANGES (COUNT)
+        // GET /RoleChangesDetailsSet/$count?$filter=CompanyCode eq '*' and InclAssign eq 'X'
+        //     and DateFrom eq '01.12.2026' and DateTo eq '17.12.2026'
         _readRoleChanges: function (oModel, oBox, aOptDate) {
             var aFilters = ROLECHANGES_FILTERS.map(function (f) {
                 return new Filter(
@@ -1617,21 +1620,23 @@ sap.ui.define([
 
             aFilters = aFilters.concat(aOptDate);
 
-            oModel.read("/RoleChangesCountSet", {
+            oModel.read("/RoleChangesDetailsSet/$count", {
                 filters: aFilters,
 
-                success: function (oData) {
+                success: function (oData, oResponse) {
                     this._sodDone(oBox);
 
-                    var aRes = oData?.results || [];
-                    var o = aRes.length ? aRes[0] : {};
+                    // $count returns plain text, e.g. "472"
+                    var vCount = (oResponse && oResponse.body !== undefined)
+                        ? oResponse.body
+                        : oData;
 
-                    console.log("RoleChanges response:", aRes);
+                    console.log("RoleChangesDetailsSet $count:", vCount);
 
                     this.getView().getModel("sodProvModel")
                         .setProperty(
                             "/roleChanges",
-                            pickCount(o, ROLECHANGES_COUNT_FIELDS)
+                            parseInt(vCount, 10) || 0
                         );
 
                 }.bind(this),
@@ -1787,6 +1792,24 @@ sap.ui.define([
             }), "newUsersNav");
             this.getOwnerComponent().getRouter().navTo("RouteNewUsers");
         },
+                // ===== SAP Security & SoD TAB : Role Changes -> SodRoleChangeDetailSet page - START =====
+        onRoleChangesPress: function () {
+            this._getSodDateFilters();
+
+            var oRange = this.byId("sodDateRange");
+            var oFmt = DateFormat.getDateInstance({ pattern: "dd.MM.yyyy" });
+
+            // same filters as RoleChangesDetailsSet/$count
+            this.getOwnerComponent().setModel(new JSONModel({
+                CompanyCode: this._sodVal("sodSelCompany"),
+                InclAssign: "X",
+                DateFrom: oFmt.format(oRange.getDateValue()),
+                DateTo: oFmt.format(oRange.getSecondDateValue())
+            }), "roleChangesNav");
+
+            this.getOwnerComponent().getRouter().navTo("RouteSodRoleChangeDetailSet");
+        },
+        // ===== SAP Security & SoD TAB : Role Changes -> SodRoleChangeDetailSet page - END =====
 
         // ============================================================
         // RISK ASSESSMENT
@@ -2832,7 +2855,7 @@ sap.ui.define([
                 return;
             }
 
-            var oHost = this.byId("_IDGenVBox");
+            var oHost = this.byId("_VBox");
 
             this._sResizeId = ResizeHandler.register(
                 oHost,
@@ -2879,7 +2902,7 @@ sap.ui.define([
         },
 
         _layoutTabs: function () {
-            var oHost = this.byId("_IDGenVBox").getDomRef();
+            var oHost = this.byId("_VBox").getDomRef();
 
             if (!oHost) {
                 return;
