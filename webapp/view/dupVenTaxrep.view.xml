@@ -92,7 +92,7 @@
                 <GenericTile id="_IDGenGenericTile" header="Total Vendors" frameType="OneByHalf" class="sapUiTinyMargin" press="onPressTotVenTile">
                     <TileContent id="_IDGeleContent">
                         <HBox id="_IDGBox" alignItems="Center">
-                            <ObjectStatus id="_IDGenObjectStatus" icon="sap-icon://list" state="Information" class="sapUiTinyMarginEnd"/>
+                            <ObjectStatus id="_IDGenObjStatus" icon="sap-icon://list" state="Information" class="sapUiTinyMarginEnd"/>
                             <NumericContent id="_IDGenNumericContent" value="{VenDisModel>/TotalVendors}" valueColor="Neutral" withMargin="false"/>
                         </HBox>
                     </TileContent>
@@ -152,7 +152,7 @@
                     </viz:VizFrame>
                 </VBox>
 
-                <VBox id="_IDGenVBox2" renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+                <VBox id="_IDGenVBx2" renderType="Bare" class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
                     <Title id="_IDGenTitle1" text="Top 5 Duplicate Tax Numbers By Vendors" level="H4" class="auditChartTitle"/>
 
                     <viz:VizFrame id="top5VizFrame"

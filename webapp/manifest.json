@@ -200,8 +200,32 @@
             "name": "top5DupTaxNumDet",
             "pattern": "top5DupTaxNumDet/{TaxNum}",
             "target": "top5DupTaxNumDet"
+        },
+        {
+            "name": "dupCusTaxRep",
+            "pattern": "dupCusTaxRep",
+            "target": "dupCusTaxRep"
+        },
+        {
+            "name": "totCusRepDet",
+            "pattern": "totCusRepDet",
+            "target": "totCusRepDet"
+        },
+        {
+            "name": "cusWithDupTaxRepDet",
+            "pattern": "cusWithDupTaxRepDet",
+            "target": "cusWithDupTaxRepDet"
+        },
+        {
+            "name": "dupcusTaxNumDet",
+            "pattern": "dupcusTaxNumDet",
+            "target": "dupcusTaxNumDet"
+        },
+        {
+            "name": "maxCusBySinTaxNumDet",
+            "pattern": "maxCusBySinTaxNumDet",
+            "target": "maxCusBySinTaxNumDet"
         }
-
       ],
       "targets": {
         "TargetView1": {
@@ -313,6 +337,36 @@
             "transition": "slide",
             "viewId": "top5DupTaxNumDet",
             "viewName": "top5DupTaxNumDet"
+        },
+        "dupCusTaxRep": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "dupCusTaxRep",
+            "viewName": "dupCusTaxRep"
+        },
+        "totCusRepDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "totCusRepDet",
+            "viewName": "totCusRepDet"
+        },
+        "cusWithDupTaxRepDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "cusWithDupTaxRepDet",
+            "viewName": "cusWithDupTaxRepDet"
+        },
+        "dupcusTaxNumDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "dupcusTaxNumDet",
+            "viewName": "dupcusTaxNumDet"
+        },
+        "maxCusBySinTaxNumDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "maxCusBySinTaxNumDet",
+            "viewName": "maxCusBySinTaxNumDet"
         }
       }
     },
