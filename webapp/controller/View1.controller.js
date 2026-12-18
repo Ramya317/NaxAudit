@@ -11,7 +11,9 @@ sap.ui.define([
     "sap/ui/core/format/DateFormat",
     "sap/viz/ui5/format/ChartFormatter",
     "sap/viz/ui5/api/env/Format",
-    "sap/ui/model/odata/v2/ODataModel"
+    "sap/viz/ui5/controls/VizTooltip",
+    "sap/ui/model/odata/v2/ODataModel",
+    "sap/ui/core/Item"
 ], function (
     Controller,
     SegmentedButtonItem,
@@ -25,7 +27,10 @@ sap.ui.define([
     DateFormat,
     ChartFormatter,
     VizFormat,
-    ODataModel
+    VizTooltip,
+    ODataModel,
+    Item
+
 ) {
     "use strict";
             // ============================================================
@@ -447,7 +452,21 @@ sap.ui.define([
     // ============================================================
     var RISK_SERVICE_URL = "/sap/opu/odata/SAP/ZNAX_AUDIT_SRV/";
     var RISK_ENTITY = "/RISKASSESSMENTTILESet";
-    var RISK_DEFAULT_USER = "ALL";
+    
+        // SOC - Sitara - Risk Assessment Backend Filters
+    
+    
+
+    // Risk Owner list. Check the entity set and field names in Gateway Client:
+    // /sap/opu/odata/SAP/ZNAX_AUDIT_SRV/UserVHSet?$format=json
+    var RISK_OWNER_ENTITY = "/UserVHSet";
+    // "" = same ZNAX_AUDIT_SRV model; or a component model name, e.g. "userRoleModel"
+    var RISK_OWNER_MODEL = "";
+    var RISK_OWNER_FIELDS = {
+        key: ["UserName", "Bname", "UserId", "UserID", "User", "Uname", "Key"],
+        text: ["FullName", "NameText", "UserFullName", "Name", "Text", "Description"]
+    };
+    // EOC - Sitara - Risk Assessment Backend Filters
     // TILES, MODULE, TREND, DOMAIN, TREATMENT, TOP5, REGISTER, AI, LIFECYCLE
     var RISK_SECTIONS = 9;
     var RISK_TOP_ROWS = 5;     // rows shown in "Top 5 Priority Risks"
@@ -502,6 +521,7 @@ sap.ui.define([
             var sId = String(pick(o, [m.id]));
             var sTitle = String(pick(o, [m.title]));
             var vResidual = pick(o, [m.residual]);
+            // git log --author="Ramya" --oneline
 
             return {
                 no: String(i + 1),
@@ -1019,6 +1039,12 @@ sap.ui.define([
                 this._oMenu.destroy();
                 this._oMenu = null;
             }
+            // // SOC - Sitara - Risk Trend Tooltip Parameter
+            // if (this._oRiskTrendTooltip) {
+            //     this._oRiskTrendTooltip.destroy();
+            //     this._oRiskTrendTooltip = null;
+            // }
+            // // EOC - Sitara - Risk Trend Tooltip Parameter
 
             clearTimeout(this._iLicHlTimer);
             clearTimeout(this._iLicHlStart);
@@ -1799,17 +1825,38 @@ sap.ui.define([
                 }
             });
 
-            this.byId("riskTrendChart").setVizProperties({
+            // SOC - Sitara - Risk Trend Tooltip Parameter
+            var oTrendChart = this.byId("riskTrendChart");
+
+            oTrendChart.setVizProperties({
                 title: { visible: false },
                 legend: { visible: true, isScrollable: false },
                 legendGroup: { layout: { position: "bottom" } },
                 plotArea: {
                     colorPalette: ["#0a6ed1", "#2e7d32"],
-                    dataLabel: { visible: false,  hideWhenOverlap: false, formatString: "riskCntFmt" }
+                    dataLabel: { visible: false, hideWhenOverlap: false, formatString: "riskCntFmt" }
                 },
                 valueAxis: { title: { visible: false } },
-                categoryAxis: { title: { visible: false } }
+                categoryAxis: { title: { visible: false } },
+                tooltip: { visible: true }
             });
+
+            // Connect the tooltip only after the chart is rendered (getVizUid is ready then)
+            oTrendChart.addEventDelegate({
+                onAfterRendering: function () {
+                    var sVizUid = oTrendChart.getVizUid();
+                    if (!sVizUid) {
+                        return;
+                    }
+                    if (!this._oRiskTrendTooltip) {
+                        this._oRiskTrendTooltip = new VizTooltip({});
+                    }
+                    this._oRiskTrendTooltip.connect(sVizUid);
+                    this._oRiskTrendTooltip.setFormatString("#,##0");
+                }.bind(this)
+            });
+            // EOC - Sitara - Risk Trend Tooltip Parameter
+
 
             this.byId("riskDomainChart").setVizProperties({
                 title: { visible: false },
@@ -1852,8 +1899,11 @@ sap.ui.define([
                 "?query": {
                     tileKey: sTileKey,
                     itemKey: sItemKey || "",
-                    period: this._getRiskPeriod(),
-                    user: this._getRiskUser(),
+                period: this._getRiskPeriod(),
+                user: this._getRiskUser(),
+                bukrs: this._getRiskBukrs(),
+                domain: this._getRiskDomain(),
+                module: this._getRiskModuleFilter(),
                     title: sTitle || "Risk Assessment Details"
                 }
             });
@@ -1882,11 +1932,30 @@ sap.ui.define([
             if (sModule) { this._openRiskDetail("MODULE", sModule, "Risk by SAP Module - " + sModule); }
         },
 
+             // SOC - Sitara - Risk Trend TREND / TREND_OUT Navigation
         onRiskTrendSelect: function (oEvent) {
-            var sMonth = this._getRiskSelectedDatum(oEvent).Month;
-            if (sMonth) { this._openRiskDetail("TREND", String(sMonth), "Risk Trend - " + sMonth); }
-        },
+            var oData = this._getRiskSelectedDatum(oEvent);
+            var sMonth = oData.Month;
 
+            console.log("Risk Trend selected datum:", oData);
+
+            if (!sMonth) {
+                return;
+            }
+
+            // Detect which line was clicked (Open Risks or Outside Risk Appetite)
+            var bOutside = Object.keys(oData).some(function (sKey) {
+                return /outside|appetite/i.test(sKey);
+            });
+
+            var sTileKey = bOutside ? "TREND_OUT" : "TREND";
+            var sTitle = bOutside
+                ? "Outside Risk Appetite - " + sMonth
+                : "Open Risks - " + sMonth;
+
+            this._openRiskDetail(sTileKey, String(sMonth), sTitle);
+        },
+        // EOC - Sitara - Risk Trend TREND / TREND_OUT Navigation
         onRiskDomainSelect: function (oEvent) {
             var sDomain = this._getRiskSelectedDatum(oEvent).Domain;
             if (sDomain) { this._openRiskDetail("DOMAIN", String(sDomain), "Risk by Domain - " + sDomain); }
@@ -1896,24 +1965,17 @@ sap.ui.define([
             var sStatus = this._getRiskSelectedDatum(oEvent).Status;
             if (sStatus) { this._openRiskDetail("TREATMENT", String(sStatus), "Risk Treatment Status - " + sStatus); }
         },
-
-        onRiskTopPress: function () {
-            // Reference document specifies TOP5 without ItemKey.
-            this._openRiskDetail("TOP5", "", "Top 5 Priority Risks");
-        },
-
+        // SOC - Sitara - Risk Register View All Navigation
         onRiskRegisterPress: function () {
-            // Reference document specifies REGISTER without ItemKey.
-            this._openRiskDetail("REGISTER", "", "Risk Register");
+            var sTotal = this.getView().getModel("riskTilesModel").getProperty("/total");
+            this._openRiskDetail("REGISTER", "", sTotal ? "Risk Register (" + sTotal + " Risks)" : "Risk Register");
         },
+        // EOC - Sitara - Risk Register View All Navigation
 
-        onRiskAiPress: function (oEvent) {
-            var oContext = oEvent.getSource().getBindingContext("riskAiModel");
-            var sSeq = oContext?.getProperty("seq");
-            if (sSeq !== undefined && sSeq !== null && sSeq !== "") {
-                this._openRiskDetail("AI", String(sSeq), "AI Risk Intelligence");
-            }
-        },
+
+
+
+
 
         onRiskLifePress: function (oEvent) {
             var oContext = oEvent.getSource().getBindingContext("riskLifeModel");
@@ -1938,17 +2000,231 @@ sap.ui.define([
         },
 
         // Period filter = text of the selected item, e.g. "Q4 2026"
-        _getRiskPeriod: function () {
+            _getRiskPeriod: function () {
             var oSel = this.byId("riskSelPeriod");
-            return oSel?.getSelectedItem()?.getText() || "Q4 2026";
-        },
+            var sPeriod = oSel?.getSelectedKey();
+
+            return sPeriod && sPeriod !== "all" ? sPeriod : "";
+            },
 
         // User filter: "All" -> ALL, otherwise the selected key (SAP user id)
-        _getRiskUser: function () {
-            var sKey = this.byId("riskSelOwner")?.getSelectedKey();
-            return !sKey || sKey === "all" ? RISK_DEFAULT_USER : sKey;
+             _getRiskUser: function () {
+                var sKey = this.byId("riskSelOwner")?.getSelectedKey();
+                return sKey && sKey !== "all" && sKey !== "*" ? sKey : "";
+            },
+        // SOC - Sitara - Risk Assessment Bukrs Filter
+        // Company Code filter: "All" / empty -> ALL, otherwise the selected key (e.g. 1000)
+        _getRiskBukrs: function () {
+            var sKey = this.byId("riskSelCompany")?.getSelectedKey();
+            return sKey && sKey !== "all" && sKey !== "*" ? sKey : "";
+        },
+        // EOC - Sitara - Risk Assessment Bukrs Filter
+
+                // SOC - Sitara - Risk Assessment Backend Filters
+        _getRiskDomain: function () {
+            var sKey = this.byId("riskSelDomain")?.getSelectedKey();
+            return sKey && sKey !== "all" && sKey !== "*" ? sKey : "";
+        },
+        _getRiskModuleFilter: function () {
+            var sKey = this.byId("riskSelProcess")?.getSelectedKey();
+            return sKey && sKey !== "all" && sKey !== "*" ? sKey : "";
         },
 
+        // Domain / Module filters for the service. Nothing is sent for "All",
+        // so the default calls stay exactly as before.
+        _getRiskExtraFilters: function () {
+            var aFilters = [];
+
+            var sDomain = this._getRiskDomain();
+            var sModule = this._getRiskModuleFilter();
+
+            if (sDomain) {
+                aFilters.push(
+                    new Filter("Domain", FilterOperator.EQ, sDomain)
+                );
+            }
+
+            if (sModule) {
+                aFilters.push(
+                    new Filter("Module", FilterOperator.EQ, sModule)
+                );
+            }
+
+            return aFilters;
+        },
+
+        // Replaces the items of a filter Select: "All" first, then the backend values
+        _fillRiskSelect: function (sId, aItems) {
+            var oSelect = this.byId(sId);
+
+            if (!oSelect) {
+                return;
+            }
+
+            var sOld = oSelect.getSelectedKey();
+
+            oSelect.destroyItems();
+            oSelect.addItem(new Item({ key: "all", text: "All" }));
+
+            aItems.forEach(function (o) {
+                oSelect.addItem(new Item({ key: o.key, text: o.text }));
+            });
+
+            var bKeep = sOld && aItems.some(function (o) {
+                return o.key === sOld;
+            });
+
+            oSelect.setSelectedKey(bKeep ? sOld : "all");
+        },
+
+        // Risk Owner dropdown from the backend
+        _loadRiskOwners: function (oModel) {
+            var oOwnerModel = (RISK_OWNER_MODEL && this.getOwnerComponent().getModel(RISK_OWNER_MODEL)) || oModel;
+
+            oOwnerModel.read(RISK_OWNER_ENTITY, {
+                success: function (oData) {
+                    var aRes = oData?.results || [];
+                    var mSeen = {};
+                    var aItems = [];
+
+                    console.log("Risk owners response:", aRes);
+
+                    aRes.forEach(function (o) {
+                        var sKey = String(pick(o, RISK_OWNER_FIELDS.key));
+                        var sText = String(pick(o, RISK_OWNER_FIELDS.text));
+
+                        if (!sKey || mSeen[sKey]) {
+                            return;
+                        }
+
+                        mSeen[sKey] = true;
+                        aItems.push({
+                            key: sKey,
+                            text: sText && sText !== sKey ? sKey + " - " + sText : sKey
+                        });
+                    });
+
+                    this._fillRiskSelect("riskSelOwner", aItems);
+                }.bind(this),
+
+                error: function (oErr) {
+                    console.error("Risk owners read failed:", oErr);
+
+                    MessageToast.show(
+                        "Failed to load Risk Owners (HTTP " +
+                        (oErr?.statusCode || "?") + ")"
+                    );
+                }
+            });
+        },
+
+        // Fills Risk Owner, Process / Module and Risk Domain dropdowns (once, first open).
+        // Module / Domain values = Label of the MODULE / DOMAIN sections.
+        // These reads do not use _readRisk, so the busy counter is not touched.
+        
+        _loadRiskFilterLists: function () {
+            var oModel = this._getRiskModel();
+            var sPeriod = this._getRiskPeriod();
+
+            this._loadRiskOwners(oModel);
+
+            [
+                {
+                    section: "COMPANYCODE",
+                    select: "riskSelCompany",
+                    keyField: "Bukrs",
+                    useContext: false
+                },
+                {
+                    section: "PERIOD",
+                    select: "riskSelPeriod",
+                    keyField: "Label",
+                    useContext: false
+                },
+                {
+                    section: "MODULE",
+                    select: "riskSelProcess",
+                    keyField: "Label",
+                    useContext: true
+                },
+                {
+                    section: "DOMAIN",
+                    select: "riskSelDomain",
+                    keyField: "Label",
+                    useContext: true
+                }
+            ].forEach(function (oCfg) {
+                var aFilters = [
+                    new Filter("Section", FilterOperator.EQ, oCfg.section)
+                ];
+
+                if (oCfg.useContext) {
+                    var sUser = this._getRiskUser();
+                    var sBukrs = this._getRiskBukrs();
+
+                    if (sPeriod) {
+                        aFilters.push(
+                            new Filter("Period", FilterOperator.EQ, sPeriod)
+                        );
+                    }
+
+                    if (sUser) {
+                        aFilters.push(
+                            new Filter("User", FilterOperator.EQ, sUser)
+                        );
+                    }
+
+                    if (sBukrs) {
+                        aFilters.push(
+                            new Filter("Bukrs", FilterOperator.EQ, sBukrs)
+                        );
+                    }
+                }
+
+                oModel.read(RISK_ENTITY, {
+                    filters: aFilters,
+
+                    success: function (oData) {
+                        var mSeen = {};
+                        var aItems = [];
+
+                        riskSorted(oData?.results)
+                            .filter(function (o) {
+                                return o.Section === oCfg.section;
+                            })
+                            .forEach(function (o) {
+                            var sKey = String(
+                                o[oCfg.keyField] || ""
+                            ).trim();
+
+                            var sText = String(
+                                o.Label || o.Bukrs || ""
+                            ).trim();
+
+                            if (sKey && !mSeen[sKey]) {
+                                mSeen[sKey] = true;
+
+                                aItems.push({
+                                    key: sKey,
+                                    text: sText || sKey
+                                });
+                            }
+                        });
+
+                        this._fillRiskSelect(oCfg.select, aItems);
+                    }.bind(this),
+
+                    error: function (oErr) {
+                        console.error(
+                            "Risk " + oCfg.section + " list read failed:",
+                            oErr
+                        );
+                    }
+                });
+            }.bind(this));
+        },
+
+        // EOC - Sitara - Risk Assessment Backend Filters
         _riskDone: function () {
             this._iRiskBusy = Math.max((this._iRiskBusy || 1) - 1, 0);
 
@@ -1961,12 +2237,21 @@ sap.ui.define([
         // mParams (optional) = extra URL parameters, e.g. { "$select": "..." }
         _readRisk: function (oModel, sSection, sPeriod, sUser, fnApply, mParams) {
             oModel.read(RISK_ENTITY, {
-                filters: [
-                    new Filter("Section", FilterOperator.EQ, sSection),
-                    new Filter("Period", FilterOperator.EQ, sPeriod),
-                    new Filter("User", FilterOperator.EQ, sUser)
-                ],
-                urlParameters: mParams || {},
+                            filters: [
+                                new Filter("Section", FilterOperator.EQ, sSection)
+                            ].concat(
+                                sPeriod
+                                    ? [new Filter("Period", FilterOperator.EQ, sPeriod)]
+                                    : [],
+                                sUser
+                                    ? [new Filter("User", FilterOperator.EQ, sUser)]
+                                    : [],
+                                this._getRiskBukrs()
+                                    ? [new Filter("Bukrs", FilterOperator.EQ, this._getRiskBukrs())]
+                                    : [],
+                                this._getRiskExtraFilters()
+                            ),
+                                            urlParameters: mParams || {},
 
                 success: function (oData) {
                     var aRows = riskSorted(oData?.results);
@@ -2724,6 +3009,7 @@ sap.ui.define([
 
             // Risk Assessment: load once on first open (Go reloads)
             if (sKey === "risk" && !this._bRiskLoaded) {
+                this._loadRiskFilterLists();
                 this._loadRisk();
             }
 
@@ -2874,7 +3160,7 @@ sap.ui.define([
                 categoryAxis: { title: { visible: false } }
             });
         },
-        // Available reports 
+        // Available reports
         _setReportsData: function () {
             var aReports = [
                 {

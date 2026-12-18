@@ -1,35 +1,85 @@
 <mvc:View
     controllerName="naxverity.controller.RiskDetail"
     xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:smartTable="sap.ui.comp.smarttable"
     xmlns="sap.m">
-    <Page id="riskDetailPage" title="Risk Assessment Details" showNavButton="false">
+
+    <Page id="riskDetailPage"
+          title="Risk Assessment Details"
+          showNavButton="false">
+
         <content>
-            <VBox id="riskDetailContent" width="auto"
-                  class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
-                <FlexBox id="riskDetHeader" alignItems="Center" justifyContent="SpaceBetween"
-                         wrap="Wrap" width="100%" class="sapUiSmallMarginBottom">
-                    <FlexBox id="riskDetHeadLeft" alignItems="Center">
-                        
-                        <VBox id="riskDetHeadingBox" class="sapUiSmallMarginBegin">
-                            <Title id="riskDetTitle" level="H3" text="{riskDetailModel>/title}"/>
-                            <Text id="riskDetSubtitle"
-                                  text="{= ${riskDetailModel>/subtitle} + ' | ' + ${riskDetailModel>/count} + ' record(s)' }"/>
-                        </VBox>
-                    </FlexBox>
-                    <SearchField id="riskDetailSearch" width="18rem"
-                                 placeholder="Search details..."
-                                 liveChange="onRiskDetailSearch" search="onRiskDetailSearch"/>
-                </FlexBox>
+
+            <VBox id="riskDetailContent"
+                  class="sapUiSizeCompact sapUiSmallMarginBeginEnd sapUiTinyMarginTop">
+
+                <VBox id="riskDetHeadingBox" class="sapUiSmallMarginBottom">
+                    <Title id="riskDetTitle" level="H3" text="{riskDetailModel>/title}"/>
+                    <Text id="riskDetSubtitle" text="{riskDetailModel>/subtitle}"/>
+                </VBox>
+
+                <!-- Real SmartTable: toolbar with row count, personalisation (columns / sort / filter)
+                     and export. Seq / Section do not exist in the service, so they are ignored. -->
                 <Panel id="riskDetPanel" width="100%">
-                    <ScrollContainer id="riskDetScroll" width="100%" height="68vh"
-                                     horizontal="true" vertical="true">
-                        <Table id="riskDetailTable" growing="true" growingThreshold="50"
-                               class="sapUiSizeCompact"
-                               noDataText="No detail records returned for this item"
-                               updateFinished="onRiskDetailUpdated"/>
-                    </ScrollContainer>
+                <ScrollContainer id="riskDetScroll" width="100%" height="68vh"
+                                 horizontal="true" vertical="true">
+
+                <smartTable:SmartTable id="riskDetailSmartTable"
+                    entitySet="RiskAssessmentDetailSet"
+                    tableType="ResponsiveTable"
+                    header="Risks"
+                    showRowCount="true"
+                    enableAutoBinding="false"
+                    useVariantManagement="false"
+                    useTablePersonalisation="true"
+                    
+                    ignoredFields="TileKey,ItemKey,Period,UserName,Bukrs,Seq,Section"
+                    initiallyVisibleFields="RiskId,RiskDesc,Module,Domain,Criticality,Impact,Likelihood,InherentScore,ResidualScore,Status,ActiveUsers,InactiveUsers,LeftTcode,RightTcode,FullName,UserStatus,LastLogon,LeftRoles,RightRoles"
+                    initialise="onInitialise"
+                    beforeRebindTable="onBeforeRebindTable">
+
+                    <Table id="riskDetailTable"
+                           growing="true"
+                           growingThreshold="100"
+                           sticky="ColumnHeaders"
+                           class="sapUiSizeCompact"
+                           noDataText="No detail records returned for this item">
+                        <columns>
+                            <Column id="rdColRiskId">
+                                <customData>
+                                    <core:CustomData key="p13nData"
+                                        value='\{"columnKey":"RiskId","leadingProperty":"RiskId","sortProperty":"RiskId","filterProperty":"RiskId"}'/>
+                                </customData>
+                                <Text id="rdHRiskId" text="Risk ID"/>
+                            </Column>
+                            <Column id="rdColCriticality">
+                                <customData>
+                                    <core:CustomData key="p13nData"
+                                        value='\{"columnKey":"Criticality","leadingProperty":"Criticality","sortProperty":"Criticality","filterProperty":"Criticality"}'/>
+                                </customData>
+                                <Text id="rdHCriticality" text="Criticality"/>
+                            </Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem id="rdItem">
+                                <cells>
+                                    <Link id="rdCRiskId" text="{RiskId}" press="onRiskIdPress"/>
+                                    <ObjectStatus id="rdCCriticality" text="{Criticality}"
+                                                  state="{path: 'Criticality', formatter: '.levelState'}"/>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                </smartTable:SmartTable>
+
+                </ScrollContainer>
                 </Panel>
+
             </VBox>
+
         </content>
+
     </Page>
+
 </mvc:View>
