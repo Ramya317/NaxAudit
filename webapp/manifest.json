@@ -230,6 +230,11 @@
            "name": "RouteUserDashboardSodConflictsDetails",
            "pattern": "UserDashboardSodConflictsDetails/{system}/{userId}",
           "target": ["TargetUserDashboardSodConflictsDetails"]
+        },
+        {
+         "name": "RouteSodRoleChangeDetailSet",
+         "pattern": "sodrolechanges",
+         "target": ["TargetSodRoleChangeDetailSet"]
         }
       ],
       "targets": {
@@ -379,7 +384,15 @@
         "clearControlAggregation": false,
        "viewId": "UserDashboardSodConflictsDetails",
         "viewName": "UserDashboardSodConflictsDetails"
-}
+      },
+        "TargetSodRoleChangeDetailSet": {
+        "type": "View",
+        "viewType": "XML",
+        "transition": "slide",
+        "clearControlAggregation": false,
+        "viewId": "SodRoleChangeDetailSet",
+        "viewName": "SodRoleChangeDetailSet"
+      }
       }
     },
     "rootView": {

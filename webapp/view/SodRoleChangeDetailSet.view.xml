@@ -1,0 +1,181 @@
+<!-- ===== Role Changes Details page - START ===== -->
+<mvc:View
+    controllerName="naxverity.controller.SodRoleChangeDetailSet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:st="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table">
+
+    <Page id="roleChangesPage" showHeader="false" enableScrolling="true">
+        <content>
+
+            <VBox id="roleChangesVBox" width="100%" height="calc(100vh - 8rem)" renderType="Bare"
+                  class="sapUiTinyMargin auditChartCard">
+
+                <Text id="roleChangesRange" text="{roleChangesModel>/rangeText}"
+                      class="sapUiSmallMarginBegin sapUiTinyMarginTop"/>
+
+                <st:SmartTable
+                    id="roleChangesSmartTable"
+                    height="100%"
+                    entitySet="RoleChangesDetailsSet"
+                    tableType="Table"
+                    header="Role Changes"
+                    showRowCount="true"
+                    showFullScreenButton="true"
+                    useExportToExcel="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    enableAutoBinding="false"
+                    beforeRebindTable="onBeforeRebindTable">
+
+                    <table:Table
+                        id="roleChangesUiTable"
+                        selectionMode="MultiToggle"
+                        selectionBehavior="RowSelector"
+                        enableSelectAll="true">
+
+                        <table:Column id="rcColRoleName" width="14rem" sortProperty="RoleName" filterProperty="RoleName">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RoleName","leadingProperty":"RoleName","sortProperty":"RoleName","filterProperty":"RoleName","columnIndex":"0"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblRoleName" text="Role Name"/></table:label>
+                            <table:template><Text id="rcTxtRoleName" text="{RoleName}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColRoleDesc" width="16rem" sortProperty="RoleDesc" filterProperty="RoleDesc">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RoleDesc","leadingProperty":"RoleDesc","sortProperty":"RoleDesc","filterProperty":"RoleDesc","columnIndex":"1"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblRoleDesc" text="Description"/></table:label>
+                            <table:template><Text id="rcTxtRoleDesc" text="{RoleDesc}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColRoleType" width="8rem" sortProperty="RoleType" filterProperty="RoleType">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"RoleType","leadingProperty":"RoleType","sortProperty":"RoleType","filterProperty":"RoleType","columnIndex":"2"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblRoleType" text="Role Type"/></table:label>
+                            <table:template><Text id="rcTxtRoleType" text="{RoleType}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColParentRole" width="14rem" sortProperty="ParentRole" filterProperty="ParentRole">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"ParentRole","leadingProperty":"ParentRole","sortProperty":"ParentRole","filterProperty":"ParentRole","columnIndex":"3"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblParentRole" text="Parent Role"/></table:label>
+                            <table:template><Text id="rcTxtParentRole" text="{ParentRole}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColChangeType" width="9rem" sortProperty="ChangeType" filterProperty="ChangeType">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"ChangeType","leadingProperty":"ChangeType","sortProperty":"ChangeType","filterProperty":"ChangeType","columnIndex":"4"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblChangeType" text="Change Type"/></table:label>
+                            <table:template><Text id="rcTxtChangeType" text="{ChangeType}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColCreatedBy" width="9rem" sortProperty="CreatedBy" filterProperty="CreatedBy">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"CreatedBy","leadingProperty":"CreatedBy","sortProperty":"CreatedBy","filterProperty":"CreatedBy","columnIndex":"5"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblCreatedBy" text="Created By"/></table:label>
+                            <table:template><Text id="rcTxtCreatedBy" text="{CreatedBy}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColCreatedOn" width="9rem" sortProperty="CreatedOn" filterProperty="CreatedOn">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"CreatedOn","leadingProperty":"CreatedOn","sortProperty":"CreatedOn","filterProperty":"CreatedOn","columnIndex":"6"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblCreatedOn" text="Created On"/></table:label>
+                            <table:template><Text id="rcTxtCreatedOn" text="{CreatedOn}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColChangedBy" width="9rem" sortProperty="ChangedBy" filterProperty="ChangedBy">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"ChangedBy","leadingProperty":"ChangedBy","sortProperty":"ChangedBy","filterProperty":"ChangedBy","columnIndex":"7"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblChangedBy" text="Changed By"/></table:label>
+                            <table:template><Text id="rcTxtChangedBy" text="{ChangedBy}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColChangedOn" width="9rem" sortProperty="ChangedOn" filterProperty="ChangedOn">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"ChangedOn","leadingProperty":"ChangedOn","sortProperty":"ChangedOn","filterProperty":"ChangedOn","columnIndex":"8"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblChangedOn" text="Changed On"/></table:label>
+                            <table:template><Text id="rcTxtChangedOn" text="{ChangedOn}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColChangedAt" width="8rem" sortProperty="ChangedAt" filterProperty="ChangedAt">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"ChangedAt","leadingProperty":"ChangedAt","sortProperty":"ChangedAt","filterProperty":"ChangedAt","columnIndex":"9"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblChangedAt" text="Changed At"/></table:label>
+                            <table:template><Text id="rcTxtChangedAt" text="{ChangedAt}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColAssignedUsers" width="9rem" hAlign="End" sortProperty="AssignedUsers" filterProperty="AssignedUsers">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"AssignedUsers","leadingProperty":"AssignedUsers","sortProperty":"AssignedUsers","filterProperty":"AssignedUsers","columnIndex":"10"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblAssignedUsers" text="Assigned Users"/></table:label>
+                            <table:template><Text id="rcTxtAssignedUsers" text="{AssignedUsers}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColAssignedUserIds" width="14rem" sortProperty="AssignedUserIds" filterProperty="AssignedUserIds">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"AssignedUserIds","leadingProperty":"AssignedUserIds","sortProperty":"AssignedUserIds","filterProperty":"AssignedUserIds","columnIndex":"11"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblAssignedUserIds" text="Assigned User IDs"/></table:label>
+                            <table:template><Text id="rcTxtAssignedUserIds" text="{AssignedUserIds}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColAssignChanges" width="9rem" hAlign="End" sortProperty="AssignChanges" filterProperty="AssignChanges">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"AssignChanges","leadingProperty":"AssignChanges","sortProperty":"AssignChanges","filterProperty":"AssignChanges","columnIndex":"12"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblAssignChanges" text="Assign Changes"/></table:label>
+                            <table:template><Text id="rcTxtAssignChanges" text="{AssignChanges}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColLastAssignChange" width="11rem" sortProperty="LastAssignChange" filterProperty="LastAssignChange">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"LastAssignChange","leadingProperty":"LastAssignChange","sortProperty":"LastAssignChange","filterProperty":"LastAssignChange","columnIndex":"13"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblLastAssignChange" text="Last Assign Change"/></table:label>
+                            <table:template><Text id="rcTxtLastAssignChange" text="{LastAssignChange}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="rcColSystem" width="6rem" sortProperty="System" filterProperty="System">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"System","leadingProperty":"System","sortProperty":"System","filterProperty":"System","columnIndex":"14"}'/>
+                            </table:customData>
+                            <table:label><Label id="rcLblSystem" text="System"/></table:label>
+                            <table:template><Text id="rcTxtSystem" text="{System}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                    </table:Table>
+                </st:SmartTable>
+            </VBox>
+
+        </content>
+    </Page>
+</mvc:View>
+<!-- ===== Role Changes Details page - END ===== -->

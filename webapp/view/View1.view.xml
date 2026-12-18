@@ -17,7 +17,7 @@
             <VBox id="mainVBox" width="100%">
 
                 <!-- TABS -->
-                <VBox id="_IDGenVBox" width="auto"
+                <VBox id="_VBox" width="auto"
                       class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiTinyMarginTop">
                     <HBox id="tabsRow" alignItems="Center" width="100%">
                         <SegmentedButton id="mainNavigation" class="sapUiSizeCompact"
@@ -1306,7 +1306,7 @@
                                     </HBox>
                                 </CustomListItem>
 
-                                <CustomListItem id="sodProvItemRole">
+                                <CustomListItem id="sodProvItemRole" type="Active" press="onRoleChangesPress">
                                     <HBox id="sodProvBoxRole" justifyContent="SpaceBetween" alignItems="Center"
                                           class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
                                         <HBox id="sodProvLeftRole" alignItems="Center">
