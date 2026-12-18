@@ -357,6 +357,7 @@ sap.ui.define([
                 roles: [],
                 rolesTop: [],
                 tiles: {},
+                sodTiles: {},
                 comp: emptyComposition(),
                 sens: emptySensitive(),
                 auth: emptyAuthorization(),
@@ -611,6 +612,8 @@ sap.ui.define([
 
                     tiles: {},
 
+                    sodTiles: {},
+
                     rolesTitle: "Assigned Roles",
 
                     rolesViewAll: "",
@@ -640,7 +643,12 @@ sap.ui.define([
             this._sSystem = sSystem;
             this._sUserId = sUserId;
 
-            this._selectTab(DEFAULT_TAB);
+            // details page nundi back vaste aa tab, lekapothe default (Roles & Access)
+            var sStartTab = this._sReturnTab || DEFAULT_TAB;
+
+            this._sReturnTab = null;
+
+            this._selectTab(sStartTab);
 
             this._sSignature = "";
 
@@ -655,6 +663,12 @@ sap.ui.define([
 
             // Go press cheyyakunda, View2 nunchi vachina ventane data load
             this._loadTiles(
+                sSystem,
+                sUserId
+            );
+
+            // SoD & Risks TAB : SoD Conflicts tile
+            this._loadSodConflicts(
                 sSystem,
                 sUserId
             );
@@ -772,6 +786,117 @@ sap.ui.define([
                         );
 
                     }.bind(this)
+
+                });
+        },
+
+        // SoD & Risks TAB : SoD Conflicts tile
+        // GET /SODConflictRoleSet/$count?$filter=Systemid eq 'SHD' and Client eq '100' and Uname eq 'PRAVALLIKA'
+
+        _loadSodConflicts: function (sSystem, sUserId) {
+
+            var oBox =
+                this.byId("sodRiskKpiTiles");
+
+            var oModel =
+                this.getView().getModel("v3");
+
+            var sCurrent = this._sCurrent;
+
+            oBox.setBusy(true);
+
+            this.getOwnerComponent()
+                .getModel("sodModel")
+                .read("/SODConflictRoleSet/$count", {
+
+                    filters: [
+
+                        new Filter(
+                            "Systemid",
+                            FilterOperator.EQ,
+                            sSystem
+                        ),
+
+                        new Filter(
+                            "Client",
+                            FilterOperator.EQ,
+                            CLIENT
+                        ),
+
+                        new Filter(
+                            "Uname",
+                            FilterOperator.EQ,
+                            sUserId
+                        )
+
+                    ],
+
+                    success: function (oData) {
+
+                        if (sCurrent !== this._sCurrent) {
+                            return;
+                        }
+
+                        oBox.setBusy(false);
+
+                        console.log(
+                            "SODConflictRoleSet/$count:",
+                            oData
+                        );
+
+                        // $count response plain number vastundi
+                        var iCount =
+                            parseInt(oData, 10) || 0;
+
+                        // whole object set chestunnam (parent path lekapothe setProperty silent ga fail avutundi)
+                        oModel.setProperty(
+                            "/sodTiles",
+                            {
+                                conflicts: String(iCount)
+                            }
+                        );
+
+                    }.bind(this),
+
+                    error: function (oErr) {
+
+                        if (sCurrent !== this._sCurrent) {
+                            return;
+                        }
+
+                        oBox.setBusy(false);
+
+                        oModel.setProperty(
+                            "/sodTiles",
+                            {
+                                conflicts: "0"
+                            }
+                        );
+
+                        MessageToast.show(
+                            "Failed to load SoD conflicts (HTTP " +
+                            oErr.statusCode + ")"
+                        );
+
+                    }.bind(this)
+
+                });
+        },
+
+        // SoD Conflicts tile click -> details page (same entity set : SODConflictRoleSet)
+
+        onSodConflictsPress: function () {
+
+            // back vachinappudu ide tab (SoD & Risks) lo undali
+            this._sReturnTab = this._sSelected;
+
+            this.getOwnerComponent()
+                .getRouter()
+                .navTo("RouteUserDashboardSodConflictsDetails", {
+
+                    system: this._sSystem,
+
+                    userId: this._sUserId
 
                 });
         },
