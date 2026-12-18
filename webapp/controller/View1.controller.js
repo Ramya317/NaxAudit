@@ -2898,6 +2898,13 @@ sap.ui.define([
                     categoryText: "P2P",
                     description: "Identifies vendors with duplicate tax registration numbers to help detect duplicate vendor records and potential vendor master data inconsistencies.",
                     route: "dupVenTaxrep"
+                },
+                {
+                    id: "RPT004",
+                    name: "Duplicate Customer Tax Numbers",
+                    categoryText: "P2P",
+                    description: "Identifies customers sharing duplicate tax registration numbers to detect duplicate customer records, prevent duplicate transactions, and maintain customer master data integrity.",
+                    route: "dupCusTaxRep"
                 }
             ];
 
@@ -2922,7 +2929,7 @@ sap.ui.define([
             var oTable = this.byId("rptTable");
             var oBinding = oTable.getBinding("rows");
             var oModel = this.getView().getModel("reportsModel");
-
+            
             // Clear existing filters
             if (!sQuery) {
                 oBinding.filter([]);
@@ -2955,7 +2962,7 @@ sap.ui.define([
             var iFilteredCount = oBinding.getLength();
 
             oModel.setProperty("/count", iFilteredCount);
-
+            
         },
         // Navigate to selected report
         onReportOpen: function (oEvent) {

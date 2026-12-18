@@ -2498,11 +2498,11 @@
                                             frameType="OneByHalf" class="sapUiTinyMargin">
                                     <TileContent id="_IDGenTileContent12">
                                         <HBox id="_IDGenHBox12" alignItems="Center">
-                                            <ObjectStatus id="_IDGenObjectStatus23" icon="sap-icon://document-text" state="Information"
+                                            <ObjectStatus id="_IDGntus23" icon="sap-icon://document-text" state="Information"
                                                         class="sapUiTinyMarginEnd"/>
                                             <!-- <NumericContent value="{rptViewModel>/total}" valueColor="Neutral"
                                                             withMargin="false"/> -->
-                                                <NumericContent id="_IDGenNumericContent4" value="3" valueColor="Neutral"
+                                                <NumericContent id="_IDGenNumericContent4" value="4" valueColor="Neutral"
                                                             withMargin="false"/>
                                         </HBox>
                                     </TileContent>
@@ -2608,8 +2608,15 @@
                                     selectionMode="None"
                                     enableColumnReordering="false"
                                     alternateRowColors="false"
+                                    
                                     rows="{reportsModel>/items}"
                                     class="sapUiSizeCompact">
+                                    <!-- <table:rowMode>
+                                        <rowmodes:Fixed 
+                                            id="_IDGenFixed" 
+                                            xmlns:rowmodes="sap.ui.table.rowmodes"
+                                            rowCount="{= ${reportsModel>/items}.length > 0 ? ${reportsModel>/items}.length : 1 }" />
+                                    </table:rowMode> -->
 
                                     <!-- HEADER TOOLBAR -->
                                     <table:extension>
@@ -2638,28 +2645,28 @@
                                     <table:columns>
 
                                         <!-- REPORT NAME -->
-                                        <table:Column id="_IDGenColumn" width="19rem">
-                                            <Label id="_IDGenLabel" text="Report Name"/>
+                                        <table:Column id="_IDGenumn" width="19rem">
+                                            <Label id="_IDGeabel" text="Report Name"/>
                                             <table:template>
-                                                <Link id="_IDGenLink"
+                                                <Link id="_IDGennk"
                                                     text="{reportsModel>name}"
                                                     press="onReportOpen"/>
                                             </table:template>
                                         </table:Column>
 
                                         <!-- CATEGORY -->
-                                        <table:Column id="_IDGenColumn1" width="11rem">
-                                            <Label id="_IDGenLabel2" text="Category"/>
+                                        <table:Column id="_IDGenCol1" width="11rem">
+                                            <Label id="_IDGenLab2" text="Category"/>
                                             <table:template>
-                                                <Text id="_IDGenText" text="{reportsModel>categoryText}"/>
+                                                <Text id="_IDGen" text="{reportsModel>categoryText}"/>
                                             </table:template>
                                         </table:Column>
 
                                         <!-- DESCRIPTION -->
-                                        <table:Column id="_IDGenColumn2" width="10rem">
-                                            <Label id="_IDGenLabel3" text="Description"/>
+                                        <table:Column id="_IDGenCol2">
+                                            <Label id="_IDGenLab3" text="Description"/>
                                             <table:template>
-                                                <Text id="_IDGenText1" text="{reportsModel>description}"/>
+                                                <Text id="_IDGenTex1" text="{reportsModel>description}"/>
                                             </table:template>
                                         </table:Column>
                                     </table:columns>
