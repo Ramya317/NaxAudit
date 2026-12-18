@@ -400,9 +400,9 @@
                     <!-- SoD & Risks TAB : KPI TILES - START -->
                     <FlexBox id="sodRiskKpiTiles" width="100%" direction="Row" wrap="Wrap"
                              justifyContent="Start" alignItems="Start" class="auditBoldTiles">
-                        <GenericTile id="sodRiskTileConflicts" header="SoD Conflicts" frameType="OneByHalf" class="sapUiTinyMargin">
+                        <GenericTile id="sodRiskTileConflicts" header="SoD Conflicts" frameType="OneByHalf" class="sapUiTinyMargin" press="onSodConflictsPress">
                             <TileContent id="_IDGenContent6">
-                                <ObjectStatus id="_IDGenObjectStatus15" icon="sap-icon://shield" text="3" state="Error" class="cmTileStatus"/>
+                                <ObjectStatus id="_IDGenObjectStatus15" icon="sap-icon://shield" text="{= ${v3>/sodTiles/conflicts} || '0' }" state="Error" class="cmTileStatus"/>
                             </TileContent>
                         </GenericTile>
                         <GenericTile id="sodRiskTileHigh" header="High Risk" frameType="OneByHalf" class="sapUiTinyMargin">

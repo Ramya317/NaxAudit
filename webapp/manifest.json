@@ -225,6 +225,11 @@
             "name": "maxCusBySinTaxNumDet",
             "pattern": "maxCusBySinTaxNumDet",
             "target": "maxCusBySinTaxNumDet"
+        },
+        {
+           "name": "RouteUserDashboardSodConflictsDetails",
+           "pattern": "UserDashboardSodConflictsDetails/{system}/{userId}",
+          "target": ["TargetUserDashboardSodConflictsDetails"]
         }
       ],
       "targets": {
@@ -367,7 +372,14 @@
             "transition": "slide",
             "viewId": "maxCusBySinTaxNumDet",
             "viewName": "maxCusBySinTaxNumDet"
-        }
+        },
+        "TargetUserDashboardSodConflictsDetails": {
+        "viewType": "XML",
+        "transition": "slide",
+        "clearControlAggregation": false,
+       "viewId": "UserDashboardSodConflictsDetails",
+        "viewName": "UserDashboardSodConflictsDetails"
+}
       }
     },
     "rootView": {
