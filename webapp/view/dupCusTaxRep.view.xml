@@ -1,0 +1,461 @@
+
+<mvc:View
+    controllerName="naxverity.controller.dupCusTaxRep"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns="sap.m"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table"
+    height="100%">
+
+    <Page id="_IDGenPage9" title="Duplicate Customer Tax Numbers" enableScrolling="true">
+        <content>
+
+            <!-- FILTER BAR -->
+            <fb:FilterBar id="_IDGenFilterBar2"
+                useToolbar="false"
+                showGoOnFB="true"
+                showFilterConfiguration="false"
+                showClearOnFB="false"
+                search="onFilterSearch">
+
+                <fb:filterGroupItems>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem10"
+                        groupName="G1"
+                        name="Country"
+                        label="Country"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput4"
+                                showValueHelp="true"
+                                valueHelpRequest="onCountryCodeVH"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem11"
+                        groupName="G1"
+                        name="Customer"
+                        label="Customer"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput5"
+                                showValueHelp="true"
+                                valueHelpRequest="onCustomerHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem12"
+                        groupName="G1"
+                        name="TaxType"
+                        label="Tax Type"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select id="_IDGenSelect1" selectedKey="All">
+                                <core:Item id="_IDGenItem19" key="All" text="All"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem13"
+                        groupName="G1"
+                        name="TaxNumber"
+                        label="Tax Number"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput6"
+                                showValueHelp="true"
+                                valueHelpRequest="onTaxNumHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem14"
+                        groupName="G1"
+                        name="City"
+                        label="City"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput7" showValueHelp="true"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem15"
+                        groupName="G1"
+                        name="Region"
+                        label="Region"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select id="_IDGenSelect2" selectedKey="All">
+                                <core:Item id="_IDGenItem20" key="All" text="All"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+
+            <!-- KPI TILES -->
+            <FlexBox id="_IDGenFlexBox3"
+                width="100%"
+                direction="Row"
+                wrap="Wrap"
+                justifyContent="Start"
+                alignItems="Start"
+                class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
+
+                <GenericTile id="_IDGenGenericTile4"
+                    header="Total Customers"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onPressTotCusTile">
+                    <TileContent id="_IDGenTileContent14">
+                        <HBox id="_IDGenHBox14" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus25"
+                                icon="sap-icon://group"
+                                state="Information"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent6"
+                                value="{CusDisModel>/TotalCustomers}"
+                                valueColor="Neutral"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="_IDGenGenericTile5"
+                    header="Customers with Duplicate Tax Numbers"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onPressCusWithDupTaxNumTile">
+                    <TileContent id="_IDGenTileContent15">
+                        <HBox id="_IDGenHBox15" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus26"
+                                icon="sap-icon://group"
+                                state="Success"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent7"
+                                value="{CusDisModel>/DuplicateCustomers}"
+                                valueColor="Good"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <GenericTile id="_IDDupCusTaxTile6"
+                    header="Duplicate Tax Numbers"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onPressDupTaxNumTile">
+                    <TileContent id="_IDGenTileContent16">
+                        <HBox id="_IDGenHBox16" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus27"
+                                icon="sap-icon://customer"
+                                state="Warning"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent8"
+                                value="{CusDisModel>/DupTaxNumbers}"
+                                valueColor="Critical"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+                <!-- <GenericTile id="_IDGenGenericTile7"
+                    header="Customers per Duplicate (Total Records)"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onPressTotalRecordsTile">
+                    <TileContent id="_IDGenTileContent17">
+                        <HBox id="_IDGenHBox17" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus28"
+                                icon="sap-icon://group"
+                                state="Information"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent9"
+                                value="{CusDisModel>/TotalDuplicateRecords}"
+                                valueColor="Neutral"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile> -->
+
+                <GenericTile id="_IDmaxCusSinTaxNum"
+                    header="Max. Customers for a Single Tax Number"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onPressMaxCusInTaxTile">
+                    <TileContent id="_IDGenTileContent18">
+                        <HBox id="_IDGenHBox18" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus29"
+                                icon="sap-icon://alert"
+                                state="Error"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent10"
+                                value="{CusDisModel>/MaxCustomers}"
+                                valueColor="Error"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                </GenericTile>
+
+            </FlexBox>
+
+            <!-- CHARTS ROW -->
+            <FlexBox id="_IDGenFlexBox4"
+                renderType="Bare"
+                class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
+                <!-- Duplicate Customers By Country -->
+                <VBox id="_IDGen20"
+                    renderType="Bare"
+            
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+
+                    <Title id="_IDGitle7"
+                        text="Duplicate Customers By Country"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame
+                        id="_IDGerame1"
+                        vizType="column"
+                        width="100%"
+                        height="220px"
+                        selectData="onDuplicateCountrySelect">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset
+                                id="_IDGenFlattenedDatset8"
+                                data="{dupCountryModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition
+                                        id="_IDGenDimensionDef8"
+                                        name="Country"
+                                        value="{dupCountryModel>Country}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition
+                                        id="_IDGenMeasureDef"
+                                        name="Customer Count"
+                                        value="{dupCountryModel>Cust_Count}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem
+                                id="_IDGenFee16"
+                                uid="valueAxis"
+                                type="Measure"
+                                values="Customer Count"/>
+
+                            <viz.feeds:FeedItem
+                                id="_IDGenedItem17"
+                                uid="categoryAxis"
+                                type="Dimension"
+                                values="Country"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+                </VBox>
+
+                <!-- CUSTOMER DISTRIBUTION
+                <VBox id="_IDGenVBox19"
+                    renderType="Bare"
+                    class="auditChartCard poMatchCard"
+                    width="600px">
+
+                    <Title id="_IDGenTitle6"
+                        text="Customer Distribution"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame id="_IDGenVizFrame"
+                        vizType="donut"
+                        width="570px"
+                        height="220px"
+                        selectData="onCustomerDistributionSelect">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset7"
+                                data="{CusDisModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition7"
+                                        name="Customers"
+                                        value="{CusDisModel>CustomerType}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition7"
+                                        name="CustomerCount"
+                                        value="{CusDisModel>CustomerCount}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem14"
+                                uid="size"
+                                type="Measure"
+                                values="CustomerCount"/>
+
+                            <viz.feeds:FeedItem id="_IDGenFeedItem15"
+                                uid="color"
+                                type="Dimension"
+                                values="Customers"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+                </VBox> -->
+
+                <!-- TOP 5 DUPLICATE TAX NUMBERS -->
+                <VBox id="_IDGenVBox20"
+                    renderType="Bare"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+
+                    <Title id="_IDGenTitle7"
+                        text="Top 5 Duplicate Tax Numbers by Customer Count"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame
+                        id="_IDGenVizFrame1"
+                        vizType="bar"
+                        width="100%"
+                        height="220px"
+                        selectData="onTop5TaxNumberSelect">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset
+                                id="_IDGenFlattenedDataset8"
+                                data="{top5countModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition
+                                        id="_IDGenDimensionDefinition8"
+                                        name="Tax Number"
+                                        value="{top5countModel>TaxNumber}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition
+                                        id="_IDGenMeasureDefinition8"
+                                        name="Customer Count"
+                                        value="{top5countModel>Cust_Count}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem
+                                id="_IDGenFeedItem16"
+                                uid="valueAxis"
+                                type="Measure"
+                                values="Customer Count"/>
+
+                            <viz.feeds:FeedItem
+                                id="_IDGenFeedItem17"
+                                uid="categoryAxis"
+                                type="Dimension"
+                                values="Tax Number"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+                </VBox>
+
+            </FlexBox>
+            <!-- <FlexBox id="_IDGenFlexBox5" width="400px">
+                Duplicate Customers By Country
+                <VBox id="_IDGen20"
+                    renderType="Bare"
+                    width="300px"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+
+                    <Title id="_IDGitle7"
+                        text="Duplicate Customers By Country"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame
+                        id="_IDGerame1"
+                        vizType="column"
+                        width="300px"
+                        height="220px"
+                        selectData="onDuplicateCountrySelect">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset
+                                id="_IDGenFlattenedDatset8"
+                                data="{dupCountryModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition
+                                        id="_IDGenDimensionDef8"
+                                        name="Country"
+                                        value="{dupCountryModel>Country}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition
+                                        id="_IDGenMeasureDef"
+                                        name="Customer Count"
+                                        value="{dupCountryModel>Cust_Count}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem
+                                id="_IDGenFee16"
+                                uid="valueAxis"
+                                type="Measure"
+                                values="Customer Count"/>
+
+                            <viz.feeds:FeedItem
+                                id="_IDGenedItem17"
+                                uid="categoryAxis"
+                                type="Dimension"
+                                values="Country"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+                </VBox>
+
+            </FlexBox> -->
+            <!-- CUSTOMER DETAILS TABLE
+            <VBox id="_IDGenVBox21"
+                width="100%"
+                renderType="Bare"
+                class="sapUiTinyMargin auditChartCard">
+
+                <smartTable:SmartTable id="_IDGenSmartTable7"
+                    entitySet="DuplicateTaxVenderDetailSet"
+                    tableType="Table"
+                    header="Duplicate Tax Number Details"
+                    showRowCount="true"
+                    enableExport="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    persistencyKey="DupCusTaxNum"
+                    enableAutoBinding="true"
+                    initiallyVisibleFields="TaxNumber,TaxType,DupCount,Customer,CustomerName,Country,City,PostalCode,Region"
+                    initialise="onSmartTableInit"
+                    beforeRebindTable="onBeforeRebindTable">
+
+                </smartTable:SmartTable>
+
+            </VBox> -->
+
+        </content>
+    </Page>
+</mvc:View>
