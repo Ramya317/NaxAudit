@@ -352,7 +352,7 @@
                             <VBox id="trendChartBox" renderType="Bare" class="cmChartBox">
                                 <viz:VizFrame id="trendChart" vizType="line"
                                               width="100%" height="280px"
-                                              uiConfig="{applicationSet:'fiori'}">
+                                              >
                                     <viz:dataset>
                                         <viz.data:FlattenedDataset id="trendDataset" data="{trendModel>/items}">
                                             <viz.data:dimensions>
@@ -534,14 +534,14 @@
                                 </fb:control>
                             </fb:FilterGroupItem>
 
-                            <fb:FilterGroupItem id="riskFiCompany" groupName="G1" name="company"
-                                                label="Company Code" visibleInFilterBar="true">
-                                <fb:control>
-                                    <Select id="riskSelCompany" selectedKey="all">
-                                        <core:Item id="riskCompanyItem" key="all" text="All"/>
-                                    </Select>
-                                </fb:control>
-                            </fb:FilterGroupItem>
+                <fb:FilterGroupItem id="riskFiCompany" groupName="G1" name="company"
+                                    label="Company Code" visibleInFilterBar="true">
+                    <fb:control>
+                        <Select id="riskSelCompany" selectedKey="all">
+                            <core:Item id="riskCompanyItem" key="all" text="All"/>
+                        </Select>
+                    </fb:control>
+                </fb:FilterGroupItem>
 
                             <fb:FilterGroupItem id="riskFiDomain" groupName="G1" name="riskDomain"
                                                 label="Risk Domain" visibleInFilterBar="true">
@@ -575,9 +575,11 @@
                             <fb:FilterGroupItem id="riskFiPeriod" groupName="G1" name="assessmentPeriod"
                                                 label="Assessment Period" visibleInFilterBar="true">
                                 <fb:control>
-                                    <Select id="riskSelPeriod" selectedKey="Q4">
-                                        <core:Item id="riskPeriodItem" key="Q4" text="Q4 2026"/>
-                                    </Select>
+                                   
+                                <Select id="riskSelPeriod" selectedKey="all">
+                                    <core:Item id="riskPeriodItem" key="all" text="All"/>
+                                </Select>
+
                                 </fb:control>
                             </fb:FilterGroupItem>
 
@@ -879,7 +881,7 @@
                                     <Column id="rtColDue" width="19%"><Text id="rtHDue" text="Due Date"/></Column>
                                 </columns>
                                 <items>
-                                    <ColumnListItem id="rtItem" type="Active" press="onRiskTopPress">
+                                    <ColumnListItem id="rtItem">
                                         <cells>
                                             <Text id="rtCNo" text="{riskTopModel>no}"/>
                                             <Text id="rtCRisk" text="{riskTopModel>risk}"/>
@@ -911,7 +913,8 @@
                                   class="sapUiSizeCompact"
                                   items="{riskAiModel>/items}"
                                   noDataText="No AI insights available">
-                                <CustomListItem id="riskAiItem" type="Active" press="onRiskAiPress">
+                                   <!-- SOC - Sitara - Risk AI List Item -->
+                                <CustomListItem id="riskAiItem">
                                     <HBox id="riskAiItemBox" alignItems="Center"
                                           class="sapUiTinyMarginTopBottom sapUiSmallMarginBeginEnd">
                                         <core:Icon id="riskAiItemIcon" src="sap-icon://circle-task-2"
@@ -934,7 +937,7 @@
                                    level="H4" class="cmCardTitle"/>
 
                             <Table id="riskRegTable" width="100%"
-                                   mode="MultiSelect"
+                                   mode="None"
                                    items="{riskRegModel>/items}"
                                    class="sapUiSizeCompact"
                                    noDataText="No data available">
@@ -953,9 +956,9 @@
                                     <Column id="rgColDue" width="7%"><Text id="rgHDue" text="Due Date"/></Column>
                                 </columns>
                                 <items>
-                                    <ColumnListItem id="rgItem" type="Active" press="onRiskRegisterPress">
+                                    <ColumnListItem id="rgItem">
                                         <cells>
-                                            <Link id="rgCId" text="{riskRegModel>id}"/>
+                                            <Text id="rgCId" text="{riskRegModel>id}"/>
                                             <Text id="rgCTitle" text="{riskRegModel>title}"/>
                                             <Text id="rgCModule" text="{riskRegModel>module}"/>
                                             <Text id="rgCDomain" text="{riskRegModel>domain}"/>
@@ -1401,14 +1404,14 @@
                     </FlexBox>
 
                 </VBox>
-                
+
 
                 <!-- SOD : NEW USERS DETAILS (navigated view) -->
                 <VBox id="sodNewUsersContent" visible="false" width="auto"
                       class="sapUiSizeCompact sapUiTinyMarginTop sapUiSmallMarginBegin sapUiSmallMarginEnd">
 
                     <FlexBox id="nuHeader" alignItems="Center" class="sapUiSmallMarginBottom">
-                        
+
                         <VBox id="nuHeadingBox" class="sapUiSmallMarginBegin">
                             <Title id="nuTitle" level="H3" class="customHeading"
                                    text="{= 'New Users (' + ${newUsersModel>/count} + ')' }"/>
@@ -2596,7 +2599,7 @@
                                         </viz:feeds>
                                     </viz:VizFrame>
                                 </VBox>
-                            </FlexBox>                            
+                            </FlexBox>
                             <!-- REPORT LIST (changes with every nav item) -->
                             <VBox
                                 id="rptTableCard"
@@ -2605,6 +2608,8 @@
                                 <table:Table
                                     id="rptTable"
                                     width="100%"
+                                   
+
                                     selectionMode="None"
                                     enableColumnReordering="false"
                                     alternateRowColors="false"

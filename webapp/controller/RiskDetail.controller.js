@@ -1,413 +1,296 @@
-
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/odata/v2/ODataModel",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/model/json/JSONModel",
-    "sap/m/Column",
-    "sap/m/ColumnListItem",
-    "sap/m/Text",
-    "sap/m/Link",
-    "sap/m/ObjectStatus",
     "sap/m/MessageToast"
-], function (Controller, ODataModel, Filter, FilterOperator, JSONModel,
-             Column, ColumnListItem, Text, Link, ObjectStatus, MessageToast) {
+], function (Controller, ODataModel, Filter, FilterOperator, JSONModel, MessageToast) {
     "use strict";
 
-    var RISK_SERVICE_URL = "/sap/opu/odata/SAP/ZNAX_AUDIT_SRV/";
-    var RISK_DETAIL_ENTITY = "/RiskAssessmentDetailSet";
-
-    var HIDDEN_FIELDS = new Set([
-        "__metadata", "TileKey", "ItemKey", "Section", "Seq",
-        "Period", "User", "UserName"
-    ]);
-
-    var FIELD_LABELS = {
-        RiskId: "Risk ID",
-        LeftTcode: "Left T-code",
-        RightTcode: "Right T-code",
-        RiskDesc: "Risk Description",
-        InherentScore: "Inherent Score",
-        ResidualScore: "Residual Score",
-        ActiveUsers: "Active Users",
-        InactiveUsers: "Inactive Users",
-        FullName: "Full Name",
-        UserStatus: "User Status",
-        LastLogon: "Last Logon",
-        LeftRoles: "Left Roles",
-        RightRoles: "Right Roles"
+    // Risk Assessment Details (Level 1): ZNAX_AUDIT_SRV / RiskAssessmentDetailSet
+    var RISK = {
+        route: "RouteRiskDetail",
+        usersRoute: "RouteRiskUsers",
+        homeRoute: "RouteView1",
+        serviceUrl: "/sap/opu/odata/SAP/ZNAX_AUDIT_SRV/",
+        entity: "RiskAssessmentDetailSet"
     };
 
-    var FIELD_WIDTHS = {
-        RiskId: 8,
-        LeftTcode: 9,
-        RightTcode: 9,
-        Module: 7,
-        Domain: 14,
-        RiskDesc: 30,
-        Criticality: 9,
-        Impact: 7,
-        Likelihood: 9,
-        InherentScore: 9,
-        ResidualScore: 9,
-        Status: 9,
-        ActiveUsers: 9,
-        InactiveUsers: 10,
-        FullName: 14,
-        UserStatus: 10,
-        LastLogon: 11,
-        LeftRoles: 17,
-        RightRoles: 17
+    // fields that do not exist in the service: always removed from $select / $orderby
+    var BLOCKED_FIELDS = ["Seq", "Section"];
+
+    // always requested (the Risk ID link needs it)
+    var ALWAYS_SELECT = ["RiskId"];
+
+    var LABELS = {
+        RiskId: "Risk ID", RiskDesc: "Risk Description", Module: "Module", Domain: "Domain",
+        Criticality: "Criticality", Impact: "Impact", Likelihood: "Likelihood",
+        InherentScore: "Inherent Score", ResidualScore: "Residual Score", Status: "Status",
+        ActiveUsers: "Active Users", InactiveUsers: "Inactive Users",
+        LeftTcode: "Left T-code", RightTcode: "Right T-code", FullName: "Full Name",
+        UserStatus: "User Status", LastLogon: "Last Logon",
+        LeftRoles: "Left Roles", RightRoles: "Right Roles"
     };
 
-    function cellText(v) {
-        if (v === undefined || v === null) {
-            return "";
-        }
-        if (v instanceof Date) {
-            return v.toLocaleDateString();
-        }
-        return String(v).replace(/^(-?\d+)\.0+$/, "$1").trim();
-    }
+    var WIDTHS = {
+        RiskId: 9, LeftTcode: 10, RightTcode: 10, Module: 8, Domain: 18, RiskDesc: 34,
+        Criticality: 10, Impact: 8, Likelihood: 10, InherentScore: 10, ResidualScore: 10,
+        Status: 9, ActiveUsers: 10, InactiveUsers: 11, FullName: 14, UserStatus: 10,
+        LastLogon: 11, LeftRoles: 17, RightRoles: 17
+    };
 
-    function humanize(s) {
-        return s.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-            .replace(/_/g, " ")
-            .replace(/\b([a-z])/g, function (c) {
-                return c.toUpperCase();
-            });
-    }
-
+    // Criticality text -> ObjectStatus state
     function levelState(s) {
         s = String(s || "").trim().toLowerCase();
 
-        if (s === "critical") {
-            return "Error";
-        }
-        if (s === "high" || s === "medium") {
-            return "Warning";
-        }
-        if (s === "low") {
-            return "Success";
-        }
+        if (s === "critical") { return "Error"; }
+        if (s === "high" || s === "medium") { return "Warning"; }
+        if (s === "low") { return "Success"; }
         return "None";
     }
 
-    function makeTableData(aRows) {
-        var aKeys = [];
+    // Leading property of a SmartTable column (custom columns carry it as a JSON string)
+    function columnKey(oColumn) {
+        var p = oColumn.data("p13nData");
 
-        (aRows || []).forEach(function (o) {
-            Object.keys(o).forEach(function (k) {
-                var v = o[k];
-                var bComplex = v !== null &&
-                    typeof v === "object" &&
-                    !(v instanceof Date);
+        if (typeof p === "string") {
+            try {
+                p = JSON.parse(p);
+            } catch (e) {
+                p = null;
+            }
+        }
 
-                if (!HIDDEN_FIELDS.has(k) &&
-                    !bComplex &&
-                    aKeys.indexOf(k) < 0) {
-                    aKeys.push(k);
-                }
+        return (p && (p.leadingProperty || p.columnKey)) || "";
+    }
+
+    // Property names that exist in $metadata for the entity set (null if unknown)
+    function validProperties(oModel) {
+        try {
+            var oMeta = oModel.getMetaModel();
+            var oSet = oMeta.getODataEntitySet(RISK.entity);
+            var oType = oMeta.getODataEntityType(oSet.entityType);
+
+            return oType.property.map(function (p) {
+                return p.name;
             });
-        });
-
-        aKeys = aKeys.filter(function (k) {
-            return (aRows || []).some(function (o) {
-                return cellText(o[k]) !== "";
-            });
-        });
-
-        var iWidth = 0;
-
-        var aColumns = aKeys.map(function (k) {
-            var iRem = FIELD_WIDTHS[k] || 11;
-            iWidth += iRem;
-
-            return {
-                key: k,
-                label: FIELD_LABELS[k] || humanize(k),
-                width: iRem + "rem"
-            };
-        });
-
-        return {
-            keys: aKeys,
-            columns: aColumns,
-            width: iWidth >= 80 ? iWidth + "rem" : "100%",
-
-            rows: (aRows || []).map(function (o) {
-                var r = {};
-
-                aKeys.forEach(function (k) {
-                    r[k] = cellText(o[k]);
-
-                    if (k === "Criticality") {
-                        r[k + "State"] = levelState(r[k]);
-                    }
-                });
-
-                return r;
-            })
-        };
+        } catch (e) {
+            return null;
+        }
     }
 
     return Controller.extend("naxverity.controller.RiskDetail", {
 
+        // used by the Criticality ObjectStatus in the view
+        levelState: levelState,
+
         onInit: function () {
+
             this.getView().setModel(new JSONModel({
                 title: "Risk Assessment Details",
-                subtitle: "",
-                count: 0,
-                rows: []
+                subtitle: ""
             }), "riskDetailModel");
 
-            this._oRiskModel = new ODataModel(
-                RISK_SERVICE_URL,
-                { useBatch: false }
-            );
+            this._oModel = new ODataModel(RISK.serviceUrl, { useBatch: false });
 
-            this.getOwnerComponent().getRouter()
-                .getRoute("RouteRiskDetail")
-                .attachPatternMatched(this._onRouteMatched, this);
+            // SmartTable needs the OData model as default model
+            this.getView().setModel(this._oModel);
+            this._oModel.attachRequestFailed(this._onRequestFailed, this);
+
+            this._bReady = false;
+            this._oQuery = null;
+
+            this.getOwnerComponent()
+                .getRouter()
+                .getRoute(RISK.route)
+                .attachPatternMatched(this._onMatched, this);
         },
 
-        _onRouteMatched: function (oEvent) {
-            var oQuery = oEvent.getParameter("arguments")["?query"] || {};
+        onExit: function () {
 
-            // Preserve the original dashboard filters for RiskUsers navigation
-            this._oRouteQuery = oQuery;
+            this.getOwnerComponent()
+                .getRouter()
+                .getRoute(RISK.route)
+                .detachPatternMatched(this._onMatched, this);
 
-            this._loadRiskDetails(oQuery);
+            if (this._oModel) {
+                this._oModel.destroy();
+                this._oModel = null;
+            }
         },
 
-        _loadRiskDetails: function (oQuery) {
-            var sTileKey = oQuery.tileKey || "";
-            var sItemKey = oQuery.itemKey || "";
-            var sPeriod = oQuery.period || "";
-            var sUser = oQuery.user || "ALL";
+        // Route matched: the dashboard sends tileKey / itemKey / period / user ... in ?query
+        _onMatched: function (oEvent) {
 
-            var oTable = this.byId("riskDetailTable");
-            var oContent = this.byId("riskDetailContent");
+            var q = oEvent.getParameter("arguments")["?query"] || {};
 
-            var iRequest = this._iRequest =
-                (this._iRequest || 0) + 1;
-
-            this._aKeys = [];
-            this.byId("riskDetailSearch").setValue();
-
-            oTable.unbindItems();
-            oTable.destroyColumns();
-            oTable.setNoDataText("Loading...");
+            this._oQuery = q;
 
             this.getView().getModel("riskDetailModel").setData({
-                title: oQuery.title || "Risk Assessment Details",
-                subtitle: "Period: " + sPeriod + " | User: " + sUser,
-                count: 0,
-                rows: []
+                title: q.title || "Risk Assessment Details",
+                subtitle: "Period: " + (q.period || "") +
+                    " | User: " + (q.user || "ALL") +
+                    " | Company: " + (q.bukrs || "ALL")
             });
 
-            oContent.setBusy(true);
+            if (this._bReady) {
+                this.byId("riskDetailSmartTable").rebindTable(true);
+            }
+        },
 
-            var aFilters = [
-                new Filter("TileKey", FilterOperator.EQ, sTileKey)
-            ];
+        // SmartTable has read the $metadata
+        onInitialise: function () {
 
-            if (sItemKey) {
-                aFilters.push(
-                    new Filter("ItemKey", FilterOperator.EQ, sItemKey)
-                );
+            this._bReady = true;
+
+            this._applyColumnLayout();
+
+            if (this._oQuery) {
+                this.byId("riskDetailSmartTable").rebindTable(true);
+            }
+        },
+
+        // header texts + widths (no column is ever hidden here)
+        _applyColumnLayout: function () {
+
+            var iWidth = 0;
+            var oTable = this.byId("riskDetailTable");
+
+            oTable.getColumns().forEach(function (oColumn) {
+                var sKey = columnKey(oColumn);
+
+                if (!sKey) {
+                    return;
+                }
+
+                var iRem = WIDTHS[sKey] || 11;
+
+                oColumn.setWidth(iRem + "rem");
+
+                if (oColumn.getVisible()) {
+                    iWidth += iRem;
+                }
+
+                var oHeader = oColumn.getHeader();
+
+                if (LABELS[sKey] && oHeader && oHeader.setText) {
+                    oHeader.setText(LABELS[sKey]);
+                }
+            });
+
+            oTable.setWidth(iWidth >= 80 ? iWidth + "rem" : "100%");
+        },
+
+        // GET /RiskAssessmentDetailSet?$filter=...
+        onBeforeRebindTable: function (oEvent) {
+
+            var oParams = oEvent.getParameter("bindingParams");
+            var q = this._oQuery || {};
+
+            oParams.parameters = oParams.parameters || {};
+
+            // $select: only properties that really exist (Seq / Section are removed)
+            if (oParams.parameters.select) {
+                var aValid = validProperties(this._oModel);
+
+                var aSelect = String(oParams.parameters.select).split(",").map(function (s) {
+                    return s.trim();
+                }).filter(function (s) {
+                    return s && BLOCKED_FIELDS.indexOf(s) < 0 && (!aValid || aValid.indexOf(s) >= 0);
+                });
+
+                ALWAYS_SELECT.forEach(function (s) {
+                    if (aSelect.indexOf(s) < 0) {
+                        aSelect.push(s);
+                    }
+                });
+
+                oParams.parameters.select = aSelect.join(",");
             }
 
-            aFilters.push(
-                new Filter("Period", FilterOperator.EQ, sPeriod)
-            );
+            // filters: same as the old working read()
+            oParams.filters.push(new Filter("TileKey", FilterOperator.EQ, q.tileKey || ""));
 
-            aFilters.push(
-                new Filter("UserName", FilterOperator.EQ, sUser)
-            );
+            if (q.itemKey) {
+                oParams.filters.push(new Filter("ItemKey", FilterOperator.EQ, q.itemKey));
+            }
 
-            this._oRiskModel.read(RISK_DETAIL_ENTITY, {
-                filters: aFilters,
+            oParams.filters.push(new Filter("Period", FilterOperator.EQ, q.period || ""));
 
-                success: function (oData) {
-                    if (iRequest !== this._iRequest) {
-                        return;
-                    }
+            if (q.module) {
+                oParams.filters.push(new Filter("Module", FilterOperator.EQ, q.module));
+            }
 
-                    var aRows = (oData && oData.results) || [];
+            if (q.domain) {
+                oParams.filters.push(new Filter("Domain", FilterOperator.EQ, q.domain));
+            }
 
-                    aRows.sort(function (a, b) {
-                        return (Number(a.Seq) || 0) -
-                            (Number(b.Seq) || 0);
-                    });
+            oParams.filters.push(new Filter("UserName", FilterOperator.EQ, q.user || "ALL"));
 
-                    oContent.setBusy(false);
-                    this._fillRiskDetail(aRows);
-                }.bind(this),
+            // company only when a real company was chosen
+            if (q.bukrs && q.bukrs !== "ALL") {
+                var aProps = validProperties(this._oModel);
 
-                error: function (oError) {
-                    if (iRequest !== this._iRequest) {
-                        return;
-                    }
+                if (aProps && aProps.indexOf("Bukrs") >= 0) {
+                    oParams.filters.push(new Filter("Bukrs", FilterOperator.EQ, q.bukrs));
+                }
+            }
 
-                    oContent.setBusy(false);
-
-                    oTable.setNoDataText(
-                        "Failed to load details (HTTP " +
-                        (oError.statusCode || "?") + ")"
-                    );
-
-                    MessageToast.show(
-                        "Failed to load Risk details (HTTP " +
-                        (oError.statusCode || "?") + ")"
-                    );
-                }.bind(this)
-            });
+            // $orderby must not contain unknown fields
+            if (oParams.sorter && oParams.sorter.length) {
+                oParams.sorter = oParams.sorter.filter(function (oSorter) {
+                    return BLOCKED_FIELDS.indexOf(oSorter.sPath) < 0;
+                });
+            }
         },
 
-        _fillRiskDetail: function (aRows) {
-            var oTable = this.byId("riskDetailTable");
-            var oModel = this.getView().getModel("riskDetailModel");
+        _onRequestFailed: function (oEvent) {
 
-            var oData = makeTableData(aRows);
+            var sUrl = String(oEvent.getParameter("url") || "");
 
-            this._aKeys = oData.keys;
-
-            oTable.setNoDataText(
-                "No detail records returned for this item"
-            );
-
-            oTable.setWidth(oData.width);
-
-            oData.columns.forEach(function (c) {
-                oTable.addColumn(new Column({
-                    width: c.width,
-                    header: new Text({
-                        text: c.label
-                    })
-                }));
-            });
-
-            oModel.setProperty("/count", oData.rows.length);
-            oModel.setProperty("/rows", oData.rows);
-
-            oTable.bindItems({
-                path: "riskDetailModel>/rows",
-
-                template: new ColumnListItem({
-                    cells: oData.columns.map(function (c) {
-                        var sPath =
-                            "{riskDetailModel>" + c.key + "}";
-
-                        if (c.key === "Criticality") {
-                            return new ObjectStatus({
-                                text: sPath,
-                                state: "{riskDetailModel>" +
-                                    c.key + "State}"
-                            });
-                        }
-
-                        // Make only the Risk ID column clickable
-                        if (c.key === "RiskId") {
-                            return new Link({
-                                text: sPath,
-                                press: this.onRiskIdPress.bind(this)
-                            });
-                        }
-
-                        return new Text({
-                            text: sPath
-                        });
-                    }, this)
-                })
-            });
-        },
-
-        // Navigate from RiskDetail to RiskUsers
-        onRiskIdPress: function (oEvent) {
-            var oContext = oEvent.getSource()
-                .getBindingContext("riskDetailModel");
-
-            if (!oContext) {
+            if (sUrl.indexOf(RISK.entity) < 0) {
                 return;
             }
 
-            var oData = oContext.getObject();
-            var oQuery = this._oRouteQuery || {};
+            var oResponse = oEvent.getParameter("response") || {};
 
-            if (!oData.RiskId) {
+            console.error("RiskDetail request failed:", sUrl, oResponse);
+            MessageToast.show("Failed to load Risk details (HTTP " + (oResponse.statusCode || "?") + ")");
+        },
+
+        // Level 1 -> Level 2: Risk ID click opens the users of that risk
+        onRiskIdPress: function (oEvent) {
+
+            var oContext = oEvent.getSource().getBindingContext();
+            var sRiskId = oContext && oContext.getProperty("RiskId");
+            var q = this._oQuery || {};
+
+            if (!sRiskId) {
                 MessageToast.show("Risk ID is not available");
                 return;
             }
 
-            this.getOwnerComponent().getRouter().navTo(
-                "RouteRiskUsers",
-                {
-                    "?query": {
-                        riskId: oData.RiskId,
-                        tileKey: oQuery.tileKey || "",
-                        itemKey: oQuery.itemKey || "",
-                        period: oQuery.period || "",
-                        user: oQuery.user || "ALL",
-                        title: "Users for Risk " + oData.RiskId
-                    }
+            this.getOwnerComponent().getRouter().navTo(RISK.usersRoute, {
+                "?query": {
+                    riskId: sRiskId,
+                    tileKey: q.tileKey || "",
+                    itemKey: q.itemKey || "",
+                    period: q.period || "",
+                    user: q.user || "ALL",
+                    bukrs: q.bukrs || "ALL",
+                    module: q.module || "",
+                    domain: q.domain || "",
+                    title: "Users for Risk " + sRiskId
                 }
-            );
+            });
         },
 
         onRiskDetailBack: function () {
-            this._iRequest = (this._iRequest || 0) + 1;
 
-            this.getOwnerComponent().getRouter().navTo(
-                "RouteView1",
-                {},
-                true
-            );
-        },
-
-        onRiskDetailSearch: function (oEvent) {
-            var sQuery = oEvent.getParameter("newValue");
-
-            if (sQuery === undefined) {
-                sQuery = oEvent.getParameter("query");
-            }
-
-            var oBinding = this.byId("riskDetailTable")
-                .getBinding("items");
-
-            if (!oBinding) {
-                return;
-            }
-
-            if (!sQuery || !this._aKeys.length) {
-                oBinding.filter([]);
-                return;
-            }
-
-            oBinding.filter([
-                new Filter({
-                    filters: this._aKeys.map(function (k) {
-                        return new Filter(
-                            k,
-                            FilterOperator.Contains,
-                            sQuery
-                        );
-                    }),
-                    and: false
-                })
-            ]);
-        },
-
-        onRiskDetailUpdated: function () {
-            var oBinding = this.byId("riskDetailTable")
-                .getBinding("items");
-
-            this.getView().getModel("riskDetailModel")
-                .setProperty(
-                    "/count",
-                    oBinding ? oBinding.getLength() : 0
-                );
+            this.getOwnerComponent().getRouter().navTo(RISK.homeRoute, {}, true);
         }
+
     });
+
 });
