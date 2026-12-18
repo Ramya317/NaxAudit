@@ -1,0 +1,47 @@
+
+<mvc:View
+    controllerName="naxverity.controller.totCusRepDet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    height="100%">
+
+    <Page id="id_totCusRepDet" enableScrolling="true">
+        <content>
+            
+            <!-- Search Bar Aligned to Right -->
+            <HBox
+                id="_IDGenHBox19"
+                width="100%"
+                justifyContent="End"
+                class="sapUiSmallMarginTop sapUiSmallMarginEnd sapUiTinyMarginBottom">
+
+                <!-- <SearchField
+                        id="idCustomerSearch"
+                        width="350px"
+                        placeholder="Search Customer, Customer Name or Tax Number"
+                        liveChange="onCustomerSearch"
+                        class="sapUiSmallMarginEnd"/> -->
+            </HBox>
+
+            <smartTable:SmartTable
+                id="_IDGenSmartotCusRepDet"
+                entitySet="CustomerTaxDetailSet"
+                tableType="Table"
+                header="Total Customer Details"
+                showRowCount="true"
+                enableExport="true"
+                useTablePersonalisation="true"
+                useVariantManagement="false"
+                persistencyKey="DupCusTaxNum_Total"
+                enableAutoBinding="false"
+                initiallyVisibleFields="Customer,Customername,Taxtype,Taxnumber,Country,City,Postalcode,Region"
+                ignoredFields="Detailtype,Partner"
+                initialise="onSmartTableInit"
+                beforeRebindTable="onBeforeRebindTable">
+            </smartTable:SmartTable>
+
+        </content>
+    </Page>
+
+</mvc:View>

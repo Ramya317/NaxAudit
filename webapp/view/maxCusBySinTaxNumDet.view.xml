@@ -1,0 +1,35 @@
+<mvc:View
+    controllerName="naxverity.controller.maxCusBySinTaxNumDet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    height="100%">
+
+    <Page
+        id="_IDPage_maxCusBySinTaxNumDet"
+        enableScrolling="true">
+
+        <content>
+
+            <smartTable:SmartTable
+                id="Id_Tab_maxCusBySinTax"
+                entitySet="CustomerTaxDetailSet"
+                tableType="Table"
+                header="Maximum Customer for a single Tax numbes"
+                showRowCount="true"
+                enableExport="true"
+                useTablePersonalisation="true"
+                useVariantManagement="false"
+                persistencyKey="maxCusBySinTaxNum_Total"
+                enableAutoBinding="false"
+                initiallyVisibleFields="Taxtype,Taxnumber,Customer,Customername,Country,Postalcode"
+                initialise="onSmartTableInit"
+                beforeRebindTable="onBeforeRebindTable">
+
+            </smartTable:SmartTable>
+
+        </content>
+
+    </Page>
+
+</mvc:View>
