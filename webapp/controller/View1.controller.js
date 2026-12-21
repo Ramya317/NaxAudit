@@ -3214,6 +3214,13 @@ sap.ui.define([
                     categoryText: "P2P",
                     description: "Identifies customers sharing duplicate tax registration numbers to detect duplicate customer records, prevent duplicate transactions, and maintain customer master data integrity.",
                     route: "dupCusTaxRep"
+                },
+                {
+                    id: "RPT005",
+                    name: "Duplicate Bank Details of Vendor",
+                    categoryText: "P2P",
+                    description: "Identifies vendors sharing duplicate bank account details to detect potential duplicate vendor records, prevent fraudulent or duplicate payments, and maintain vendor master data integrity.",
+                    route: "DupBankVenRep"
                 }
             ];
 

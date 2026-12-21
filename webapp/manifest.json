@@ -227,6 +227,29 @@
             "target": "maxCusBySinTaxNumDet"
         },
         {
+            "name": "withDebugDetRep",
+            "pattern": "withDebugDetRep/{Category}",
+            "target": "withDebugDetRep"
+        },
+        {
+            "name": "userByUserTypeRepDet",
+            "pattern": "userByUserTypeRepDet/{UserType}",
+            "target": "userByUserTypeRepDet"
+        },
+        {
+            "name": "DupBankVenRep",
+            "pattern": "DupBankVenRep",
+            "target": "DupBankVenRep"
+        },
+        {
+            "name": "dupCusTaxTop5ByCouDet",
+            "pattern": "dupCusTaxTop5ByCouDet/{ChartType}/:Country:/:TaxNumber:",
+            "target": "dupCusTaxTop5ByCouDet"
+        },
+        {
+            "name": "DupBanVenKPITileDet",
+            "pattern": "DupBanVenKPITileDet/{Category}",
+            "target": "DupBanVenKPITileDet"
            "name": "RouteUserDashboardSodConflictsDetails",
            "pattern": "UserDashboardSodConflictsDetails/{system}/{userId}",
           "target": ["TargetUserDashboardSodConflictsDetails"]
@@ -378,6 +401,36 @@
             "viewId": "maxCusBySinTaxNumDet",
             "viewName": "maxCusBySinTaxNumDet"
         },
+        "withDebugDetRep": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "withDebugDetRep",
+            "viewName": "withDebugDetRep"
+        },
+        "userByUserTypeRepDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "userByUserTypeRepDet",
+            "viewName": "userByUserTypeRepDet"
+        },
+        "DupBankVenRep": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "DupBankVenRep",
+            "viewName": "DupBankVenRep"
+        },
+        "dupCusTaxTop5ByCouDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "dupCusTaxTop5ByCouDet",
+            "viewName": "dupCusTaxTop5ByCouDet"
+        },
+        "DupBanVenKPITileDet": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "DupBanVenKPITileDet",
+            "viewName": "DupBanVenKPITileDet"
+        }
         "TargetUserDashboardSodConflictsDetails": {
         "viewType": "XML",
         "transition": "slide",

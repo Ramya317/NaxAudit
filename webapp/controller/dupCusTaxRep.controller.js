@@ -16,7 +16,8 @@ sap.ui.define([
                 TotalCustomers: 0,
                 DuplicateCustomers: 0,
                 DupTaxNumbers: 0,
-                MaxCustomers: 0
+                MaxCustomers: 0,
+                items: []
             });
 
             this.getView().setModel(oCustomerModel, "CusDisModel");
@@ -36,6 +37,7 @@ sap.ui.define([
             this._loadMaxCustomers();
             this._loadTop5DuplicateTaxNumbers();
             this._loadDuplicateCustomersByCountry();
+            this._loadCustomerDistribution();
         },
 
         // Set Busy State for Individual Controls
@@ -357,7 +359,7 @@ sap.ui.define([
                     dataLabel: {
                         visible: true,
                         showTotal: true,
-                        formatString: "#,##0"
+                        
                     },
 
                     // drawingEffect: "glossy"
@@ -368,9 +370,9 @@ sap.ui.define([
                         visible: true,
                         text: "Customer Count"
                     },
-                    label: {
-                        formatString: "#,##0"
-                    }
+                    // label: {
+                    //     formatString: "#,##0"
+                    // }
                 },
 
                 categoryAxis: {
@@ -378,16 +380,16 @@ sap.ui.define([
                         visible: true,
                         text: "Tax Number"
                     },
-                    label: {
-                        rotation: "auto"
-                    }
+                    // label: {
+                    //     rotation: "auto"
+                    // }
                 },
 
-                interaction: {
-                    selectability: {
-                        mode: "single"
-                    }
-                },
+                // interaction: {
+                //     selectability: {
+                //         mode: "single"
+                //     }
+                // },
 
                 tooltip: {
                     visible: true
@@ -486,43 +488,121 @@ sap.ui.define([
                     dataLabel: {
                         visible: true,
                         showTotal: false,
-                        formatString: "#,##0"
+                        // formatString: "#,##0"
                     }
+                }
+            });
+        },
+        // Load Customer Distribution for Donut Chart
+        _loadCustomerDistribution: function () {
+
+            var oModel = this.getOwnerComponent().getModel("sodModel");
+            var oCustomerModel = this.getView().getModel("CusDisModel");
+
+            var oVizFrame = this.byId("VenDisVizFr");
+
+            if (!oModel) {
+                MessageBox.error("OData model is not available.");
+                return;
+            }
+
+            if (oVizFrame) {
+                oVizFrame.setBusy(true);
+            }
+
+            var aFilters = [
+                new Filter("ChartType", FilterOperator.EQ, "DIST"),
+                new Filter("Country", FilterOperator.EQ, "*"),
+                new Filter("TaxNumber", FilterOperator.EQ, "*"),
+                new Filter("Region", FilterOperator.EQ, "*")
+            ];
+
+            oModel.read("/DupCusTaxChartSet", {
+
+                filters: aFilters,
+
+                success: function (oData) {
+
+                    var aItems = (oData.results || []).map(function (oItem) {
+
+                        return {
+                            Label: oItem.Label,
+                            TotalCount: Number(oItem.TotalCount) || 0,
+                            CustomerCount: Number(oItem.CustomerCount) || 0,
+                            Percentage: Number(oItem.Percentage) || 0
+                        };
+
+                    });
+
+                    // Set donut chart data
+                    oCustomerModel.setProperty("/items", aItems);
+
+                    console.log("Customer Distribution Data:", aItems);
+
+                    this._configureCustomerDistributionVizFrame();
+
+                    if (oVizFrame) {
+                        oVizFrame.setBusy(false);
+                    }
+
+                }.bind(this),
+
+                error: function (oError) {
+
+                    if (oVizFrame) {
+                        oVizFrame.setBusy(false);
+                    }
+
+                    MessageBox.error("Unable to load Customer Distribution.");
+
+                    console.error("Customer Distribution Error:", oError);
+
+                }.bind(this)
+            });
+        },
+
+        // Configure Customer Distribution Donut Chart
+        _configureCustomerDistributionVizFrame: function () {
+
+            var oVizFrame = this.byId("VenDisVizFr");
+
+            if (!oVizFrame) {
+                return;
+            }
+
+            oVizFrame.setVizProperties({
+
+                title: {
+                    visible: false
                 },
 
-                valueAxis: {
-                    title: {
+                legend: {
+                    visible: true,
+                    position: "bottom"
+                },
+
+                plotArea: {
+                    dataLabel: {
                         visible: true,
-                        text: "Customer Count"
-                    },
-                    label: {
-                        formatString: "#,##0"
+                        // showTotal: false,
+                        // formatString: "#,##0"
                     }
                 },
 
-                categoryAxis: {
-                    title: {
-                        visible: true,
-                        text: "Country"
-                    },
-                    label: {
-                        rotation: "auto"
-                    }
-                },
-
-                interaction: {
-                    selectability: {
-                        mode: "single"
-                    }
-                },
+                // interaction: {
+                //     selectability: {
+                //         mode: "single"
+                //     }
+                // },
 
                 tooltip: {
                     visible: true
                 }
+
             });
         },
-
         // Handle Country Chart Selection
+        
         onDuplicateCountrySelect: function (oEvent) {
 
             var aSelectedData = oEvent.getParameter("data");
@@ -536,7 +616,63 @@ sap.ui.define([
 
             console.log("Selected Country:", sCountry);
 
-            // Add navigation or filtering logic here
+            this.getOwnerComponent().getRouter().navTo(
+                "dupCusTaxTop5ByCouDet",
+                {
+                    ChartType: "DCUS",
+                    Country: sCountry
+                }
+            );
+        },
+        onTop5TaxNumberSelect: function (oEvent) {
+
+            var aSelectedData = oEvent.getParameter("data");
+
+            if (!aSelectedData || !aSelectedData.length) {
+                return;
+            }
+
+            var sTaxNumber = aSelectedData[0].data.TaxNumber;
+
+            this.getOwnerComponent().getRouter().navTo(
+                "dupCusTaxTop5ByCouDet",
+                {
+                    ChartType: "TOP5",
+                    TaxNumber: sTaxNumber
+                }
+            );
+        },
+
+        // Handle Customer Distribution Donut Chart Selection
+        onCusDistributionSelect: function (oEvent) {
+
+            var aSelectedData = oEvent.getParameter("data");
+
+            if (!aSelectedData || !aSelectedData.length) {
+                return;
+            }
+
+            var sSelectedLabel = aSelectedData[0].data.Customers;
+
+            console.log("Selected Customer Category:", sSelectedLabel);
+
+            var sChartType = "";
+
+            if (sSelectedLabel === "Unique Customers") {
+                sChartType = "UNIDET";
+            } else if (sSelectedLabel === "Duplicate Customers") {
+                sChartType = "DUCU";
+            } else {
+                MessageBox.error("Invalid customer category selected.");
+                return;
+            }
+
+            this.getOwnerComponent().getRouter().navTo(
+                "dupCusTaxTop5ByCouDet",
+                {
+                    ChartType: sChartType
+                }
+            );
         },
         onPressTotCusTile:function(){
             this.getOwnerComponent().getRouter().navTo("totCusRepDet");

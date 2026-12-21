@@ -1,0 +1,31 @@
+<mvc:View
+    controllerName="naxverity.controller.DupBanVenKPITileDet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    xmlns:core="sap.ui.core">
+
+    <Page id="bankDetailsPage">
+
+        <content>
+
+            <smartTable:SmartTable
+                id="bankDetailsSmartTable"
+                entitySet="DuplicateBankVenDetailsSet"
+                tableType="Table"
+                useVariantManagement="false"
+                useTablePersonalisation="true"
+                enableExport="true"
+                header="{viewModel>/pageTitle}"
+                showRowCount="true"
+                enableAutoBinding="false"
+                initiallyVisibleFields="Vendor,BankCountry,BankKey,BankAccount,VendorName,BankDetailsType,City,BankName,VendorCount"
+                ignoredFields="Category"
+                initialise="onSmartTableInitialise"
+                beforeRebindTable="onBeforeRebindTable">
+
+            </smartTable:SmartTable>
+
+        </content>
+    </Page>
+</mvc:View>

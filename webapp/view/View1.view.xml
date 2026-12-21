@@ -2505,7 +2505,7 @@
                                                         class="sapUiTinyMarginEnd"/>
                                             <!-- <NumericContent value="{rptViewModel>/total}" valueColor="Neutral"
                                                             withMargin="false"/> -->
-                                                <NumericContent id="_IDGenNumericContent4" value="4" valueColor="Neutral"
+                                                <NumericContent id="_IDGenNumericContent4" value="5" valueColor="Neutral"
                                                             withMargin="false"/>
                                         </HBox>
                                     </TileContent>
@@ -2630,10 +2630,7 @@
                                                 id="rptTableTitle"
                                                 text="{= 'Available Reports (' + ${reportsModel>/count} + ')' }"
                                                 level="H4"/>
-
                                         <ToolbarSpacer id="_IDGenToolbarSpacer"/>
-
-
                                             <ToolbarSpacer id="_IDGenToolbarSpacer2"/>
 
                                             <SearchField

@@ -1,0 +1,31 @@
+<mvc:View
+    controllerName="naxverity.controller.withDebugDetRep"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    height="100%">
+    <Page
+        id="_ID_withDebugDetRep"
+        enableScrolling="true">
+        <content>
+            <smartTable:SmartTable
+                id="ID_withDebugDetRep"
+                entitySet="DebugUserDetailSet"
+                tableType="Table"
+                header="Users with Debug (Active)"
+                showRowCount="true"
+                enableExport="true"
+                useTablePersonalisation="true"
+                useVariantManagement="false"
+                persistencyKey="withDebugDetRep_Rep"
+                enableAutoBinding="false"
+                initiallyVisibleFields="UserId,UserName,ValidFrom,ValidTo,CreatedOn,LastLogon,UserStatus,AuthObject"
+                initialise="onSmartTableInit"
+                beforeRebindTable="onBeforeRebindTable">
+            </smartTable:SmartTable>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

@@ -1,0 +1,403 @@
+
+<mvc:View
+    controllerName="naxverity.controller.DupBankVenRep"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns="sap.m"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:table="sap.ui.table"
+    height="100%">
+
+    <Page id="_IDGenPage11"
+        title="Duplicate Bank Details of Vendor"
+        enableScrolling="true">
+
+        <content>
+
+            <!-- FILTER BAR -->
+            <fb:FilterBar id="_IDGenFilterBar4"
+                useToolbar="false"
+                showGoOnFB="true"
+                showFilterConfiguration="false"
+                showClearOnFB="false"
+                search="onFilterSearch">
+
+                <fb:filterGroupItems>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem24"
+                        groupName="G1"
+                        name="Vendor"
+                        label="Vendor"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput10"
+                                showValueHelp="true"
+                                valueHelpRequest="onVendorHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem25"
+                        groupName="G1"
+                        name="BankAccount"
+                        label="Bank Account"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput11"
+                                showValueHelp="true"
+                                valueHelpRequest="onBankAccountHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem26"
+                        groupName="G1"
+                        name="BankKey"
+                        label="Bank Key"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput12"
+                                showValueHelp="true"
+                                valueHelpRequest="onBankKeyHelp"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem27"
+                        groupName="G1"
+                        name="BankCountry"
+                        label="Bank Country"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select id="_IDGenSelect7"
+                                selectedKey="All"
+                                change="onFilterChange">
+                                <core:Item id="_IDGenItem25" key="All" text="All"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem28"
+                        groupName="G1"
+                        name="VendorName"
+                        label="Vendor Name"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Input id="_IDGenInput13" showValueHelp="true"/>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem29"
+                        groupName="G1"
+                        name="BankDetailsType"
+                        label="Bank Details Type"
+                        visibleInFilterBar="true">
+                        <fb:control>
+                            <Select id="_IDGenSelect8"
+                                selectedKey="All"
+                                change="onFilterChange">
+                                <core:Item id="_IDGenItem26" key="All" text="All"/>
+                            </Select>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+
+
+            <!-- KPI TILES -->
+            <FlexBox id="_IDGenFlexBox7"
+                width="100%"
+                direction="Row"
+                wrap="Wrap"
+                justifyContent="Start"
+                alignItems="Start"
+                class="sapUiTinyMarginBegin auditBoldTiles rptTiles">
+
+                <GenericTile id="totalVendorsTile"
+                    header="Total Vendors"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onBankTilePress">
+                    <TileContent id="_IDGenTileContent22">
+                        <HBox id="_IDGenHBox23" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus33"
+                                icon="sap-icon://group"
+                                state="Success"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent14"
+                                value="{BankDisModel>/TotalVendors}"
+                                valueColor="Good"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                    <customData>
+                        <core:CustomData key="category" value="TOTAL"/>
+                    </customData>
+                </GenericTile>
+
+                <GenericTile id="duplicateVendorsTile"
+                    header="Vendors with Duplicate Bank Details"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onBankTilePress">
+                    <TileContent id="_IDGenTileContent23">
+                        <HBox id="_IDGenHBox24" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus34"
+                                icon="sap-icon://group"
+                                state="Error"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent15"
+                                value="{BankDisModel>/VendorsWithDuplicateBankDetails}"
+                                valueColor="Error"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                    <customData>
+                        <core:CustomData key="category" value="DUP_VENDOR"/>
+                    </customData>
+                </GenericTile>
+
+                <GenericTile id="_ID_DupBanDetTile8"
+                    header="Duplicate Bank Detail Groups"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onBankTilePress">
+                    <TileContent id="_IDGenTileContent24">
+                        <HBox id="_IDGenHBox25" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus35"
+                                icon="sap-icon://building"
+                                state="Information"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent16"
+                                value="{BankDisModel>/DuplicateBankGroups}"
+                                valueColor="Neutral"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                    <customData>
+                        <core:CustomData key="category" value="DUP_GROUP"/>
+                    </customData>
+                </GenericTile>
+
+                <GenericTile id="_IDTotDupRecTile9"
+                    header="Total Duplicate Records"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onBankTilePress">
+                    <TileContent id="_IDGenTileContent25">
+                        <HBox id="_IDGenHBox26" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus36"
+                                icon="sap-icon://documents"
+                                state="Information"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent17"
+                                value="{BankDisModel>/TotalDuplicateRecords}"
+                                valueColor="Neutral"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                    <customData>
+                        <core:CustomData key="category" value="DUP_RECORD"/>
+                    </customData>
+                </GenericTile>
+
+                <GenericTile id="_IDMaxVenTile10"
+                    header="Maximum Vendors Sharing One Bank Detail"
+                    frameType="OneByHalf"
+                    class="sapUiTinyMargin"
+                    press="onBankTilePress">
+                    <TileContent id="_IDGenTileContent26">
+                        <HBox id="_IDGenHBox27" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus37"
+                                icon="sap-icon://alert"
+                                state="Error"
+                                class="sapUiTinyMarginEnd"/>
+                            <NumericContent id="_IDGenNumericContent18"
+                                value="{BankDisModel>/MaxVendorsSharingBankDetail}"
+                                valueColor="Error"
+                                withMargin="false"/>
+                        </HBox>
+                    </TileContent>
+                    <customData>
+                        <core:CustomData key="category" value="MAX_VENDOR"/>
+                    </customData>
+                </GenericTile>
+
+            </FlexBox>
+
+
+            <!-- CHARTS ROW -->
+            <FlexBox id="_IDGenFlexBox8"
+                renderType="Bare"
+                class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
+
+                <!-- VENDOR DISTRIBUTION
+                <VBox id="_IDGenVBox23"
+                    renderType="Bare"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+
+                    <Title id="_IDGenTitle9"
+                        text="Vendor Distribution"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame id="_IDGenVizFrame"
+                        vizType="donut"
+                        width="100%"
+                        height="220px"
+                        selectData="onVendorDistributionSelect">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset10"
+                                data="{vendorDistributionModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition10"
+                                        name="Vendor Type"
+                                        value="{vendorDistributionModel>VendorType}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition10"
+                                        name="Vendor Count"
+                                        value="{vendorDistributionModel>VendorCount}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem20"
+                                uid="size"
+                                type="Measure"
+                                values="Vendor Count"/>
+
+                            <viz.feeds:FeedItem id="_IDGenFeedItem21"
+                                uid="color"
+                                type="Dimension"
+                                values="Vendor Type"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+                </VBox> -->
+
+
+                <!-- TOP 5 DUPLICATE BANK DETAIL GROUPS -->
+                <VBox
+                    id="_IDGenVBox24"
+                    renderType="Bare"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+
+                    <Title
+                        id="_IDGenTitle10"
+                        text="Top 5 Duplicate Bank Detail Groups by Vendor Count"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame
+                        id="_IDTop5DupBankDet"
+                        vizType="bar"
+                        width="100%"
+                        height="220px">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset
+                                id="_IDGenFlattenedDataset11"
+                                data="{top5BankModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition
+                                        id="_IDGenDimensionDefinition11"
+                                        name="Bank Detail Group"
+                                        value="{top5BankModel>Label}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition
+                                        id="_IDGenMeasureDefinition11"
+                                        name="Vendor Count"
+                                        value="{top5BankModel>VendorCount}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem
+                                id="_IDGenFeedItem22"
+                                uid="valueAxis"
+                                type="Measure"
+                                values="Vendor Count"/>
+
+                            <viz.feeds:FeedItem
+                                id="_IDGenFeedItem23"
+                                uid="categoryAxis"
+                                type="Dimension"
+                                values="Bank Detail Group"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+
+                </VBox>
+                <!-- BANK DETAIL GROUP FREQUENCY -->
+                <VBox
+                    id="_IDGenVBox25"
+                    renderType="Bare"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+
+                    <Title
+                        id="_IDGenTitle11"
+                        text="Duplicate Bank Detail Groups by Vendor Frequency"
+                        level="H4"
+                        class="auditChartTitle"/>
+
+                    <viz:VizFrame
+                        id="_IDDupBanGrpByVenViz"
+                        vizType="column"
+                        width="100%"
+                        height="100%"
+                        selectData="onBankFrequencySelect">
+
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset
+                                id="_IDGenFlattenedDataset12"
+                                data="{bankFrequencyModel>/items}">
+
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition
+                                        id="_IDGenDimensionDefinition12"
+                                        name="Vendor Frequency"
+                                        value="{bankFrequencyModel>Bucket}"/>
+                                </viz.data:dimensions>
+
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition
+                                        id="_IDGenMeasureDefinition12"
+                                        name="Bank Detail Groups"
+                                        value="{bankFrequencyModel>GroupCount}"/>
+                                </viz.data:measures>
+
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+
+                        <viz:feeds>
+                            <viz.feeds:FeedItem
+                                id="_IDGenFeedItem24"
+                                uid="valueAxis"
+                                type="Measure"
+                                values="Bank Detail Groups"/>
+
+                            <viz.feeds:FeedItem
+                                id="_IDGenFeedItem25"
+                                uid="categoryAxis"
+                                type="Dimension"
+                                values="Vendor Frequency"/>
+                        </viz:feeds>
+
+                    </viz:VizFrame>
+                </VBox>
+            </FlexBox>
+        </content>
+    </Page>
+</mvc:View>

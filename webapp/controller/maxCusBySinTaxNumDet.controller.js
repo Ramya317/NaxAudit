@@ -33,12 +33,20 @@ sap.ui.define([
             },
 
             // SmartTable initialization
-            onSmartTableInit: function () {
+            onSmartTableInit: function (oEvent) {
 
                 var oSmartTable = this.byId("Id_Tab_maxCusBySinTax");
 
-                // Trigger initial data binding
                 if (oSmartTable) {
+
+                    var oTable = oSmartTable.getTable();
+
+                    // Disable row selection
+                    if (oTable) {
+                        oTable.setSelectionMode("None");
+                    }
+
+                    // Trigger initial data binding
                     oSmartTable.rebindTable();
                 }
             },
