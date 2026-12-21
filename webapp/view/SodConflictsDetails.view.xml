@@ -9,10 +9,10 @@
     <Page id="sodConflictsPage" showHeader="false" enableScrolling="true">
         <content>
 
-            <VBox width="100%" height="calc(100vh - 8rem)" renderType="Bare"
+            <VBox id="_IDGenVBox" width="100%" height="calc(100vh - 8rem)" renderType="Bare"
                   class="sapUiSizeCompact sapUiTinyMargin auditChartCard">
 
-                <Text text="{conflictsModel>/subtitle}" class="sapUiSmallMarginBegin sapUiTinyMarginTop"/>
+                <Text id="_IDGenText72" text="{conflictsModel>/subtitle}" class="sapUiSmallMarginBegin sapUiTinyMarginTop"/>
 
                 <st:SmartTable
                     id="conflictsSmartTable"
@@ -35,103 +35,101 @@
                         selectionMode="MultiToggle"
                         selectionBehavior="RowSelector"
                         enableSelectAll="true"
-                        visibleRowCountMode="Auto"
-                        minAutoRowCount="5"
                         threshold="200"
                         enableBusyIndicator="true">
 
-                        <table:Column width="8rem" sortProperty="RiskId" filterProperty="RiskId">
+                        <table:Column id="_IDGenColumn43" width="8rem" sortProperty="RiskId" filterProperty="RiskId">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"RiskId","leadingProperty":"RiskId","sortProperty":"RiskId","filterProperty":"RiskId","columnIndex":"0"}'/>
                             </table:customData>
-                            <table:label><Label text="Risk ID"/></table:label>
-                            <table:template><Text text="{RiskId}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel15" text="Risk ID"/></table:label>
+                            <table:template><Text id="_IDGenText73" text="{RiskId}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="20rem" sortProperty="RiskDesc" filterProperty="RiskDesc">
+                        <table:Column id="_IDGenColumn44" width="20rem" sortProperty="RiskDesc" filterProperty="RiskDesc">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"RiskDesc","leadingProperty":"RiskDesc","sortProperty":"RiskDesc","filterProperty":"RiskDesc","columnIndex":"1"}'/>
                             </table:customData>
-                            <table:label><Label text="Risk Description"/></table:label>
-                            <table:template><Text text="{RiskDesc}" wrapping="false" tooltip="{RiskDesc}"/></table:template>
+                            <table:label><Label id="_IDGenLabel16" text="Risk Description"/></table:label>
+                            <table:template><Text id="_IDGenText74" text="{RiskDesc}" wrapping="false" tooltip="{RiskDesc}"/></table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="ModuleName" filterProperty="ModuleName">
+                        <table:Column id="_IDGenColumn45" width="9rem" sortProperty="ModuleName" filterProperty="ModuleName">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"ModuleName","leadingProperty":"ModuleName","sortProperty":"ModuleName","filterProperty":"ModuleName","columnIndex":"2"}'/>
                             </table:customData>
-                            <table:label><Label text="Module"/></table:label>
-                            <table:template><Text text="{ModuleName}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel17" text="Module"/></table:label>
+                            <table:template><Text id="_IDGenText75" text="{ModuleName}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="LeftTcode" filterProperty="LeftTcode">
+                        <table:Column id="_IDGenColumn46" width="9rem" sortProperty="LeftTcode" filterProperty="LeftTcode">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"LeftTcode","leadingProperty":"LeftTcode","sortProperty":"LeftTcode","filterProperty":"LeftTcode","columnIndex":"3"}'/>
                             </table:customData>
-                            <table:label><Label text="Left T-Code"/></table:label>
-                            <table:template><Text text="{LeftTcode}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel18" text="Left T-Code"/></table:label>
+                            <table:template><Text id="_IDGenText76" text="{LeftTcode}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="14rem" sortProperty="LeftTcodeDesc" filterProperty="LeftTcodeDesc">
+                        <table:Column id="_IDGenColumn47" width="14rem" sortProperty="LeftTcodeDesc" filterProperty="LeftTcodeDesc">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"LeftTcodeDesc","leadingProperty":"LeftTcodeDesc","sortProperty":"LeftTcodeDesc","filterProperty":"LeftTcodeDesc","columnIndex":"4"}'/>
                             </table:customData>
-                            <table:label><Label text="Left T-Code Description"/></table:label>
-                            <table:template><Text text="{LeftTcodeDesc}" wrapping="false" tooltip="{LeftTcodeDesc}"/></table:template>
+                            <table:label><Label id="_IDGenLabel19" text="Left T-Code Description"/></table:label>
+                            <table:template><Text id="_IDGenText77" text="{LeftTcodeDesc}" wrapping="false" tooltip="{LeftTcodeDesc}"/></table:template>
                         </table:Column>
 
-                        <table:Column width="9rem" sortProperty="RightTcode" filterProperty="RightTcode">
+                        <table:Column id="_IDGenColumn48" width="9rem" sortProperty="RightTcode" filterProperty="RightTcode">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"RightTcode","leadingProperty":"RightTcode","sortProperty":"RightTcode","filterProperty":"RightTcode","columnIndex":"5"}'/>
                             </table:customData>
-                            <table:label><Label text="Right T-Code"/></table:label>
-                            <table:template><Text text="{RightTcode}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel20" text="Right T-Code"/></table:label>
+                            <table:template><Text id="_IDGenText78" text="{RightTcode}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="14rem" sortProperty="RightTcodeDesc" filterProperty="RightTcodeDesc">
+                        <table:Column id="_IDGenColumn49" width="14rem" sortProperty="RightTcodeDesc" filterProperty="RightTcodeDesc">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"RightTcodeDesc","leadingProperty":"RightTcodeDesc","sortProperty":"RightTcodeDesc","filterProperty":"RightTcodeDesc","columnIndex":"6"}'/>
                             </table:customData>
-                            <table:label><Label text="Right T-Code Description"/></table:label>
-                            <table:template><Text text="{RightTcodeDesc}" wrapping="false" tooltip="{RightTcodeDesc}"/></table:template>
+                            <table:label><Label id="_IDGenLabel21" text="Right T-Code Description"/></table:label>
+                            <table:template><Text id="_IDGenText79" text="{RightTcodeDesc}" wrapping="false" tooltip="{RightTcodeDesc}"/></table:template>
                         </table:Column>
 
-                        <table:Column width="8rem" sortProperty="Criticality" filterProperty="Criticality">
+                        <table:Column id="_IDGenColumn50" width="8rem" sortProperty="Criticality" filterProperty="Criticality">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Criticality","leadingProperty":"Criticality","sortProperty":"Criticality","filterProperty":"Criticality","columnIndex":"7"}'/>
                             </table:customData>
-                            <table:label><Label text="Criticality"/></table:label>
+                            <table:label><Label id="_IDGenLabel22" text="Criticality"/></table:label>
                             <table:template>
-                                <ObjectStatus text="{path: 'Criticality', formatter: '.formatCriticality'}"
+                                <ObjectStatus id="_IDGenObjectStatus4" text="{path: 'Criticality', formatter: '.formatCriticality'}"
                                               state="{path: 'Criticality', formatter: '.formatState'}"
                                               inverted="true"/>
                             </table:template>
                         </table:Column>
 
-                        <table:Column width="10rem" sortProperty="ProcessingArea" filterProperty="ProcessingArea">
+                        <table:Column id="_IDGenColumn51" width="10rem" sortProperty="ProcessingArea" filterProperty="ProcessingArea">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"ProcessingArea","leadingProperty":"ProcessingArea","sortProperty":"ProcessingArea","filterProperty":"ProcessingArea","columnIndex":"8"}'/>
                             </table:customData>
-                            <table:label><Label text="Processing Area"/></table:label>
-                            <table:template><Text text="{ProcessingArea}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel23" text="Processing Area"/></table:label>
+                            <table:template><Text id="_IDGenText80" text="{ProcessingArea}" wrapping="false"/></table:template>
                         </table:Column>
 
-                        <table:Column width="6rem" sortProperty="Sysid" filterProperty="Sysid">
+                        <table:Column id="_IDGenColumn52" width="6rem" sortProperty="Sysid" filterProperty="Sysid">
                             <table:customData>
                                 <core:CustomData key="p13nData"
                                     value='\{"columnKey":"Sysid","leadingProperty":"Sysid","sortProperty":"Sysid","filterProperty":"Sysid","columnIndex":"9"}'/>
                             </table:customData>
-                            <table:label><Label text="System"/></table:label>
-                            <table:template><Text text="{Sysid}" wrapping="false"/></table:template>
+                            <table:label><Label id="_IDGenLabel24" text="System"/></table:label>
+                            <table:template><Text id="_IDGenText81" text="{Sysid}" wrapping="false"/></table:template>
                         </table:Column>
 
                     </table:Table>

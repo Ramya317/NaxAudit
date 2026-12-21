@@ -250,6 +250,14 @@
             "name": "DupBanVenKPITileDet",
             "pattern": "DupBanVenKPITileDet/{Category}",
             "target": "DupBanVenKPITileDet"
+           "name": "RouteUserDashboardSodConflictsDetails",
+           "pattern": "UserDashboardSodConflictsDetails/{system}/{userId}",
+          "target": ["TargetUserDashboardSodConflictsDetails"]
+        },
+        {
+         "name": "RouteSodRoleChangeDetailSet",
+         "pattern": "sodrolechanges",
+         "target": ["TargetSodRoleChangeDetailSet"]
         }
       ],
       "targets": {
@@ -423,6 +431,21 @@
             "viewId": "DupBanVenKPITileDet",
             "viewName": "DupBanVenKPITileDet"
         }
+        "TargetUserDashboardSodConflictsDetails": {
+        "viewType": "XML",
+        "transition": "slide",
+        "clearControlAggregation": false,
+       "viewId": "UserDashboardSodConflictsDetails",
+        "viewName": "UserDashboardSodConflictsDetails"
+      },
+        "TargetSodRoleChangeDetailSet": {
+        "type": "View",
+        "viewType": "XML",
+        "transition": "slide",
+        "clearControlAggregation": false,
+        "viewId": "SodRoleChangeDetailSet",
+        "viewName": "SodRoleChangeDetailSet"
+      }
       }
     },
     "rootView": {

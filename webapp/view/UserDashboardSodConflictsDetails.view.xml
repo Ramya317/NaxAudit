@@ -1,0 +1,105 @@
+<mvc:View
+    controllerName="naxverity.controller.UserDashboardSodConflictsDetails"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m"
+    xmlns:st="sap.ui.comp.smarttable"
+    xmlns:table="sap.ui.table">
+
+    <Page id="userDashSodDetailsPage"
+          title="User Access 360&#176; &#8211; SoD Conflicts"
+          showNavButton="false"
+          enableScrolling="true">
+        <content>
+
+            <VBox id="sodDetailsVBox" width="100%" height="calc(100vh - 8rem)" renderType="Bare" class="sapUiTinyMargin auditChartCard">
+
+                <st:SmartTable
+                    id="userDashSodDetailsTable"
+                    height="100%"
+                    entitySet="SODConflictRoleSet"
+                    tableType="Table"
+                    header="SoD Conflicts"
+                    showRowCount="true"
+                    showFullScreenButton="true"
+                    useTablePersonalisation="true"
+                    useVariantManagement="false"
+                    enableAutoBinding="false"
+                    beforeRebindTable="onBeforeRebindTable">
+
+                    <table:Table
+                        id="userDashSodDetailsUiTable"
+                        selectionMode="MultiToggle"
+                        selectionBehavior="RowSelector"
+                        enableSelectAll="true">
+
+                        <table:Column id="sodDetColRiskid" width="8rem" sortProperty="Riskid" filterProperty="Riskid">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Riskid","leadingProperty":"Riskid","sortProperty":"Riskid","filterProperty":"Riskid","columnIndex":"0"}'/>
+                            </table:customData>
+                            <table:label><Label id="sodDetLblRiskid" text="Risk ID"/></table:label>
+                            <table:template><Text id="sodDetTxtRiskid" text="{Riskid}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="sodDetColAgrname" width="16rem" sortProperty="Agrname" filterProperty="Agrname">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Agrname","leadingProperty":"Agrname","sortProperty":"Agrname","filterProperty":"Agrname","columnIndex":"1"}'/>
+                            </table:customData>
+                            <table:label><Label id="sodDetLblAgrname" text="Role"/></table:label>
+                            <table:template><Text id="sodDetTxtAgrname" text="{Agrname}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="sodDetColModulename" width="7rem" sortProperty="Modulename" filterProperty="Modulename">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Modulename","leadingProperty":"Modulename","sortProperty":"Modulename","filterProperty":"Modulename","columnIndex":"2"}'/>
+                            </table:customData>
+                            <table:label><Label id="sodDetLblModulename" text="Module"/></table:label>
+                            <table:template><Text id="sodDetTxtModulename" text="{Modulename}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="sodDetColLefttcode" width="8rem" sortProperty="Lefttcode" filterProperty="Lefttcode">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Lefttcode","leadingProperty":"Lefttcode","sortProperty":"Lefttcode","filterProperty":"Lefttcode","columnIndex":"3"}'/>
+                            </table:customData>
+                            <table:label><Label id="sodDetLblLefttcode" text="Left T-Code"/></table:label>
+                            <table:template><Text id="sodDetTxtLefttcode" text="{Lefttcode}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="sodDetColLefttcodedesc" width="18rem" sortProperty="Lefttcodedesc" filterProperty="Lefttcodedesc">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Lefttcodedesc","leadingProperty":"Lefttcodedesc","sortProperty":"Lefttcodedesc","filterProperty":"Lefttcodedesc","columnIndex":"4"}'/>
+                            </table:customData>
+                            <table:label><Label id="sodDetLblLefttcodedesc" text="Left T-Code Description"/></table:label>
+                            <table:template><Text id="sodDetTxtLefttcodedesc" text="{Lefttcodedesc}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="sodDetColRighttcode" width="8rem" sortProperty="Righttcode" filterProperty="Righttcode">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Righttcode","leadingProperty":"Righttcode","sortProperty":"Righttcode","filterProperty":"Righttcode","columnIndex":"5"}'/>
+                            </table:customData>
+                            <table:label><Label id="sodDetLblRighttcode" text="Right T-Code"/></table:label>
+                            <table:template><Text id="sodDetTxtRighttcode" text="{Righttcode}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                        <table:Column id="sodDetColRighttcodedesc" width="18rem" sortProperty="Righttcodedesc" filterProperty="Righttcodedesc">
+                            <table:customData>
+                                <core:CustomData key="p13nData"
+                                    value='\{"columnKey":"Righttcodedesc","leadingProperty":"Righttcodedesc","sortProperty":"Righttcodedesc","filterProperty":"Righttcodedesc","columnIndex":"6"}'/>
+                            </table:customData>
+                            <table:label><Label id="sodDetLblRighttcodedesc" text="Right T-Code Description"/></table:label>
+                            <table:template><Text id="sodDetTxtRighttcodedesc" text="{Righttcodedesc}" wrapping="false"/></table:template>
+                        </table:Column>
+
+                    </table:Table>
+                </st:SmartTable>
+            </VBox>
+
+        </content>
+    </Page>
+</mvc:View>
