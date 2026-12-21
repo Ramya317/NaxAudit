@@ -12,14 +12,14 @@
     xmlns:smartTable="sap.ui.comp.smarttable"
     height="100%">
 
-    <Page
+    <Page id="_IDGenPage10"
         title="User Debugger Access Report"
         enableScrolling="true">
 
         <content>
 
             <!-- FILTER BAR -->
-            <fb:FilterBar
+            <fb:FilterBar id="_IDGenFilterBar3"
                 useToolbar="false"
                 showGoOnFB="true"
                 showFilterConfiguration="false"
@@ -28,39 +28,39 @@
 
                 <fb:filterGroupItems>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem16"
                         groupName="G1"
                         name="System"
                         label="System"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <Input
+                            <Input id="_IDGenInput8"
                                 value="PRD"
                                 showValueHelp="true"
                                 placeholder="Select System"/>
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem17"
                         groupName="G1"
                         name="Client"
                         label="Client"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <Select selectedKey="100" width="100%">
-                                <core:Item key="100" text="100"/>
+                            <Select id="_IDGenSelect3" selectedKey="100" width="100%">
+                                <core:Item id="_IDGenItem21" key="100" text="100"/>
                             </Select>
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem18"
                         groupName="G1"
                         name="Department"
                         label="Department"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <Select width="100%">
-                                <core:Item key="ALL" text="All"/>
+                            <Select id="_IDGenSelect4" width="100%">
+                                <core:Item id="_IDGenItem22" key="ALL" text="All"/>
                                 <!-- <core:Item key="IT" text="IT Development"/>
                                 <core:Item key="BASIS" text="IT Basis"/>
                                 <core:Item key="FI" text="Finance IT"/>
@@ -71,40 +71,40 @@
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem19"
                         groupName="G1"
                         name="UserID"
                         label="User ID"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <Input
+                            <Input id="_IDGenInput9"
                                 placeholder="Select User ID"
                                 showValueHelp="true"/>
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem20"
                         groupName="G1"
                         name="AccessType"
                         label="Access Type"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <Select width="100%">
-                                <core:Item key="ALL" text="All"/>
+                            <Select id="_IDGenSelect5" width="100%">
+                                <core:Item id="_IDGenItem23" key="ALL" text="All"/>
                                 <!-- <core:Item key="CHANGE" text="Change-Capable"/>
                                 <core:Item key="DISPLAY" text="Display-Only"/> -->
                             </Select>
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem21"
                         groupName="G1"
                         name="ApprovalStatus"
                         label="Approval Status"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <Select width="100%">
-                                <core:Item key="ALL" text="All"/>
+                            <Select id="_IDGenSelect6" width="100%">
+                                <core:Item id="_IDGenItem24" key="ALL" text="All"/>
                                 <!-- <core:Item key="APPROVED" text="Approved"/>
                                 <core:Item key="PENDING" text="Pending"/>
                                 <core:Item key="NO_APPROVAL" text="No Approval Found"/> -->
@@ -112,13 +112,13 @@
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem22"
                         groupName="G1"
                         name="AccessGrantedFrom"
                         label="Access Granted From"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <DatePicker
+                            <DatePicker id="_IDGenDatePicker"
                                 value="01.11.2026"
                                 valueFormat="dd.MM.yyyy"
                                 displayFormat="dd.MM.yyyy"
@@ -126,13 +126,13 @@
                         </fb:control>
                     </fb:FilterGroupItem>
 
-                    <fb:FilterGroupItem
+                    <fb:FilterGroupItem id="_IDGenFilterGroupItem23"
                         groupName="G1"
                         name="AccessGrantedTo"
                         label="Access Granted To"
                         visibleInFilterBar="true">
                         <fb:control>
-                            <DatePicker
+                            <DatePicker id="_IDGenDatePicker1"
                                 value="08.12.2026"
                                 valueFormat="dd.MM.yyyy"
                                 displayFormat="dd.MM.yyyy"
@@ -144,7 +144,7 @@
             </fb:FilterBar>
 
             <!-- KPI TILES -->
-            <FlexBox
+            <FlexBox id="_IDGenFlexBox5"
                 width="100%"
                 direction="Row"
                 wrap="Wrap"
@@ -156,15 +156,15 @@
                 <GenericTile id="totalUsersTile"
                     header="Total Users with Debugger Access"
                     subheader="All Users"
-                    frameType="OneByHalf"
+                    frameType="OneByOne"
                     class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus
+                    <TileContent id="_IDGenTileContent17">
+                        <HBox id="_IDGenHBox17" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus28"
                                 icon="sap-icon://group"
                                 state="Information"
                                 class="sapUiTinyMarginEnd"/>
-                            <NumericContent
+                            <NumericContent id="_IDGenNumericContent9"
                                 value="{debuggerKpiModel>/TotalUsers}"
                                 valueColor="Neutral"
                                 withMargin="false"/>
@@ -174,16 +174,18 @@
 
                 <!-- WITH DEBUG USERS -->
                 <GenericTile id="withDebugUsersTile"
-                    header="With Debug Users"
-                    frameType="OneByHalf"
-                    class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus
+                    header="Users With Debug"
+                    subheader="Active"
+                    frameType="OneByOne"
+                    class="sapUiTinyMargin"
+                    press="onWithDebugTilePress">
+                    <TileContent id="_IDGenTileContent19">
+                        <HBox id="_IDGenHBox20" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus30"
                                 icon="sap-icon://message-success"
                                 state="Success"
                                 class="sapUiTinyMarginEnd"/>
-                            <NumericContent
+                            <NumericContent id="_IDGenNumericContent11"
                                 value="{debuggerKpiModel>/WithDebugUsers}"
                                 valueColor="Good"
                                 withMargin="false"/>
@@ -193,16 +195,17 @@
 
                 <!-- WITHOUT DEBUG USERS -->
                 <GenericTile id="withoutDebugUsersTile"
-                    header="Without Debug Users"
-                    frameType="OneByHalf"
-                    class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus
+                    header="Users Without Debug"
+                    frameType="OneByOne"
+                    class="sapUiTinyMargin"
+                    press="onWithoutDebugPress">
+                    <TileContent id="_IDGenTileContent20">
+                        <HBox id="_IDGenHBox21" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus31"
                                 icon="sap-icon://history"
                                 state="Warning"
                                 class="sapUiTinyMarginEnd"/>
-                            <NumericContent
+                            <NumericContent id="_IDGenNumericContent12"
                                 value="{debuggerKpiModel>/WithoutDebugUsers}"
                                 valueColor="Critical"
                                 withMargin="false"/>
@@ -212,17 +215,18 @@
 
                 <!-- INACTIVE / LOCKED USERS -->
                 <GenericTile id="otherDebugUsersTile"
-                    header="With Debug - Inactive, Locked"
+                    header="Users With Debug"
                     subheader="Inactive, Locked"
-                    frameType="OneByHalf"
-                    class="sapUiTinyMargin">
-                    <TileContent>
-                        <HBox alignItems="Center">
-                            <ObjectStatus
+                    frameType="OneByOne"
+                    class="sapUiTinyMargin"
+                    press="onPressWithDebInLocPress">
+                    <TileContent id="_IDGenTileContent21">
+                        <HBox id="_IDGenHBox22" alignItems="Center">
+                            <ObjectStatus id="_IDGenObjectStatus32"
                                 icon="sap-icon://bar-chart"
                                 state="Information"
                                 class="sapUiTinyMarginEnd"/>
-                            <NumericContent
+                            <NumericContent id="_IDGenNumericContent13"
                                 value="{debuggerKpiModel>/OtherDebugUsers}"
                                 valueColor="Neutral"
                                 withMargin="false"/>
@@ -251,70 +255,70 @@
             </FlexBox>
 
             <!-- CHARTS ROW -->
-            <FlexBox
+            <FlexBox id="_IDGenFlexBox6"
                 direction="Row"
                 wrap="Wrap"
                 width="100%"
                 class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
 
                 <!-- DEBUGGER ACCESS DISTRIBUTION -->
-                <VBox
+                <VBox id="_IDGenVBox19"
                     width="48%"
                     renderType="Bare"
                     class="auditChartCard sapUiTinyMargin">
 
-                    <Title
+                    <Title id="_IDGenTitle6"
                         text="Debugger Access Distribution"
                         level="H4"
                         class="auditChartTitle"/>
 
                     <viz:VizFrame
-                    id="debuggerDistributionChart"
-                    vizType="donut"
-                    width="100%"
-                    height="260px"
-                    >
+                        id="debuggerDistributionChart"
+                        vizType="donut"
+                        width="100%"
+                        height="260px"
+                        selectData="OnDebuggerchartSelected">
 
-                    <viz:dataset>
-                        <viz.data:FlattenedDataset
-                            data="{debuggerDistributionModel>/items}">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset7"
+                                data="{debuggerDistributionModel>/items}">
 
-                            <viz.data:dimensions>
-                                <viz.data:DimensionDefinition
-                                    name="Category"
-                                    value="{debuggerDistributionModel>CategoryText}"/>
-                            </viz.data:dimensions>
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition7"
+                                        name="Category"
+                                        value="{debuggerDistributionModel>CategoryText}"/>
+                                </viz.data:dimensions>
 
-                            <viz.data:measures>
-                                <viz.data:MeasureDefinition
-                                    name="Users"
-                                    value="{debuggerDistributionModel>UserCount}"/>
-                            </viz.data:measures>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition7"
+                                        name="Users"
+                                        value="{debuggerDistributionModel>UserCount}"/>
+                                </viz.data:measures>
 
-                        </viz.data:FlattenedDataset>
-                    </viz:dataset>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
 
-                    <viz:feeds>
-                        <viz.feeds:FeedItem
-                            uid="size"
-                            type="Measure"
-                            values="Users"/>
-                        <viz.feeds:FeedItem
-                            uid="color"
-                            type="Dimension"
-                            values="Category"/>
-                    </viz:feeds>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem14"
+                                uid="size"
+                                type="Measure"
+                                values="Users"/>
+                            <viz.feeds:FeedItem id="_IDGenFeedItem15"
+                                uid="color"
+                                type="Dimension"
+                                values="Category"/>
+                        </viz:feeds>
 
-                </viz:VizFrame>
+                    </viz:VizFrame>
                 </VBox>
 
                 <!-- USERS BY RISK CATEGORY -->
-                <VBox
+                <VBox id="_IDGenVBox21"
                     width="48%"
                     renderType="Bare"
                     class="auditChartCard sapUiTinyMargin">
 
-                    <Title
+                    <Title id="_IDGenTitle8"
                         text="Users by User Type"
                         level="H4"
                         class="auditChartTitle"/>
@@ -322,20 +326,21 @@
                     <viz:VizFrame id="riskCategoryChart"
                         vizType="bar"
                         width="100%"
-                        height="260px">
+                        height="260px"
+                        selectData="onUserByuserTypeChart">
 
                         <viz:dataset>
-                            <viz.data:FlattenedDataset
+                            <viz.data:FlattenedDataset id="_IDGenFlattenedDataset9"
                                 data="{debuggerRiskModel>/items}">
 
                                 <viz.data:dimensions>
-                                    <viz.data:DimensionDefinition
+                                    <viz.data:DimensionDefinition id="_IDGenDimensionDefinition9"
                                         name="Category"
                                         value="{debuggerRiskModel>RiskCategory}"/>
                                 </viz.data:dimensions>
 
                                 <viz.data:measures>
-                                    <viz.data:MeasureDefinition
+                                    <viz.data:MeasureDefinition id="_IDGenMeasureDefinition9"
                                         name="Users Count"
                                         value="{debuggerRiskModel>Users}"/>
                                 </viz.data:measures>
@@ -344,11 +349,11 @@
                         </viz:dataset>
 
                         <viz:feeds>
-                            <viz.feeds:FeedItem
+                            <viz.feeds:FeedItem id="_IDGenFeedItem18"
                                 uid="valueAxis"
                                 type="Measure"
                                 values="Users Count"/>
-                            <viz.feeds:FeedItem
+                            <viz.feeds:FeedItem id="_IDGenFeedItem19"
                                 uid="categoryAxis"
                                 type="Dimension"
                                 values="Category"/>
@@ -360,7 +365,7 @@
             </FlexBox>
 
             <!-- DEBUGGER ACCESS DETAILS TABLE -->
-            <VBox
+            <VBox id="_IDGenVBox22"
                 width="100%"
                 renderType="Bare"
                 class="auditChartCard sapUiTinyMargin">
@@ -549,22 +554,21 @@
                     tableType="Table"
                     header="Debugger Access Details"
                     showRowCount="true"
-                    useExportToExcel="true"
+                    enableExport="true"
                     useTablePersonalisation="true"
                     useVariantManagement="false"
                     persistencyKey="NaxDebuggerAccessTable_v3"
                     enableAutoBinding="true"
                     initiallyVisibleFields="UserId,UserName,UserType,ValidFrom,ValidTo,CreatedOn,LastLogon,UserStatus,Category,AuthObject,ObjectType"
                     ignoredFields="DateFrom,DateTo,CompanyCode,Roles,HasDebug,Act01,Act02,Act03,Uflag"
-                    initialise="onSmartTableInit"
-                    mode="Multi">
+                    initialise="onSmartTableInit">
 
                     <smartTable:customToolbar>
-                        <OverflowToolbar design="Transparent">
-                            <ToolbarSpacer/>
-                            <Button text="View User" press="onViewUser"/>
-                            <Button text="View Role" press="onViewRole"/>
-                            <Button text="View Activity" press="onViewActivity"/>
+                        <OverflowToolbar id="_IDGenOverflowToolbar2" design="Transparent">
+                            <ToolbarSpacer id="_IDGenToolbarSpacer3"/>
+                            <Button id="_IDGenButton7" text="View User" press="onViewUser"/>
+                            <Button id="_IDGenButton8" text="View Role" press="onViewRole"/>
+                            <Button id="_IDGenButton9" text="View Activity" press="onViewActivity"/>
                         </OverflowToolbar>
                     </smartTable:customToolbar>
                     

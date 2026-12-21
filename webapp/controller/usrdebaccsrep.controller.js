@@ -323,7 +323,68 @@ sap.ui.define([
 
             console.log("SmartTable binding parameters:", oBindingParams);
 
-        }
+        },
+        onWithDebugTilePress:function(){
+            this.getOwnerComponent().getRouter().navTo("withDebugDetRep",{
+                Category:"WITH_DEBUG"
+            })
+        },
+        onWithoutDebugPress:function(){
+            this.getOwnerComponent().getRouter().navTo("withDebugDetRep",{
+                Category:"WITHOUT_DEBUG"
+            })
+        },
+        onPressWithDebInLocPress:function(){
+            this.getOwnerComponent().getRouter().navTo("withDebugDetRep",{
+                Category:"OTHER_DEBUG"
+            })
+        },
+        OnDebuggerchartSelected: function (oEvent) {
 
+            var aSelectedData = oEvent.getParameter("data");
+
+            if (!aSelectedData || !aSelectedData.length) {
+                return;
+            }
+
+            // Get selected slice information
+            var oSelectedData = aSelectedData[0].data;
+
+            var sCategory = oSelectedData.Category;
+
+            console.log("Selected Debugger Category:", sCategory);
+
+            if (!sCategory) {
+                MessageBox.warning("Unable to identify the selected category.");
+                return;
+            }
+
+            // Navigate to detail report with selected category
+            this.getOwnerComponent().getRouter().navTo("withDebugDetRep", {
+                Category: sCategory
+            });
+        },
+        onUserByuserTypeChart: function (oEvent) {
+            var aSelectedData = oEvent.getParameter("data");
+
+            if (!aSelectedData || !aSelectedData.length) {
+                return;
+            }
+
+            // Get selected RiskCategory from chart
+            var oSelectedData = aSelectedData[0].data;
+            var sUserType = oSelectedData.Category;
+
+            if (!sUserType) {
+                return;
+            }
+
+            console.log("Selected User Type:", sUserType);
+
+            // Navigate and pass selected UserType
+            this.getOwnerComponent().getRouter().navTo("userByUserTypeRepDet", {
+                UserType: sUserType
+            });
+        }
     });
 });

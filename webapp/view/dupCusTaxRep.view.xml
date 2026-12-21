@@ -11,7 +11,6 @@
     xmlns:smartTable="sap.ui.comp.smarttable"
     xmlns:table="sap.ui.table"
     height="100%">
-
     <Page id="_IDGenPage9" title="Duplicate Customer Tax Numbers" enableScrolling="true">
         <content>
 
@@ -205,14 +204,20 @@
             </FlexBox>
 
             <!-- CHARTS ROW -->
-            <FlexBox id="_IDGenFlexBox4"
+            <FlexBox
+                id="_IDGenFlexBox4"
                 renderType="Bare"
+                width="100%"
+                wrap="Wrap"
+                justifyContent="SpaceBetween"
+                alignItems="Stretch"
                 class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartRow">
                 <!-- Duplicate Customers By Country -->
-                <VBox id="_IDGen20"
+                <VBox
+                    id="_IDGen20"
                     renderType="Bare"
-            
-                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+                    width="32%"
+                    class="auditChartCard">
 
                     <Title id="_IDGitle7"
                         text="Duplicate Customers By Country"
@@ -315,11 +320,12 @@
 
                     </viz:VizFrame>
                 </VBox> -->
-
                 <!-- TOP 5 DUPLICATE TAX NUMBERS -->
-                <VBox id="_IDGenVBox20"
+                <VBox
+                    id="_IDGenVBox20"
                     renderType="Bare"
-                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd auditChartCard">
+                    width="32%"
+                    class="auditChartCard">
 
                     <Title id="_IDGenTitle7"
                         text="Top 5 Duplicate Tax Numbers by Customer Count"
@@ -341,7 +347,7 @@
                                 <viz.data:dimensions>
                                     <viz.data:DimensionDefinition
                                         id="_IDGenDimensionDefinition8"
-                                        name="Tax Number"
+                                        name="TaxNumber"
                                         value="{top5countModel>TaxNumber}"/>
                                 </viz.data:dimensions>
 
@@ -366,12 +372,35 @@
                                 id="_IDGenFeedItem17"
                                 uid="categoryAxis"
                                 type="Dimension"
-                                values="Tax Number"/>
+                                values="TaxNumber"/>
                         </viz:feeds>
 
                     </viz:VizFrame>
                 </VBox>
-
+                <VBox
+                    id="_IDGox1"
+                    renderType="Bare"
+                    width="32%"
+                    class="sapUiSmallMarginEnd auditChartCard">
+                    <Title id="_IDGele" text="Customer Distribution" level="H4" class="auditChartTitle"/>
+                    
+                    <viz:VizFrame id="VenDisVizFr" vizType="donut" width="100%" height="220px" selectData="onCusDistributionSelect">
+                        <viz:dataset>
+                            <viz.data:FlattenedDataset id="_IDGenFlatedDat" data="{CusDisModel>/items}">
+                                <viz.data:dimensions>
+                                    <viz.data:DimensionDefinition id="_IDGenDimensfi" name="Customers" value="{CusDisModel>Label}"/>
+                                </viz.data:dimensions>
+                                <viz.data:measures>
+                                    <viz.data:MeasureDefinition id="_IDGenMeasDefin" name="Count" value="{CusDisModel>CustomerCount}"/>
+                                </viz.data:measures>
+                            </viz.data:FlattenedDataset>
+                        </viz:dataset>
+                        <viz:feeds>
+                            <viz.feeds:FeedItem id="_IDGenFedItm" uid="size" type="Measure" values="Count"/>
+                            <viz.feeds:FeedItem id="_IDGenFedIem1" uid="color" type="Dimension" values="Customers"/>
+                        </viz:feeds>
+                    </viz:VizFrame>
+                </VBox>
             </FlexBox>
             <!-- <FlexBox id="_IDGenFlexBox5" width="400px">
                 Duplicate Customers By Country

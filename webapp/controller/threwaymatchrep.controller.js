@@ -253,12 +253,11 @@ sap.ui.define([
                 }.bind(this)
             });
         },
-
+        
         /* ================= SMART TABLE ================= */
 
-        // initialise: runs once when SmartTable has built its inner table
         onSmartTableInit: function (oEvent) {
-            var oTable = oEvent.getSource().getTable();   // sap.ui.table.Table
+            var oTable = oEvent.getSource().getTable();
 
             if (oTable) {
                 oTable.setSelectionMode("MultiToggle");
@@ -267,23 +266,42 @@ sap.ui.define([
             }
         },
 
-        // beforeRebindTable: add filter bar values + show busy
         onBeforeRebindTable: function (oEvent) {
+
             var oBindingParams = oEvent.getParameter("bindingParams");
 
-            // Remove all filters before the OData request
-            oBindingParams.filters = [];
+            // Apply the filter values
+            oBindingParams.filters = this._getFilters();
 
+            // Show busy indicator
             this._setBusy("matchSmartTable", true);
+
             this._updateToolbarButtons(0);
+
+            // Handle OData response
+            oBindingParams.events = oBindingParams.events || {};
+
+            oBindingParams.events.dataReceived = function (oEvent) {
+
+                this._setBusy("matchSmartTable", false);
+
+                var oData = oEvent.getParameter("data");
+                var oError = oEvent.getParameter("error");
+
+                if (oError) {
+                    console.error("Match SmartTable loading error:", oError);
+                    MessageBox.error("Unable to load PO-GR-Invoice details.");
+                } else if (oData) {
+                    console.log("Match SmartTable data loaded:", oData);
+                }
+
+            }.bind(this);
         },
 
-        // dataReceived: hide busy
-        onDataReceived: function () {
+        onDataReceived: function (oEvent) {
             this._setBusy("matchSmartTable", false);
         },
 
-        // Go button of the filter bar: reload table and exception chart
         onFilterSearch: function () {
             this.byId("matchSmartTable").rebindTable();
             this._loadExceptionReasonChart();

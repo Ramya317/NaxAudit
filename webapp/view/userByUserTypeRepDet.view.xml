@@ -1,0 +1,30 @@
+<mvc:View
+    controllerName="naxverity.controller.userByUserTypeRepDet"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:smartTable="sap.ui.comp.smarttable"
+    height="100%">
+    <Page
+        id="_ID_userByUserTypeRepDet"
+        enableScrolling="true">
+        <content>
+            <smartTable:SmartTable
+                id="SID_userByUserTypeRepDet"
+                entitySet="USERTYP_DEBUG_USR_DETSet"
+                tableType="Table"
+                showRowCount="true"
+                enableExport="true"
+                useTablePersonalisation="true"
+                useVariantManagement="false"
+                persistencyKey="userByUserTypeRepDet_Rep"
+                enableAutoBinding="false"
+                initiallyVisibleFields="Userid,Username,LockStatus,AuthObject,Objecttype"
+                initialise="onSmartTableInit"
+                beforeRebindTable="onBeforeRebindTable">
+            </smartTable:SmartTable>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

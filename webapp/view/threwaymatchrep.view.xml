@@ -185,7 +185,7 @@
                     tableType="Table"
                     header="PO – GR – Invoice Details"
                     showRowCount="true"
-                    useExportToExcel="true"
+                    enableExport="true"
                     useTablePersonalisation="false"
                     useVariantManagement="false"
                     persistencyKey="NaxThreeWayMatchTable_v1"
@@ -193,8 +193,7 @@
                     initiallyVisibleFields="PoNumber,Item,CompanyCode,Plant,Vendor,VendorName,Material,MaterialText,Unit,Currency,PoDate,PoQty,GrQty,IrQty,QtyVariance,PoPrice,IrPrice,PriceVariance,PoValue,GrValue,IrValue,BlockedValue,ExceptionValue,MatchStatus,StatusGroup,PaymentBlock,AgingDays"
                     ignoredFields="DateFrom,DateTo"
                     initialise="onSmartTableInit"
-                    beforeRebindTable="onBeforeRebindTable"
-                    dataReceived="onDataReceived">
+                    beforeRebindTable="onBeforeRebindTable">
 
                     <smartTable:customToolbar>
                         <OverflowToolbar id="_IDGenOverflowToolbar" design="Transparent">
@@ -211,8 +210,6 @@
                         selectionMode="MultiToggle"
                         selectionBehavior="RowSelector"
                         enableSelectAll="true"
-                        visibleRowCountMode="Fixed"
-                        visibleRowCount="10"
                         rowSelectionChange="onMatchRowSelectionChange">
 
                         <table:Column
@@ -228,11 +225,11 @@
                             </table:customData>
 
                             <table:label>
-                                <Label id="_IDGenLabel1" text="PO Number"/>
+                                <Label id="_IDGLabel1" text="PO Number"/>
                             </table:label>
 
                             <table:template>
-                                <Link id="_IDGenLink1"
+                                <Link id="_IDGLink1"
                                     text="{PoNumber}"
                                     wrapping="false"
                                     press="onPoNumberPress"/>
